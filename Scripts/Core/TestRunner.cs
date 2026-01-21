@@ -30,6 +30,9 @@ public class TestRunner
             case "win":
                 TestWinCondition();
                 break;
+            case "test":
+                TestPlayGame();
+                break;
             default:
                 Console.WriteLine($"Unknown command: {command}");
                 ShowUsage();
@@ -45,6 +48,7 @@ public class TestRunner
         Console.WriteLine("  dotnet run moves [player]   - Test move generation for player (0 or 1)");
         Console.WriteLine("  dotnet run play <moves...>  - Play a sequence of moves");
         Console.WriteLine("  dotnet run win              - Test win condition");
+        Console.WriteLine("  dotnet run test             - Test a full game playthrough");
         Console.WriteLine();
     }
 
@@ -138,7 +142,7 @@ public class TestRunner
                 Console.WriteLine($"\nTurn {state.TurnNumber + 1}: Player {state.ActivePlayer} moves pin {move.PinId}");
                 Console.WriteLine($"  From hole {state.Pins[move.PinId].HoleId} -> {move.ToHoleId} ({move.Kind})");
                 
-                bool success = Rules.ApplyMove(state, board, move, out string? reason);
+                bool success = Rules.ApplyMove(state, board, move, out string reason);
                 Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
                 
                 if (!success) break;
@@ -174,7 +178,7 @@ public class TestRunner
                 }
                 
                 Console.WriteLine($"\nApplying move: pin {pinId} ({pin.HoleId} -> {toHole})");
-                bool success = Rules.ApplyMove(state, board, move, out string? reason);
+                bool success = Rules.ApplyMove(state, board, move, out string reason);
                 Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
             }
         }
@@ -207,6 +211,48 @@ public class TestRunner
         Console.WriteLine($"\nPlayer 0 wins: {wins}");
         
         Console.WriteLine("\n✓ Win condition test complete");
+    }
+
+    static void TestPlayGame()
+    {
+        Console.WriteLine("--- Testing Full Game Playthrough ---");
+        
+        var board = BoardDefinition_Manual.Create();
+        var state = CreateInitialGameState();
+        
+        Console.WriteLine("Initial state:");
+        PrintGameState(state);
+        
+        while (state.Phase != Phase.GameOver)
+        {
+            var moves = Rules.GetLegalMoves(state, board, state.ActivePlayer);
+            if (moves.Count == 0)
+            {
+                Console.WriteLine($"\nNo legal moves for Player {state.ActivePlayer}. Skipping turn.");
+                state.TurnNumber++;
+                state.ActivePlayer = 1 - state.ActivePlayer;
+                continue;
+            }
+            
+            var move = moves[new Random().Next(moves.Count)];
+            Console.WriteLine($"\nTurn {state.TurnNumber + 1}: Player {state.ActivePlayer} moves pin {move.PinId}");
+            Console.WriteLine($"  From hole {state.Pins[move.PinId].HoleId} -> {move.ToHoleId} ({move.Kind})");
+            
+            bool success = Rules.ApplyMove(state, board, move, out string reason);
+            Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
+            
+            if (!success) break;
+            if (state.Phase == Phase.GameOver)
+            {
+                Console.WriteLine($"\n*** GAME OVER ***");
+                Console.WriteLine($"Winner: {(state.WinnerPlayer.HasValue ? $"Player {state.WinnerPlayer.Value}" : "Draw")}");
+                Console.WriteLine($"Reason: {state.EndReason}");
+                break;
+            }
+        }
+        
+        Console.WriteLine("\n\nFinal state:");
+        PrintGameState(state);
     }
 
     static GameState CreateInitialGameState()

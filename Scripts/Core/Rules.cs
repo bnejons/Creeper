@@ -53,7 +53,7 @@ public static class Rules
         return moves;
     }
 
-    public static bool ApplyMove(GameState s, BoardDefinition b, Move m, out string? rejectReason)
+    public static bool ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
     {
         rejectReason = null;
         if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return false; }
