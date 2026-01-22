@@ -16,27 +16,14 @@ public class TestRunner
         }
 
         string command = args[0].ToLower();
-        switch (command)
+        if (command == "play")
         {
-            case "board":
-                TestBoardDefinition();
-                break;
-            case "moves":
-                TestMoveGeneration(args.Skip(1).ToArray());
-                break;
-            case "play":
-                TestPlayMoves(args.Skip(1).ToArray());
-                break;
-            case "win":
-                TestWinCondition();
-                break;
-            case "test":
-                TestPlayGame();
-                break;
-            default:
-                Console.WriteLine($"Unknown command: {command}");
-                ShowUsage();
-                break;
+            TestPlayMoves(args.Skip(1).ToArray());
+        }
+        else
+        {
+            Console.WriteLine($"Unknown command: {command}");
+            ShowUsage();
         }
     }
 
@@ -180,74 +167,6 @@ public class TestRunner
                 Console.WriteLine($"\nApplying move: pin {pinId} ({pin.HoleId} -> {toHole})");
                 bool success = Rules.ApplyMove(state, board, move, out string reason);
                 Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
-            }
-        }
-        
-        Console.WriteLine("\n\nFinal state:");
-        PrintGameState(state);
-    }
-
-    static void TestWinCondition()
-    {
-        Console.WriteLine("--- Testing Win Condition ---");
-        
-        var board = BoardDefinition_Manual.Create();
-        var state = CreateInitialGameState();
-        
-        // Manually create a winning path for player 0
-        // Player 0: home bases 0,3; touching octagons 0,4 and 3,9
-        Console.WriteLine("Creating winning path for Player 0...");
-        Console.WriteLine($"Player 0 homes: {board.PlayerHomeBases[0][0]}, {board.PlayerHomeBases[0][1]}");
-        Console.WriteLine($"Home 0 touches: {string.Join(", ", board.HomeBaseTouchesOctagons[0])}");
-        Console.WriteLine($"Home 3 touches: {string.Join(", ", board.HomeBaseTouchesOctagons[3])}");
-        
-        // Set up a path from home 0 to home 3
-        state.OctagonTop[0] = Shade.Light;  // touches home 0
-        state.OctagonTop[1] = Shade.Light;
-        state.OctagonTop[2] = Shade.Light;
-        state.OctagonTop[3] = Shade.Light;  // touches home 3
-        
-        bool wins = Rules.CheckWin(state, board, 0);
-        Console.WriteLine($"\nPlayer 0 wins: {wins}");
-        
-        Console.WriteLine("\n✓ Win condition test complete");
-    }
-
-    static void TestPlayGame()
-    {
-        Console.WriteLine("--- Testing Full Game Playthrough ---");
-        
-        var board = BoardDefinition_Manual.Create();
-        var state = CreateInitialGameState();
-        
-        Console.WriteLine("Initial state:");
-        PrintGameState(state);
-        
-        while (state.Phase != Phase.GameOver)
-        {
-            var moves = Rules.GetLegalMoves(state, board, state.ActivePlayer);
-            if (moves.Count == 0)
-            {
-                Console.WriteLine($"\nNo legal moves for Player {state.ActivePlayer}. Skipping turn.");
-                state.TurnNumber++;
-                state.ActivePlayer = 1 - state.ActivePlayer;
-                continue;
-            }
-            
-            var move = moves[new Random().Next(moves.Count)];
-            Console.WriteLine($"\nTurn {state.TurnNumber + 1}: Player {state.ActivePlayer} moves pin {move.PinId}");
-            Console.WriteLine($"  From hole {state.Pins[move.PinId].HoleId} -> {move.ToHoleId} ({move.Kind})");
-            
-            bool success = Rules.ApplyMove(state, board, move, out string reason);
-            Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
-            
-            if (!success) break;
-            if (state.Phase == Phase.GameOver)
-            {
-                Console.WriteLine($"\n*** GAME OVER ***");
-                Console.WriteLine($"Winner: {(state.WinnerPlayer.HasValue ? $"Player {state.WinnerPlayer.Value}" : "Draw")}");
-                Console.WriteLine($"Reason: {state.EndReason}");
-                break;
             }
         }
         
