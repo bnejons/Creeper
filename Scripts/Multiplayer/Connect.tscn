@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://3r7mvhabi1pq"]
+
+[ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
+
+[node name="Connect" type="Node2D"]
+script = ExtResource("1_ioyhv")
