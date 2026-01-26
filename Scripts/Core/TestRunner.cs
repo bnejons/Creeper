@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.InteropServices.Marshalling;
 using Creeper.Core;
 
 public class TestRunner
@@ -50,7 +51,8 @@ public class TestRunner
     static void TestBoardDefinition()
     {
         Console.WriteLine("--- Testing Board Definition ---");
-        var board = BoardDefinition_Manual.Create();
+        Game game = new Game();
+        var board = game.BoardDef;
         
         Console.WriteLine($"Hole count: {board.HoleCount}");
         Console.WriteLine($"Octagon count: {board.OctagonCount}");
@@ -78,131 +80,42 @@ public class TestRunner
     {
         Console.WriteLine("--- Testing Move Generation ---");
         
-        int player = args.Length > 0 && int.TryParse(args[0], out int p) ? p : 0;
+        Game game = new Game();
+        game.Move(3, 10); // Example move to change state
         
-        var board = BoardDefinition_Manual.Create();
-        var state = CreateInitialGameState();
-        
-        Console.WriteLine($"Testing moves for Player {player}");
-        Console.WriteLine($"Active player: {state.ActivePlayer}");
-        Console.WriteLine($"Phase: {state.Phase}");
-        
-        var moves = Rules.GetLegalMoves(state, board, player);
-        Console.WriteLine($"\nFound {moves.Count} legal moves:");
-        
-        foreach (var move in moves.Take(10))
-        {
-            var pin = state.Pins[move.PinId];
-            Console.WriteLine($"  Pin {move.PinId} @ hole {pin.HoleId} -> {move.ToHoleId} ({move.Kind})");
-        }
-        
-        if (moves.Count > 10)
-            Console.WriteLine($"  ... and {moves.Count - 10} more moves");
-        
-        Console.WriteLine($"\n✓ Move generation complete");
     }
 
     static void TestPlayMoves(string[] moveSpecs)
     {
         Console.WriteLine("--- Testing Move Execution ---");
         
-        var board = BoardDefinition_Manual.Create();
-        var state = CreateInitialGameState();
-        
-        Console.WriteLine("Initial state:");
-        PrintGameState(state);
-        
-        if (moveSpecs.Length == 0)
-        {
-            Console.WriteLine("\nNo moves specified. Playing first legal move for each player...\n");
-            
-            for (int turn = 0; turn < 4; turn++)
-            {
-                var moves = Rules.GetLegalMoves(state, board, state.ActivePlayer);
-                if (moves.Count == 0)
-                {
-                    Console.WriteLine("No legal moves available!");
-                    break;
-                }
-                
-                var move = moves[0];
-                Console.WriteLine($"\nTurn {state.TurnNumber + 1}: Player {state.ActivePlayer} moves pin {move.PinId}");
-                Console.WriteLine($"  From hole {state.Pins[move.PinId].HoleId} -> {move.ToHoleId} ({move.Kind})");
-                
-                bool success = Rules.ApplyMove(state, board, move, out string reason);
-                Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
-                
-                if (!success) break;
-                if (state.Phase == Phase.GameOver)
-                {
-                    Console.WriteLine($"\n*** GAME OVER ***");
-                    Console.WriteLine($"Winner: {(state.WinnerPlayer.HasValue ? $"Player {state.WinnerPlayer.Value}" : "Draw")}");
-                    Console.WriteLine($"Reason: {state.EndReason}");
-                    break;
-                }
-            }
-        }
-        else
-        {
-            // Parse move specs: "pinId:toHole"
-            foreach (var spec in moveSpecs)
-            {
-                var parts = spec.Split(':');
-                if (parts.Length != 2 || !int.TryParse(parts[0], out int pinId) || !int.TryParse(parts[1], out int toHole))
-                {
-                    Console.WriteLine($"\n✗ Invalid move spec: {spec} (use format pinId:toHole)");
-                    continue;
-                }
-                
-                var pin = state.Pins[pinId];
-                var moves = Rules.GetLegalMoves(state, board, state.ActivePlayer);
-                var move = moves.FirstOrDefault(m => m.PinId == pinId && m.ToHoleId == toHole);
-                
-                if (move.Equals(default(Move)))
-                {
-                    Console.WriteLine($"\n✗ Move not found in legal moves: pin {pinId} -> {toHole}");
-                    continue;
-                }
-                
-                Console.WriteLine($"\nApplying move: pin {pinId} ({pin.HoleId} -> {toHole})");
-                bool success = Rules.ApplyMove(state, board, move, out string reason);
-                Console.WriteLine($"  Result: {(success ? "✓ Success" : $"✗ Failed: {reason}")}");
-            }
-        }
-        
-        Console.WriteLine("\n\nFinal state:");
-        PrintGameState(state);
-    }
+        Game game = new Game();
+        PrintGameState(game.State);
 
-    static GameState CreateInitialGameState()
-    {
-        var state = new GameState
+        while (true)
         {
-            Phase = Phase.Playing,
-            ActivePlayer = 0,
-            Pins = new PinState[16],
-            HoleOccupantPinId = new int?[45],
-            OctagonTop = new Shade?[32]
-        };
-        
-        // Place 8 pins for each player in starting positions
-        // Player 0 (Light): holes 3,4,11,18,20,33,40,41
-        int[] lightHoles = { 3, 4, 11, 18, 20, 33, 40, 41 };
-        for (int i = 0; i < 8; i++)
-        {
-            state.Pins[i] = new PinState { PinId = i, OwnerPlayer = 0, HoleId = lightHoles[i], Captured = false };
-            state.HoleOccupantPinId[lightHoles[i]] = i;
+            Console.WriteLine("\nPossible moves:");
+            var moves = Rules.GetLegalMoves(game.State, game.BoardDef, game.State.ActivePlayer);
+            for (int i = 0; i < moves.Count; i++)
+            {
+                var m = moves[i];
+                Console.WriteLine($"{i + 1}  Pin {m.PinId} to Hole {m.ToHoleId} ({m.Kind})");
+            }
+
+            Console.Write($"\nSelect a move (1-{moves.Count}): ");
+            if (int.TryParse(Console.ReadLine(), out int moveIndex) && moveIndex >= 1 && moveIndex <= moves.Count)
+            {
+                if (moveIndex == 0) break;
+                Move move = moves[moveIndex - 1];
+                int fromHole = game.GetFromHole(move.PinId);
+                game.Move(fromHole, move.ToHoleId);
+                PrintGameState(game.State);
+            }
+            else
+            {
+                Console.WriteLine("Invalid selection");
+            }
         }
-        
-        // Player 1 (Dark): holes 0,1,5,12,43,44,39,32
-        int[] darkHoles = { 0, 1, 5, 12, 43, 44, 39, 32 };
-        for (int i = 0; i < 8; i++)
-        {
-            state.Pins[8 + i] = new PinState { PinId = 8 + i, OwnerPlayer = 1, HoleId = darkHoles[i], Captured = false };
-            state.HoleOccupantPinId[darkHoles[i]] = 8 + i;
-        }
-        
-        return state;
     }
 
     static void PrintGameState(GameState state)
