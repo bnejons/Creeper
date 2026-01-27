@@ -4,5 +4,6 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <OutputType>Exe</OutputType>
     <StartupObject>TestRunner</StartupObject>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>
