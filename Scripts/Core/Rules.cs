@@ -53,23 +53,22 @@ public static class Rules
         return moves;
     }
 
-    public static bool ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
+    public static MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
     {
         rejectReason = null;
-        if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return false; }
-        if (m.PlayerIndex != s.ActivePlayer) { rejectReason = "NotYourTurn"; return false; }
-
-        if (m.PinId < 0 || m.PinId >= s.Pins.Length) { rejectReason = "BadPinId"; return false; }
+        if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return MoveResult.Illegal(rejectReason); }
+        if (m.PlayerIndex != s.ActivePlayer) { rejectReason = "NotYourTurn"; return MoveResult.Illegal(rejectReason); }
+        if (m.PinId < 0 || m.PinId >= s.Pins.Length) { rejectReason = "BadPinId"; return MoveResult.Illegal(rejectReason); }
 
         var pin = s.Pins[m.PinId];
-        if (pin.Captured) { rejectReason = "PinCaptured"; return false; }
-        if (pin.OwnerPlayer != m.PlayerIndex) { rejectReason = "NotYourPin"; return false; }
+        if (pin.Captured) { rejectReason = "PinCaptured"; return MoveResult.Illegal(rejectReason); }
+        if (pin.OwnerPlayer != m.PlayerIndex) { rejectReason = "NotYourPin"; return MoveResult.Illegal(rejectReason); }
 
-        if (m.ToHoleId < 0 || m.ToHoleId >= b.HoleCount) { rejectReason = "BadHoleId"; return false; }
-        if (!IsHoleEmpty(s, m.ToHoleId)) { rejectReason = "DestinationNotEmpty"; return false; }
+        if (m.ToHoleId < 0 || m.ToHoleId >= b.HoleCount) { rejectReason = "BadHoleId"; return MoveResult.Illegal(rejectReason); }
+        if (!IsHoleEmpty(s, m.ToHoleId)) { rejectReason = "DestinationNotEmpty"; return MoveResult.Illegal(rejectReason); }
 
         // Validate move kind matches board tables (prevents cheating)
-        if (!IsMoveLegalByTables(s, b, m, pin.HoleId)) { rejectReason = "IllegalMove"; return false; }
+        if (!IsMoveLegalByTables(s, b, m, pin.HoleId)) { rejectReason = "IllegalMove"; return MoveResult.Illegal(rejectReason); }
 
         // ---- APPLY ----
         s.TurnNumber++;
@@ -93,13 +92,13 @@ public static class Rules
             // capture the jumped pin
             int overHole = m.OverHoleId;
             int? overPinId = s.HoleOccupantPinId[overHole];
-            if (overPinId is null) { rejectReason = "CaptureMissingTarget"; return false; }
+            if (overPinId is null) { rejectReason = "CaptureMissingTarget"; return MoveResult.Illegal(rejectReason); }
 
             var captured = s.Pins[overPinId.Value];
             if (captured.OwnerPlayer == m.PlayerIndex || captured.Captured)
             {
                 rejectReason = "CaptureInvalidTarget";
-                return false;
+                return MoveResult.Illegal(rejectReason);
             }
 
             captured.Captured = true;
@@ -112,7 +111,7 @@ public static class Rules
             s.Phase = Phase.GameOver;
             s.WinnerPlayer = m.PlayerIndex;
             s.EndReason = "WinConditionMet";
-            return true;
+            return MoveResult.Ok();
         }
 
         // Next player (strict: exactly one move per turn)
@@ -127,7 +126,7 @@ public static class Rules
             s.EndReason = "Draw_NoLegalMoves";
         }
 
-        return true;
+        return MoveResult.Ok();
     }
 
     public static bool CheckWin(GameState s, BoardDefinition b, int player)
