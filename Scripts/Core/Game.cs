@@ -71,12 +71,14 @@ public sealed class Game
         return GetLegalMoves(State, BoardDef, player);
     }
 
-    private static MoveResult Illegal(string reason)
+    public List<Move> GetLegalMovesForPin(int player, int pinId)
     {
-        return new MoveResult(false, reason);
+        var allMoves = GetLegalMoves(State, BoardDef, player);
+        var pinMoves = allMoves.FindAll(m => m.PinId == pinId);
+        return pinMoves;
     }
 
-    public int GetFromHole(int pinId)
+    public int GetPinHole(int pinId)
     {
         var pin = State.Pins[pinId];
         return pin.HoleId;
@@ -88,6 +90,11 @@ public sealed class Game
     }
 
     // --- Rules helpers moved here as private methods ---
+
+     private static MoveResult Illegal(string reason)
+    {
+        return new MoveResult(false, reason);
+    }
 
     private static List<Move> GetLegalMoves(GameState s, BoardDefinition b, int player)
     {
