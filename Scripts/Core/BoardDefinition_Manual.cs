@@ -328,11 +328,13 @@ public static class BoardDefinition_Manual
     static void Diag(BoardDefinition b, int from, int to, int overOct, bool overHomeBase)
     {
         b.DiagJumps[from].Add(new BoardDefinition.DiagJump(to, overOct, overHomeBase));
+        b.DiagJumps[to].Add(new BoardDefinition.DiagJump(from, overOct, overHomeBase));
     }
 
     static void AddCapture(BoardDefinition b, int from, int to, int overHole)
     {
         b.CaptureJumps[from].Add(new BoardDefinition.CaptureJump(to, overHole));
+        b.CaptureJumps[to].Add(new BoardDefinition.CaptureJump(from, overHole));
     }
 
      static void AddDiag(BoardDefinition b, int a, int c, int overOct, bool overHomeBase)
