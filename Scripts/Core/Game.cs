@@ -156,7 +156,7 @@ public sealed class Game
 
     private static MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
     {
-        rejectReason = null;
+        rejectReason = null!;
         if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return MoveResult.Illegal(rejectReason); }
         if (m.PlayerIndex != s.ActivePlayer) { rejectReason = "NotYourTurn"; return MoveResult.Illegal(rejectReason); }
         if (m.PinId < 0 || m.PinId >= s.Pins.Length) { rejectReason = "BadPinId"; return MoveResult.Illegal(rejectReason); }

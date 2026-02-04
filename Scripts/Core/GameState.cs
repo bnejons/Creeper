@@ -18,7 +18,7 @@ public sealed class GameState
     public Shade?[] OctagonTop { get; set; } = System.Array.Empty<Shade?>(); // octId -> top shade or null
 
     public int? WinnerPlayer { get; set; } = null;
-    public string EndReason { get; set; } = null;
+    public string? EndReason { get; set; } = null;
 
     public int TurnNumber { get; set; } = 0;
 }
