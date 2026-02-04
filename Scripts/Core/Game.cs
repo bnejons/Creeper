@@ -22,6 +22,7 @@ public sealed class Game
         {
             Phase = Phase.Playing,
             ActivePlayer = 0,
+            MachinePlayer = -1,
             Pins = new PinState[16],
             HoleOccupantPinId = new int?[45],
             OctagonTop = new Shade?[32]
@@ -44,6 +45,14 @@ public sealed class Game
         }
 
         return state;
+    }
+
+    public void SetMachinePlayer(Shade shade)
+    {
+        if (shade == Shade.Light)
+            State.MachinePlayer = 0;
+        else if (shade == Shade.Dark)
+            State.MachinePlayer = 1;
     }
 
     public MoveResult Move(int fromHole, int toHole)
