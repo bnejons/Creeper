@@ -15,6 +15,13 @@ run/main_scene="uid://1e8mu20i6k8b"
 config/features=PackedStringArray("4.5", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
+<<<<<<< HEAD
+=======
+[autoload]
+
+MultiplayerManager="*res://Scripts/Multiplayer/MultiplayerManager.cs"
+
+>>>>>>> 261ace53ea2d12e91c4f5b72bd080e935d9e6891
 [dotnet]
 
 project/assembly_name="Creeper"

@@ -186,11 +186,9 @@ public static class SoftserveCodec
         if (pinId is null)
             throw new ArgumentException("No pin at action start hole.");
 
-        // Kind/over info should be derived by looking up legal moves (so we match your Rules tables).
-        // We'll choose the matching legal Move object.
-        // NOTE: Rules.GetLegalMoves already filters to active player/phase.
-        var board = BoardDefinition_Manual.Create(); // or inject this instead
-        var legal = Rules.GetLegalMoves(s, board, playerIndex);
+        var board = BoardDefinition_Manual.Create();
+        var game = new Game(s, board);
+        var legal = game.GetLegalMoves(playerIndex);
 
         foreach (var m in legal)
         {

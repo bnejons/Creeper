@@ -2,8 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+<<<<<<< HEAD
     <OutputType>Exe</OutputType>
     <StartupObject>TestRunner</StartupObject>
+=======
+>>>>>>> 261ace53ea2d12e91c4f5b72bd080e935d9e6891
     <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>
