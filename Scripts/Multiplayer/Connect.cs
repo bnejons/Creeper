@@ -23,6 +23,7 @@ public partial class Connect : Node
 
 	private UdpClient udp; //gpt
 	private float timer = 0f; //gpt
+	private UdpClient listener;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -58,12 +59,12 @@ public partial class Connect : Node
 	private void OnHostPressed() {
 		MultiplayerManager.Instance.Hosting();
 		hostReady = true;
-		upd = New UdpClient();
+		udp = new UdpClient();
 		udp.EnableBroadcast = true;
 	}
 
 	private void OnJoinPressed() {
-		UdpClient listener = new UdpClient(31100); // gpt
+		listener = new UdpClient(31100); // gpt
 		listener.Client.Blocking = false; // gpt
 		//MultiplayerManager.Instance.Joining();
 		clientReady = true;
@@ -139,7 +140,7 @@ public partial class Connect : Node
 			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
 		}
 		else {
-			timer += float(delta); //gpt
+			timer += (float)delta; //gpt
 			if (timer >= 1f) {
 				timer = 0f;
 				if (hostReady) {
