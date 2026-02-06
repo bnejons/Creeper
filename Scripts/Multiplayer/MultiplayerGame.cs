@@ -9,6 +9,7 @@ public partial class MultiplayerGame : Node
 	[Export] private LineEdit lineEdit;
 	private Game game;
 	private bool myTurn = false;
+	private int currentPlayerNumber; // 0 or 1
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -19,10 +20,12 @@ public partial class MultiplayerGame : Node
 
 		if (Multiplayer.IsServer()) {
 			myTurn = true;
+			currentPlayerNumber = 0; // White
 			GD.Print("Your turn");
 		}
 		else {
 			myTurn = false;	
+			currentPlayerNumber = 1; // Black
 			GD.Print("Waiting for opponent...");
 		}
 		
@@ -61,6 +64,22 @@ public partial class MultiplayerGame : Node
 		}
 		GD.Print($"New move! {from}:{to} \nBoard now looks like\n{glue()}");
 		return true;
+	}
+
+	private bool CheckGameOver() {
+		if (game.State.Phase == Phase.GameOver) { // If gamestate is gameover
+			GD.Print("GameOver");
+			if (game.State.EndReason == "WinConditionMet") { // If game ended with a win
+				GD.Print("Someone won");
+				if (game.State.WinnerPlayer == currentPlayerNumber) { // if winner is you!
+					GD.Print("Victory!!");
+				}
+				else {
+					GD.Print("Game Over!! Other player has won");
+				}
+			}
+		}
+		return false;
 	}
 
 	private string glue() {

@@ -1,6 +1,11 @@
 using Godot;
 using System;
 using System.Linq;
+//----ChatGPT for using UdpClient and address broadcasting
+using System.Net; 
+using System.Net.Sockets;
+using System.Text;
+//---------------------------------------------------------
 
 public partial class Connect : Node
 {
@@ -53,6 +58,7 @@ public partial class Connect : Node
 	}
 
 	private void OnJoinPressed() {
+		ClientListen();
 		MultiplayerManager.Instance.Joining();
 		clientReady = true;
 	}
@@ -96,22 +102,36 @@ public partial class Connect : Node
 		hostReady = true;
 	}
 
-	// public override void _Input(InputEvent @event) {
-	// 	if (@event is InputEventKey keyEvent) {
-	// 		if (keyEvent.Pressed && keyEvent.Keycode == Key.H) {
-	// 			Hosting();
-	// 		}
-	// 		else if (keyEvent.Pressed && keyEvent.Keycode == Key.C) {
-	// 			Joining();
-	// 		}
-	// 	}
-	// }
-
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+		HostBroadcast();
 		if (hostReady && clientReady) {
 			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
 		}
 	}
+
+	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	public void HostBroadcast() {
+		UdpClient udp = new UdpClient();
+		udp.EnableBroadcast = true;
+
+		byte[] data = Encoding.UTF8.GetBytes("MY_GAME_HOST");
+
+		udp.Send(data, data.Length, new IPEndPoint(IPAddress.Broadcast, 31100));
+	}
+
+	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	public void ClientListen() {
+		UdpClient listener = new UdpClient(31100);
+
+		IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
+		byte[] data = listener.Receive(ref ep);
+
+		string msg = Encoding.UTF8.GetString(data);
+
+		GD.Print("Found host at: " + ep.Address);
+	}
+	
+
 }

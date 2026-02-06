@@ -8,7 +8,7 @@ using System.Linq;
 public partial class MultiplayerManager : Node
 {
 	private const int Port = 31100; // Can be any* port
-	private string IPAddress; //= "10.230.80.81"; // Change to your IP address (cmd -> ipconfig)
+	private string IPAddress; 
 	public static MultiplayerManager Instance;
 
 
