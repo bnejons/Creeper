@@ -87,15 +87,17 @@ public sealed class Game
         return pinMoves;
     }
 
+    public int GetActivePlayer() => State.ActivePlayer;
+
     public int GetPinHole(int pinId)
     {
         var pin = State.Pins[pinId];
         return pin.HoleId;
     }
 
-    public bool CheckWin(int player)
+    public bool CheckWin()
     {
-        return CheckWin(State, BoardDef, player);
+        return CheckWin(State, BoardDef);
     }
 
     // --- Rules helpers moved here as private methods ---
@@ -207,7 +209,7 @@ public sealed class Game
         }
 
         // Check win
-        if (CheckWin(s, b, m.PlayerIndex))
+        if (CheckWin(s, b))
         {
             s.Phase = Phase.GameOver;
             s.WinnerPlayer = m.PlayerIndex;
@@ -230,37 +232,43 @@ public sealed class Game
         return MoveResult.Ok();
     }
 
-    private static bool CheckWin(GameState s, BoardDefinition b, int player)
+    private static bool CheckWin(GameState s, BoardDefinition b)
     {
-        var shade = s.PlayerShade[player];
-
-        int homeA = b.PlayerHomeBases[player][0];
-        int homeB = b.PlayerHomeBases[player][1];
-
-        // Start octagons: those touching homeA with top == player shade
-        var start = new Queue<int>();
-        var visited = new HashSet<int>();
-
-        foreach (int oct in b.HomeBaseTouchesOctagons[homeA])
+        for (int player = 0; player < 2; player++)
         {
-            if (s.OctagonTop[oct] == shade && visited.Add(oct))
-                start.Enqueue(oct);
-        }
+            var shade = s.PlayerShade[player];
 
-        // Target octagons: those touching homeB
-        var targetSet = new HashSet<int>(b.HomeBaseTouchesOctagons[homeB]);
+            int homeA = b.PlayerHomeBases[player][0];
+            int homeB = b.PlayerHomeBases[player][1];
 
-        while (start.Count > 0)
-        {
-            int cur = start.Dequeue();
-            if (targetSet.Contains(cur)) return true;
+            // Start octagons: those touching homeA with top == player shade
+            var start = new Queue<int>();
+            var visited = new HashSet<int>();
 
-            foreach (int nxt in b.OctAdj[cur])
+            foreach (int oct in b.HomeBaseTouchesOctagons[homeA])
             {
-                if (visited.Contains(nxt)) continue;
-                if (s.OctagonTop[nxt] != shade) continue;
-                visited.Add(nxt);
-                start.Enqueue(nxt);
+                if (s.OctagonTop[oct] == shade && visited.Add(oct))
+                    start.Enqueue(oct);
+            }
+
+            // Target octagons: those touching homeB
+            var targetSet = new HashSet<int>(b.HomeBaseTouchesOctagons[homeB]);
+
+            while (start.Count > 0)
+            {
+                int cur = start.Dequeue();
+                if (targetSet.Contains(cur)) {
+                    s.WinnerPlayer = player;
+                    return true;
+                }
+
+                foreach (int nxt in b.OctAdj[cur])
+                {
+                    if (visited.Contains(nxt)) continue;
+                    if (s.OctagonTop[nxt] != shade) continue;
+                    visited.Add(nxt);
+                    start.Enqueue(nxt);
+                }
             }
         }
 
