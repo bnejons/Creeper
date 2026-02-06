@@ -21,6 +21,9 @@ public partial class Connect : Node
 	bool hostReady = false;
 	bool clientReady = false;
 
+	private UdpClient udp; //gpt
+	private float timer = 0f; //gpt
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -55,11 +58,14 @@ public partial class Connect : Node
 	private void OnHostPressed() {
 		MultiplayerManager.Instance.Hosting();
 		hostReady = true;
+		upd = New UdpClient();
+		udp.EnableBroadcast = true;
 	}
 
 	private void OnJoinPressed() {
-		ClientListen();
-		MultiplayerManager.Instance.Joining();
+		UdpClient listener = new UdpClient(31100); // gpt
+		listener.Client.Blocking = false; // gpt
+		//MultiplayerManager.Instance.Joining();
 		clientReady = true;
 	}
 
@@ -102,19 +108,10 @@ public partial class Connect : Node
 		hostReady = true;
 	}
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-		HostBroadcast();
-		if (hostReady && clientReady) {
-			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
-		}
-	}
-
 	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
 	public void HostBroadcast() {
-		UdpClient udp = new UdpClient();
-		udp.EnableBroadcast = true;
+		//UdpClient udp = new UdpClient();
+		//udp.EnableBroadcast = true;
 
 		byte[] data = Encoding.UTF8.GetBytes("MY_GAME_HOST");
 
@@ -123,15 +120,36 @@ public partial class Connect : Node
 
 	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
 	public void ClientListen() {
-		UdpClient listener = new UdpClient(31100);
+		//UdpClient listener = new UdpClient(31100);
 
-		IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
-		byte[] data = listener.Receive(ref ep);
+		if (listener.Available > 0) {
+			IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
+			byte[] data = listener.Receive(ref ep);
 
-		string msg = Encoding.UTF8.GetString(data);
+			string msg = Encoding.UTF8.GetString(data);
 
-		GD.Print("Found host at: " + ep.Address);
+			GD.Print("Found host at: " + ep.Address);
+		}
 	}
 	
+	// Called every frame. 'delta' is the elapsed time since the previous frame.
+	public override void _Process(double delta)
+	{
+		if (hostReady && clientReady) {
+			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
+		}
+		else {
+			timer += float(delta); //gpt
+			if (timer >= 1f) {
+				timer = 0f;
+				if (hostReady) {
+					HostBroadcast();
+				}
+				else if (clientReady) {
+					ClientListen();
+				}
+			}
+		}
+	}
 
 }
