@@ -17,13 +17,15 @@ public partial class Connect : Node
 	
 	[Export] private VBoxContainer buttonContainer;
 	[Export] private LineEdit lineEdit;
+	[Export] private Label label;
 	
 	bool hostReady = false;
 	bool clientReady = false;
+	string IPAddress;
 
-	private UdpClient udp; //gpt
-	private float timer = 0f; //gpt
-	private UdpClient listener;
+	// private UdpClient udp; //gpt
+	// private float timer = 0f; //gpt
+	// private UdpClient listener;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -47,6 +49,8 @@ public partial class Connect : Node
 		buttonSendState.Pressed += SendText; 
 		buttonContainer.AddChild(buttonSendState);
 
+		label.Text = "Enter IP Adress to join";
+
 		// Line Edit help from https://forum.godotengine.org/t/how-do-i-make-a-lineedit-input-into-an-int/103629/2
 		lineEdit.TextSubmitted += InputText;
 
@@ -57,27 +61,33 @@ public partial class Connect : Node
 	}
 
 	private void OnHostPressed() {
-		MultiplayerManager.Instance.Hosting();
+		MultiplayerManager.Instance.Hosting(out IPAddress);
+		label.Text = IPAddress;
 		hostReady = true;
-		udp = new UdpClient();
-		udp.EnableBroadcast = true;
+		// udp = new UdpClient();
+		// udp.EnableBroadcast = true;
 	}
 
 	private void OnJoinPressed() {
-		listener = new UdpClient(31100); // gpt
-		listener.Client.Blocking = false; // gpt
-		//MultiplayerManager.Instance.Joining();
+		// listener = new UdpClient(31100); // gpt
+		// listener.Client.Blocking = false; // gpt
+		if (IPAddress == ""); {return;}
+		MultiplayerManager.Instance.Joining(IPAddress);
 		clientReady = true;
 	}
 
 	private void InputText(string text) {
-		Rpc("SendMessage", text);
+		//Rpc("SendMessage", text);
+		GD.Print($"Input text {text}");
+		IPAddress = text;
+		MultiplayerManager.Instance.Joining(IPAddress);
+		clientReady = true;
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-	private void SendMessage(string text) {
-		GD.Print($"Other player sent {text}");
-	}
+	// [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+	// private void SendMessage(string text) {
+	// 	GD.Print($"Other player sent {text}");
+	// }
 
 	private void SendText() {
 		Rpc("SayHello");
@@ -109,29 +119,32 @@ public partial class Connect : Node
 		hostReady = true;
 	}
 
-	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
-	public void HostBroadcast() {
-		//UdpClient udp = new UdpClient();
-		//udp.EnableBroadcast = true;
+	// // Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	// public void HostBroadcast() {
+	// 	//UdpClient udp = new UdpClient();
+	// 	//udp.EnableBroadcast = true;
 
-		byte[] data = Encoding.UTF8.GetBytes("MY_GAME_HOST");
+	// 	byte[] data = Encoding.UTF8.GetBytes("MY_GAME_HOST");
+	// 														//Broadcast
+	// 	udp.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, 31100));
+	// }
 
-		udp.Send(data, data.Length, new IPEndPoint(IPAddress.Broadcast, 31100));
-	}
+	// // Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	// public void ClientListen() {
+	// 	//UdpClient listener = new UdpClient(31100);
+	// 	GD.Print("We just entered ClientListen");
+	// 	if (listener.Available > 0) {
+	// 		GD.Print("listener found things available");
+	// 		IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
+	// 		GD.Print("Created new ep, waiting to receive...");
+	// 		byte[] data = listener.Receive(ref ep);
+	// 		GD.Print("Received!");
 
-	// Asked ChatGpt about how to get a host's IP address automatically (no manual input)
-	public void ClientListen() {
-		//UdpClient listener = new UdpClient(31100);
+	// 		string msg = Encoding.UTF8.GetString(data);
 
-		if (listener.Available > 0) {
-			IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
-			byte[] data = listener.Receive(ref ep);
-
-			string msg = Encoding.UTF8.GetString(data);
-
-			GD.Print("Found host at: " + ep.Address);
-		}
-	}
+	// 		GD.Print("Found host at: " + ep.Address);
+	// 	}
+	// }
 	
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
@@ -139,18 +152,18 @@ public partial class Connect : Node
 		if (hostReady && clientReady) {
 			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
 		}
-		else {
-			timer += (float)delta; //gpt
-			if (timer >= 1f) {
-				timer = 0f;
-				if (hostReady) {
-					HostBroadcast();
-				}
-				else if (clientReady) {
-					ClientListen();
-				}
-			}
-		}
+		// else {		// Testing Broadcasting
+		// 	timer += (float)delta; //gpt
+		// 	if (timer >= 1f) {
+		// 		timer = 0f;
+		// 		if (hostReady) {
+		// 			HostBroadcast();
+		// 		}
+		// 		else if (clientReady) {
+		// 			ClientListen();
+		// 		}
+		// 	}
+		// }
 	}
 
 }

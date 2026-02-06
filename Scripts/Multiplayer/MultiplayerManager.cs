@@ -19,25 +19,27 @@ public partial class MultiplayerManager : Node
 	}
 
 	// Create server 
-	public Error Hosting() { 
+	public Error Hosting(out string ip) { 
 		var peer = new ENetMultiplayerPeer();
 		Error error = peer.CreateServer(Port, 1); // max num of connections = 1
 
 		if (error != Error.Ok) {
 			GD.Print(error);
+			ip = "";
 			return error;
 		}
 
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("You are hosting");
+		ip = GetIP();
 		return Error.Ok;
 	}
 
 	// Create client
-	public Error Joining() {
+	public Error Joining(string ip) {
 		var peer = new ENetMultiplayerPeer();
-		IPAddress = GetIP();
-		Error error = peer.CreateClient(IPAddress, Port);
+		//IPAddress = GetIP();
+		Error error = peer.CreateClient(ip, Port);
 
 		if (error != Error.Ok) {
 			GD.Print(error);

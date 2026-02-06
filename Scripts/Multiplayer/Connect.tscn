@@ -2,10 +2,11 @@
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("buttonContainer", "lineEdit")]
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("buttonContainer", "lineEdit", "label")]
 script = ExtResource("1_ioyhv")
 buttonContainer = NodePath("VBoxContainer")
 lineEdit = NodePath("VBoxContainer/LineEdit")
+label = NodePath("VBoxContainer/Label")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 offset_right = 40.0
@@ -16,4 +17,3 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="VBoxContainer"]
 layout_mode = 2
-text = "Enter message to send"
