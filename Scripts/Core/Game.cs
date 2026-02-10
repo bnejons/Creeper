@@ -7,6 +7,7 @@ public sealed class Game
 {
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
+    public Stack<GameState> GameHistory { get; private set; } = new Stack<GameState>();
 
     public Game() { }
 
@@ -100,9 +101,38 @@ public sealed class Game
         return CheckWin(State, BoardDef);
     }
 
+    public void Undo()
+    {
+        if (GameHistory.Count > 0)
+        {
+            State = GameHistory.Pop();
+        }
+    }
+
     // --- Rules helpers moved here as private methods ---
 
-     private static MoveResult Illegal(string reason)
+    private static void AddGameHistory(GameState s)
+    {
+        GameHistory.Push(s);
+        // Check for threefold repetition
+        int repetitions = 0;
+        foreach (var pastStates in GameHistory)
+        {
+            if (s == pastStates)
+            {
+                repetitions++;
+                if (repetitions >= 3)
+                {
+                    s.Phase = Phase.GameOver;
+                    s.WinnerPlayer = null;
+                    s.EndReason = "Draw_ThreefoldRepetition";
+                    return;
+                }
+            }
+        }
+    }
+
+    private static MoveResult Illegal(string reason)
     {
         return new MoveResult(false, reason);
     }
@@ -217,7 +247,10 @@ public sealed class Game
             return MoveResult.Ok();
         }
 
-        // Next player (strict: exactly one move per turn)
+        // Add to history and check for threefold repetition
+        AddGameHistory(s);
+
+        // Next player 
         s.ActivePlayer = (s.ActivePlayer + 1) % 2;
 
         // Draw if next player has no moves
