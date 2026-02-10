@@ -6,22 +6,25 @@ using System.Drawing;
 using System.Dynamic;
 using System.Linq;
 using Creeper.Core;
-using Godot;
 
 namespace AI.MCTS {
 
     /// <summary>
-    /// board <value> board </value>
+    /// Hi
     /// </summary>
+    
     class Node
     {
 
+        /// <param name="state">The state of the game wihtin the <c>Node</c></param>
+        /// <param name="parent">The parent of the current <c>Node</c></param>
+        /// 
         public Node(Game state, Node? parent = null, Move? action = null, int? player = null)
         {
             this.state = state;
             this.parent = parent;
             this.action = action;
-            //this.player = player;
+            this.player = player; //may not be needed with how the state is stored
             this.children = [];
             this. visits = 0;
             this.wins = 0.0;
@@ -80,6 +83,11 @@ namespace AI.MCTS {
 
         private List<Move> untriedActions;
 
+        public List<Move> GetUntriedACtions()
+        {
+            return untriedActions;
+        }
+
         public Move? popAction()
         {
             Move? action = null;
@@ -96,7 +104,7 @@ namespace AI.MCTS {
 
         internal bool isTerminal()
         {
-            return state.CheckWin(state.State.ActivePlayer) || state.GetLegalMoves(state.State.ActivePlayer).Count == 0;
+                return state.CheckWin(state.State.ActivePlayer) || state.GetLegalMoves(state.State.ActivePlayer).Count == 0;
         }
 
         internal bool isFullyExpanded()
@@ -124,7 +132,7 @@ namespace AI.MCTS {
                 double score = exploit + explore;
 
                 if (score > bestScore) {
-                    bestScore = score;
+                    bestScore = score;      
                     bestChild = child;
                 }
             }
@@ -135,11 +143,11 @@ namespace AI.MCTS {
         internal Node expand()
         {
             action = popAction();
-            Game newState = new Game(state.State, state.BoardDef);
+            Game newState = new Game(state.State, state.BoardDef); //deep copy constructor
 
-            int playerToMove = state.State.ActivePlayer; 
+            int playerToMove = state.State.ActivePlayer; // Would be better if get Current player
 
-            newState.Move(action.Value.PinId, action.Value.ToHoleId);
+            newState.Move(state.GetPinHole(action.Value.PinId), action.Value.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
             Node child = new Node(newState, parent: this, action: action, player: playerToMove);
             AddChild(child);
@@ -148,7 +156,7 @@ namespace AI.MCTS {
 
         internal int? rollout()
         {
-            Game state = new Game(this.state.State, this.state.BoardDef);
+            Game state = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
             int player = state.State.ActivePlayer;
 
             while (true)
@@ -164,7 +172,7 @@ namespace AI.MCTS {
                     return null;
                 }
                 Move move = randomMove(actions);
-                state.Move(move.PinId, move.ToHoleId);
+                state.Move(state.GetPinHole(move.PinId), move.ToHoleId);
             }
         }
 
@@ -194,7 +202,7 @@ namespace AI.MCTS {
 
             if (parent is not null)
             {
-                backpropagate(winner);
+                parent.backpropagate(winner);
             }
         }
 
@@ -211,13 +219,18 @@ namespace AI.MCTS {
         }
     }
 
-    class MCTS
+    public static class MCTS
     {
-        public Move? mctsSearch(Game rootState, int iterations = 500)
+        public static Move? mctsSearch(Game rootState, int iterations = 1)
         {
             Node root = new Node(rootState, player: null);
 
-            for (int i = 1; i < iterations; i++)
+            foreach(Move move in root.GetUntriedACtions())
+            {
+                Console.WriteLine($"{root.state.GetPinHole(move.PinId)}, {move.ToHoleId} -> {SoftserveCodec.EncodeAction(root.state.GetPinHole(move.PinId), move.ToHoleId)}");
+            }
+
+            for (int i = 0; i < iterations; i++)
             {
                 Node node = root;
 
@@ -235,11 +248,14 @@ namespace AI.MCTS {
                 node.backpropagate(winner);
             }
 
-            Node best = bestAction(root.Children);
+            Console.WriteLine(root.Children.Count);
+
+            Node? best = bestAction(root.Children);
+            Console.WriteLine($"{root.state.GetPinHole(best.action.Value.PinId)},  {best.action.Value.ToHoleId}");
             return best.action;
         }
 
-        private Node bestAction(List<Node> children)
+        private static Node? bestAction(List<Node> children)
         {
             double maxv = double.NegativeInfinity;
             Node? best = null;

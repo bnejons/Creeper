@@ -156,7 +156,7 @@ public static class SoftserveCodec
         if (holeId < 0 || holeId >= 45) throw new ArgumentOutOfRangeException(nameof(holeId));
 
         if (holeId <= 4) return (0, holeId + 1);
-        if (holeId >= 40) return (6, (holeId - 40) + 1);
+        if (holeId >= 40) return (6, holeId - 40 + 1);
 
         int k = holeId - 5;              // 0..34
         int r = 1 + (k / 7);             // 1..5
