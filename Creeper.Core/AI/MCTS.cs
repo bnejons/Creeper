@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.Design.Serialization;
+using System.Data;
 using System.Drawing;
 using System.Dynamic;
+using System.Globalization;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Creeper.Core;
 
 namespace AI.MCTS {
@@ -15,18 +18,24 @@ namespace AI.MCTS {
     
     class Node
     {
+        private static int _id = 0;
+
+        private static int getId()
+        {
+            return ++_id;
+        }
 
         /// <param name="state">The state of the game wihtin the <c>Node</c></param>
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
-        public Node(Game state, Node? parent = null, Move? action = null, int? player = null)
+        public Node(Game state, Node? parent = null, Move? action = null)
         {
+            this.id = getId();
             this.state = state;
             this.parent = parent;
             this.action = action;
-            this.player = player; //may not be needed with how the state is stored
             this.children = [];
-            this. visits = 0;
+            this.visits = 0;
             this.wins = 0.0;
             this.untriedActions = state.GetLegalMoves(state.State.ActivePlayer);
 
@@ -34,6 +43,7 @@ namespace AI.MCTS {
 
         public Node(Node original)
         {
+            id = getId();
             state = original.state;
             parent = original.parent;
             action = original.action;
@@ -44,6 +54,8 @@ namespace AI.MCTS {
 
 
         }
+
+        public int id = 0;
 
         //Not actually a string needs to be some sort of state
         public Game? state;
@@ -94,9 +106,9 @@ namespace AI.MCTS {
 
             if (untriedActions.Count > 0)
             {
-                action = untriedActions.ElementAt(untriedActions.Count-1);
+                action = untriedActions[untriedActions.Count-1];
 
-                untriedActions.RemoveAt(untriedActions.Count-1);
+                untriedActions.Remove((Move)action);
             }
 
             return action;
@@ -142,26 +154,36 @@ namespace AI.MCTS {
 
         internal Node expand()
         {
-            action = popAction();
+            var newAction = popAction();
+            Console.WriteLine($"  From: {state.GetPinHole(newAction.Value.PinId)}, To: {newAction.Value.ToHoleId}");
             Game newState = new Game(state.State, state.BoardDef); //deep copy constructor
 
-            int playerToMove = state.State.ActivePlayer; // Would be better if get Current player
+            newState.Move(state.GetPinHole(newAction.Value.PinId), newAction.Value.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
-            newState.Move(state.GetPinHole(action.Value.PinId), action.Value.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
-
-            Node child = new Node(newState, parent: this, action: action, player: playerToMove);
+            Console.WriteLine(newAction);
+            Node child = new Node(newState, parent: this, action: newAction); //look at newAction struct after it is passed
+            if (child.state == null)
+            {
+                Console.WriteLine("Child State null");
+            }
+            Console.WriteLine(child.action);
+            Console.WriteLine($"  From: {state.GetPinHole(child.action.Value.PinId)}, To: {child.action.Value.ToHoleId}");
+            Console.WriteLine($"Adding Node {child.id} to Node {this.id}");
             AddChild(child);
             return child;
         }
 
-        internal int? rollout()
+        internal int? rollout(int maxDepth = 49)
         {
             Game state = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
             int player = state.State.ActivePlayer;
-
-            while (true)
+            
+            int? winner = null;
+            int i = 0;
+            while (i < maxDepth)
+            //while(true)
             {
-                int? winner = checkWinState();
+                winner = checkWinState();
                 if (winner is not null)
                 {
                     return winner;
@@ -173,7 +195,9 @@ namespace AI.MCTS {
                 }
                 Move move = randomMove(actions);
                 state.Move(state.GetPinHole(move.PinId), move.ToHoleId);
+                i++;
             }
+            return winner;
         }
 
         Move randomMove(List<Move> moves)
@@ -217,22 +241,39 @@ namespace AI.MCTS {
 
             return winner;
         }
+
+        public void info()
+        {
+            Console.WriteLine("Node:\n{");
+            Console.WriteLine($" Id: {id}");
+            Console.WriteLine($" State: {state}");
+            Console.WriteLine($" Parent: {parent}");
+            Console.WriteLine($" Action: {action}");
+            Console.WriteLine($" Player {player}");
+            Console.WriteLine($" Children: {Children.Count}");
+            Console.WriteLine($" Wins: {Wins}");
+            Console.WriteLine($" Visits: {visits}");
+            Console.WriteLine(" UntriedActions:\n {");
+            foreach(Move m in GetUntriedACtions())
+            {
+                Console.WriteLine($"  To: {state.GetPinHole(m.PinId)}, From: {m.ToHoleId}");  
+            }
+        }
     }
 
     public static class MCTS
     {
-        public static Move? mctsSearch(Game rootState, int iterations = 1)
-        {
-            Node root = new Node(rootState, player: null);
+        private static Dictionary<int, Node> visitedStates = new();
 
-            foreach(Move move in root.GetUntriedACtions())
-            {
-                Console.WriteLine($"{root.state.GetPinHole(move.PinId)}, {move.ToHoleId} -> {SoftserveCodec.EncodeAction(root.state.GetPinHole(move.PinId), move.ToHoleId)}");
-            }
+        public static Move? mctsSearch(Game rootState, int iterations = 20)
+        {
+            Node root = new Node(rootState);
 
             for (int i = 0; i < iterations; i++)
             {
                 Node node = root;
+
+                node.info();
 
                 while (!node.isTerminal() && node.isFullyExpanded())
                 {
@@ -244,14 +285,20 @@ namespace AI.MCTS {
                     node = node.expand();
                 }
 
-                int? winner = node.rollout();
+                int? winner = node.rollout(2*49);
                 node.backpropagate(winner);
+                visitedStates[node.id] = node; 
             }
 
-            Console.WriteLine(root.Children.Count);
+            //Console.WriteLine(root.Children.Count);
+            foreach (Node child in root.Children)
+            {
+                Console.WriteLine(child.Wins);
+            }
 
             Node? best = bestAction(root.Children);
-            Console.WriteLine($"{root.state.GetPinHole(best.action.Value.PinId)},  {best.action.Value.ToHoleId}");
+            Console.WriteLine(best.GetUntriedACtions().Count);
+            Console.WriteLine($"{root.state.GetPinHole(best.action.Value.PinId)},  {best.action.Value.ToHoleId} -> {SoftserveCodec.EncodeAction(best.state.GetPinHole(best.action.Value.PinId), best.action.Value.ToHoleId)}");
             return best.action;
         }
 
@@ -268,6 +315,29 @@ namespace AI.MCTS {
                 }
             }
             return best;
+        }
+
+        public static void Test(Game game)
+        {
+            Node n = new Node(game);
+
+            Console.WriteLine($"{n.GetUntriedACtions().Count}");
+
+            n.expand();
+
+            var c1 = n.Children[0];
+            
+            Console.WriteLine($"Move 1 -> ({c1.parent.state.GetPinHole(c1.action.Value.PinId)}, {c1.action.Value.ToHoleId})");
+
+            n.expand();
+
+            var c2 = n.Children[1];
+
+            Console.WriteLine($"Move 2 -> ({c2.state.GetPinHole(c2.action.Value.PinId)}, {c2.action.Value.ToHoleId})");
+
+            Console.WriteLine($"{n.GetUntriedACtions().Count}");
+
+            
         }
     }
 }

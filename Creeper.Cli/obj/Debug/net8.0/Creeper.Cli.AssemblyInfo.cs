@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Creeper.Cli")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a819c530cf54cb6e143a0747ff220e54d0fc178c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2992d1ea01dcd3f866d396e663032e2aecde9f6a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Creeper.Cli")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Creeper.Cli")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
