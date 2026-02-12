@@ -8,8 +8,8 @@ public class AIHelper
     {
         game = new Game(SoftserveCodec.ParseState(state), game.BoardDef);
         
-        Move? move = MCTS.mctsSearch(game);
+        (int, int)? move = MCTS.mctsSearch(game, 20000);
 
-        return SoftserveCodec.EncodeAction(game.GetPinHole(move.Value.PinId), move.Value.ToHoleId);
+        return SoftserveCodec.EncodeAction(move.Value.Item1, move.Value.Item2);
     }
 }

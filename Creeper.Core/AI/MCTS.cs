@@ -28,7 +28,7 @@ namespace AI.MCTS {
         /// <param name="state">The state of the game wihtin the <c>Node</c></param>
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
-        public Node(Game state, Node? parent = null, Move? action = null)
+        public Node(Game state, Node? parent = null, (int, int)? action = null)
         {
             this.id = getId();
             this.state = state;
@@ -37,7 +37,7 @@ namespace AI.MCTS {
             this.children = [];
             this.visits = 0;
             this.wins = 0.0;
-            this.untriedActions = state.GetLegalMoves(state.State.ActivePlayer);
+            this.untriedActions = loadIntoStack(state.GetLegalMoves(state.State.ActivePlayer));
 
         }
 
@@ -64,10 +64,7 @@ namespace AI.MCTS {
         public Node? parent;
 
         // move applied @parent to get here
-        public Move? action;
-
-        //who made the move
-        public int? player;
+        public (int, int)? action;
 
         private List<Node> children;
 
@@ -93,38 +90,19 @@ namespace AI.MCTS {
             }
         }
 
-        private List<Move> untriedActions;
+        public Stack<Move> untriedActions;
 
-        public List<Move> GetUntriedACtions()
-        {
-            return untriedActions;
-        }
-
-        public Move? popAction()
-        {
-            Move? action = null;
-
-            if (untriedActions.Count > 0)
-            {
-                action = untriedActions[untriedActions.Count-1];
-
-                untriedActions.Remove((Move)action);
-            }
-
-            return action;
-        }
-
-        internal bool isTerminal()
+        public bool isTerminal()
         {
                 return state.CheckWin(state.State.ActivePlayer) || state.GetLegalMoves(state.State.ActivePlayer).Count == 0;
         }
 
-        internal bool isFullyExpanded()
+        public bool isFullyExpanded()
         {
             return untriedActions.Count == 0;
         }
 
-        internal Node bestChild(double c = 1.4)
+        public Node bestChild(double c = 1.4)
         {
             foreach (Node child in Children)
             {
@@ -152,36 +130,40 @@ namespace AI.MCTS {
             return bestChild;
         }
 
-        internal Node expand()
+        public Node expand()
         {
-            var newAction = popAction();
-            Console.WriteLine($"  From: {state.GetPinHole(newAction.Value.PinId)}, To: {newAction.Value.ToHoleId}");
+            var popedAction = untriedActions.Pop();
+            int fromHoleId = state.GetPinHole(popedAction.PinId);
+            var newAction = (fromHoleId, popedAction.ToHoleId);
+            //Console.WriteLine($"  From: {newAction.fromHoleId}, To: {newAction.ToHoleId}");
             Game newState = new Game(state.State, state.BoardDef); //deep copy constructor
+            //Console.WriteLine("After Pop");
+            //info();
 
-            newState.Move(state.GetPinHole(newAction.Value.PinId), newAction.Value.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
+            newState.Move(newAction.fromHoleId, newAction.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
-            Console.WriteLine(newAction);
+            //Console.WriteLine(newAction);
             Node child = new Node(newState, parent: this, action: newAction); //look at newAction struct after it is passed
             if (child.state == null)
             {
-                Console.WriteLine("Child State null");
+                //Console.WriteLine("Child State null");
             }
-            Console.WriteLine(child.action);
-            Console.WriteLine($"  From: {state.GetPinHole(child.action.Value.PinId)}, To: {child.action.Value.ToHoleId}");
-            Console.WriteLine($"Adding Node {child.id} to Node {this.id}");
+            //Console.WriteLine(child.action);
+            //Console.WriteLine($"  From: {child.action.Value.Item1}, To: {child.action.Value.Item2}");
+            //Console.WriteLine($"Adding Node {child.id} to Node {this.id}");
             AddChild(child);
             return child;
         }
 
-        internal int? rollout(int maxDepth = 49)
+        public int? rollout(int maxDepth = 49)
         {
             Game state = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
             int player = state.State.ActivePlayer;
             
             int? winner = null;
             int i = 0;
-            while (i < maxDepth)
-            //while(true)
+            //while (i < maxDepth)
+            while(true)
             {
                 winner = checkWinState();
                 if (winner is not null)
@@ -208,20 +190,17 @@ namespace AI.MCTS {
             return moves[rndpick];
         }
 
-        internal void backpropagate(int? winner)
+        public void backpropagate(int? winner)
         {
             visits += 1;
 
-            if (player is not null)
+            if (winner is not null)
             {
-                if (winner is not null)
-                {
-                    wins += 0.5;
-                }
-                else if (winner == player)
-                {
-                    wins += 1.0;
-                }
+                wins += 0.5;
+            }
+            else if (winner == state.State.ActivePlayer)
+            {
+                wins += 1.0;
             }
 
             if (parent is not null)
@@ -247,17 +226,35 @@ namespace AI.MCTS {
             Console.WriteLine("Node:\n{");
             Console.WriteLine($" Id: {id}");
             Console.WriteLine($" State: {state}");
-            Console.WriteLine($" Parent: {parent}");
+            if (parent == null)
+            {
+                Console.WriteLine($" Parent: none");
+            }
+            else
+            {
+                Console.WriteLine($" Parent: {parent.id}");
+            }
             Console.WriteLine($" Action: {action}");
-            Console.WriteLine($" Player {player}");
             Console.WriteLine($" Children: {Children.Count}");
             Console.WriteLine($" Wins: {Wins}");
             Console.WriteLine($" Visits: {visits}");
             Console.WriteLine(" UntriedActions:\n {");
-            foreach(Move m in GetUntriedACtions())
+            foreach(Move m in untriedActions)
             {
                 Console.WriteLine($"  To: {state.GetPinHole(m.PinId)}, From: {m.ToHoleId}");  
             }
+        }
+
+        public Stack<Move> loadIntoStack(List<Move> moves)
+        {
+            Stack<Move> sMoves = new Stack<Move>();
+            foreach (Move move in moves)
+            {
+                if (!sMoves.Contains(move)) {
+                    sMoves.Push(move);
+                }
+            }
+            return sMoves;
         }
     }
 
@@ -265,7 +262,7 @@ namespace AI.MCTS {
     {
         private static Dictionary<int, Node> visitedStates = new();
 
-        public static Move? mctsSearch(Game rootState, int iterations = 20)
+        public static (int, int)? mctsSearch(Game rootState, int iterations = 200)
         {
             Node root = new Node(rootState);
 
@@ -273,32 +270,35 @@ namespace AI.MCTS {
             {
                 Node node = root;
 
-                node.info();
+                //node.info();
 
                 while (!node.isTerminal() && node.isFullyExpanded())
                 {
+                    Console.WriteLine("Finding Best Child");
                     node = node.bestChild();
                 }
 
                 if (!node.isTerminal() && !node.isFullyExpanded())
                 {
+                    Console.WriteLine("Expanding Node");
                     node = node.expand();
                 }
 
                 int? winner = node.rollout(2*49);
                 node.backpropagate(winner);
-                visitedStates[node.id] = node; 
+                //visitedStates[node.id] = node;
+                //Console.WriteLine($"Iteration {i} completed - winner {winner}"); 
             }
 
             //Console.WriteLine(root.Children.Count);
-            foreach (Node child in root.Children)
-            {
-                Console.WriteLine(child.Wins);
-            }
+            // foreach (Node child in root.Children)
+            // {
+            //     Console.WriteLine(child.Wins);
+            // }
 
             Node? best = bestAction(root.Children);
-            Console.WriteLine(best.GetUntriedACtions().Count);
-            Console.WriteLine($"{root.state.GetPinHole(best.action.Value.PinId)},  {best.action.Value.ToHoleId} -> {SoftserveCodec.EncodeAction(best.state.GetPinHole(best.action.Value.PinId), best.action.Value.ToHoleId)}");
+            //Console.WriteLine(best.untriedActions.Count);
+            Console.WriteLine($"{best.action.Value.Item1},  {best.action.Value.Item2} -> {SoftserveCodec.EncodeAction(best.action.Value.Item1, best.action.Value.Item2)}");
             return best.action;
         }
 
@@ -321,21 +321,25 @@ namespace AI.MCTS {
         {
             Node n = new Node(game);
 
-            Console.WriteLine($"{n.GetUntriedACtions().Count}");
+            n.info();
 
-            n.expand();
+            Console.WriteLine($"{n.untriedActions.Count}");
 
-            var c1 = n.Children[0];
+            Node c1 = n.expand();
+
+            n.info();
+
+            c1.info();
             
-            Console.WriteLine($"Move 1 -> ({c1.parent.state.GetPinHole(c1.action.Value.PinId)}, {c1.action.Value.ToHoleId})");
+            Console.WriteLine($"Move 1 -> ({c1.action.Value.Item1}, {c1.action.Value.Item2})");
 
             n.expand();
 
             var c2 = n.Children[1];
 
-            Console.WriteLine($"Move 2 -> ({c2.state.GetPinHole(c2.action.Value.PinId)}, {c2.action.Value.ToHoleId})");
+            Console.WriteLine($"Move 2 -> ({c2.action.Value.Item1}, {c2.action.Value.Item2})");
 
-            Console.WriteLine($"{n.GetUntriedACtions().Count}");
+            Console.WriteLine($"{n.untriedActions.Count}");
 
             
         }
