@@ -111,7 +111,7 @@ public sealed class Game
 
     // --- Rules helpers moved here as private methods ---
 
-    private static void AddGameHistory(GameState s)
+    private void AddGameHistory(GameState s)
     {
         GameHistory.Push(s);
         // Check for threefold repetition
@@ -186,7 +186,7 @@ public sealed class Game
         return moves;
     }
 
-    private static MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
+    private MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
     {
         rejectReason = null!;
         if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return MoveResult.Illegal(rejectReason); }
