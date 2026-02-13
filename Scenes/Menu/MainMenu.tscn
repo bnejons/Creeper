@@ -1,0 +1,81 @@
+[gd_scene load_steps=3 format=3 uid="uid://b07bs3ptdb3mb"]
+
+[ext_resource type="Script" uid="uid://bn8y2vft3up6c" path="res://Scripts/Menu/MainMenu.cs" id="1_mj0i0"]
+[ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_35riq"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mj0i0")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_35riq")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuPanel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Margins" type="MarginContainer" parent="Center/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="Center/MenuPanel/Margins"]
+layout_mode = 2
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Center/MenuPanel/Margins/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "GRIDLOCK"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/MenuPanel/Margins/VBox"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "PLAY"
+
+[node name="SettingsButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "SETTINGS"
+
+[node name="HelpButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "HELP"
+
+[node name="QuitButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "QUIT"
