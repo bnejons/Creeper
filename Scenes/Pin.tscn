@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://xtkksyfrx214"]
-
-[ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Pin.cs" id="1_fu7n6"]
-
-[node name="Pin" type="Node2D"]
-script = ExtResource("1_fu7n6")

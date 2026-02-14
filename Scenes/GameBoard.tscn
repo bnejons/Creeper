@@ -1,3 +1,73 @@
-[gd_scene format=3 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=15 format=4 uid="uid://1e8mu20i6k8b"]
 
-[node name="GameBoard" type="Node2D"]
+[ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/GameBoard.cs" id="1_fkmb8"]
+[ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_qkiwi"]
+[ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="2_fkmb8"]
+[ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Player1Pin.tscn" id="2_ontlx"]
+[ext_resource type="PackedScene" uid="uid://ckdgkbfqpvwgh" path="res://Scenes/Player2Pin.tscn" id="3_7bmm7"]
+[ext_resource type="PackedScene" uid="uid://bge7pbg0lqisr" path="res://Scenes/ValidMoveHighlight.tscn" id="4_7bmm7"]
+[ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Player1Tile.tscn" id="5_p6xeg"]
+[ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Player2Tile.tscn" id="6_u7cjo"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y2qi3"]
+texture = ExtResource("1_qkiwi")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_u7cjo"]
+tile_size = Vector2i(64, 64)
+sources/2 = SubResource("TileSetAtlasSource_y2qi3")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ontlx"]
+resource_name = "Tile"
+texture = ExtResource("1_qkiwi")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_7bmm7"]
+tile_size = Vector2i(64, 64)
+sources/4 = SubResource("TileSetAtlasSource_ontlx")
+tile_proxies/coords_level = [[0, Vector2i(0, 0)], [4, Vector2i(0, 0)], [2, Vector2i(0, 0)], [4, Vector2i(1, 0)], [3, Vector2i(0, 0)], [4, Vector2i(2, 0)]]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7bmm7"]
+texture = ExtResource("2_fkmb8")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_p6xeg"]
+tile_size = Vector2i(64, 64)
+sources/7 = SubResource("TileSetAtlasSource_7bmm7")
+tile_proxies/coords_level = [[1, Vector2i(0, 0)], [7, Vector2i(0, 0)], [2, Vector2i(0, 0)], [7, Vector2i(1, 0)], [3, Vector2i(0, 0)], [7, Vector2i(2, 0)], [4, Vector2i(0, 0)], [7, Vector2i(3, 0)], [5, Vector2i(0, 0)], [7, Vector2i(4, 0)], [6, Vector2i(0, 0)], [7, Vector2i(5, 0)]]
+
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer")]
+position = Vector2(43, 33)
+script = ExtResource("1_fkmb8")
+HolesLayer = NodePath("Holes")
+Player1PinScene = ExtResource("2_ontlx")
+Player2PinScene = ExtResource("3_7bmm7")
+ValidMoveHighlightScene = ExtResource("4_7bmm7")
+TilesLayer = NodePath("Tiles")
+Player1TileScene = ExtResource("5_p6xeg")
+Player2TileScene = ExtResource("6_u7cjo")
+
+[node name="HomeBases" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAAAAAUAAgACAAAAAAAFAAAAAgACAAAAAAAAAAAAAgABAAAAAAAFAAUAAgABAAAAAAA=")
+tile_set = SubResource("TileSet_u7cjo")
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+tile_map_data = PackedByteArray("AAABAAAABAAAAAAAAAAAAAEABAAAAAAAAAABAAEABAAAAAAAAAACAAAABAAAAAAAAAACAAEABAAAAAAAAAADAAAABAAAAAAAAAADAAEABAAAAAAAAAAEAAAABAAAAAAAAAAEAAEABAAAAAAAAAAFAAEABAAAAAAAAAAAAAIABAAAAAAAAAAAAAMABAAAAAAAAAAAAAQABAAAAAAAAAABAAUABAAAAAAAAAACAAUABAAAAAAAAAAEAAUABAAAAAAAAAADAAUABAAAAAAAAAAFAAQABAAAAAAAAAAFAAMABAAAAAAAAAAFAAIABAAAAAAAAAAEAAIABAAAAAAAAAADAAIABAAAAAAAAAACAAIABAAAAAAAAAABAAIABAAAAAAAAAABAAMABAAAAAAAAAACAAMABAAAAAAAAAADAAMABAAAAAAAAAAEAAMABAAAAAAAAAAEAAQABAAAAAAAAAADAAQABAAAAAAAAAACAAQABAAAAAAAAAABAAQABAAAAAAAAAA=")
+tile_set = SubResource("TileSet_7bmm7")
+
+[node name="Holes" type="TileMapLayer" parent="."]
+position = Vector2(-32, -32)
+tile_map_data = PackedByteArray("AAAAAAEABwAAAAAAAAAAAAIABwAAAAAAAAAAAAMABwAAAAAAAAAAAAQABwAAAAAAAAAAAAUABwAAAAAAAAABAAAABwAAAAAAAAABAAEABwAAAAAAAAABAAIABwAAAAAAAAABAAMABwAAAAAAAAABAAQABwAAAAAAAAABAAUABwAAAAAAAAABAAYABwAAAAAAAAACAAAABwAAAAAAAAACAAEABwAAAAAAAAACAAIABwAAAAAAAAACAAMABwAAAAAAAAACAAQABwAAAAAAAAACAAUABwAAAAAAAAACAAYABwAAAAAAAAADAAAABwAAAAAAAAADAAEABwAAAAAAAAADAAIABwAAAAAAAAADAAMABwAAAAAAAAADAAQABwAAAAAAAAADAAUABwAAAAAAAAADAAYABwAAAAAAAAAEAAAABwAAAAAAAAAEAAEABwAAAAAAAAAEAAIABwAAAAAAAAAEAAMABwAAAAAAAAAEAAQABwAAAAAAAAAEAAUABwAAAAAAAAAEAAYABwAAAAAAAAAFAAEABwAAAAAAAAAFAAIABwAAAAAAAAAFAAMABwAAAAAAAAAFAAQABwAAAAAAAAAFAAUABwAAAAAAAAAFAAAABwAAAAAAAAAFAAYABwAAAAAAAAAGAAEABwAAAAAAAAAGAAIABwAAAAAAAAAGAAMABwAAAAAAAAAGAAQABwAAAAAAAAAGAAUABwAAAAAAAAA=")
+tile_set = SubResource("TileSet_p6xeg")
