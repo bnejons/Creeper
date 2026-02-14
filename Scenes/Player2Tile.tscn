@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3 uid="uid://dkr45jgwef2g7"]
+
+[ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_d2dis"]
+[ext_resource type="Script" uid="uid://dnlpqev848rtw" path="res://Scripts/Tile.cs" id="1_s0now"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0now"]
+atlas = ExtResource("1_d2dis")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1lr7v"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0now")
+}],
+"loop": true,
+"name": &"Default",
+"speed": 5.0
+}]
+
+[node name="Player2Tile" type="Node2D"]
+script = ExtResource("1_s0now")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_1lr7v")
+animation = &"Default"
