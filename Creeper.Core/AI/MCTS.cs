@@ -115,7 +115,7 @@ namespace AI.MCTS {
 
         public bool isTerminal()
         {
-                return checkWinState() is not null || untriedActions.Count == 0;
+                return state.State.EndReason is not null || untriedActions.Count == 0;
         }
 
         public bool isFullyExpanded()
@@ -187,15 +187,15 @@ namespace AI.MCTS {
 
         public int? rollout(int maxDepth = 49)
         {
-            Game state = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
-            
+            Game newState = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
+            int player = (int)this.player;
 
             int? winner = null;
             int i = 0;
-            while (checkWinState() is null)
+            while (newState.State.EndReason is null)
             //while(true)
             {
-                List<Move> actions = state.GetLegalMoves(state.State.ActivePlayer);
+                List<Move> actions = newState.GetLegalMoves(player);
                 //Console.WriteLine($"it {i}: {actions.Count}");
                 if(actions.Count == 0)
                 {
@@ -204,8 +204,9 @@ namespace AI.MCTS {
                 Move move = randomMove(actions);
                 state.Move(state.GetPinHole(move.PinId), move.ToHoleId);
                 i++;
+                if (player == 0) player = 1; else player = 0;
             }
-            return checkWinState();
+            return player;
         }
 
         Move randomMove(List<Move> moves)
@@ -225,13 +226,13 @@ namespace AI.MCTS {
             {
                 wins += 1.0;
             }
-            else if (winner == -1)
-            {
-                wins += 0.01;
-            }
             else if (winner is not null)
             {
                 wins += 0.25;
+            }
+            else
+            {
+                wins += 0.01;
             }
 
             if (parent is not null)
@@ -240,24 +241,25 @@ namespace AI.MCTS {
             }
         }
 
-        public int? checkWinState()
-        {
+        // public int? checkWinState()
+        // {
 
-            if(state.CheckWin(0))
-            {
-                return 0;
-            } 
-            else if (state.CheckWin(1))
-            {
-                return 1;
-            }
-            else if (state.State.EndReason == "Draw_NoLegalMoves")
-            {
-                return -1;
-            }
+        //     if(state.CheckWin())
+        //     {
+        //         (state.State.ActivePlayer)
+        //         return 0;
+        //     } 
+        //     else if (state.CheckWin(1))
+        //     {
+        //         return 1;
+        //     }
+        //     else if (state.State.EndReason == "Draw_NoLegalMoves")
+        //     {
+        //         return -1;
+        //     }
 
-            return null;
-        }
+        //     return null;
+        // }
 
         public void info()
         {
