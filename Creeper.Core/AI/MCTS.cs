@@ -12,6 +12,23 @@ using Creeper.Core;
 
 namespace AI.MCTS {
 
+    public struct Action
+    {
+        public Action(int from, int to, string type)
+        {
+            From = from;
+            To = to;
+            Type = type;
+        }
+
+        public int From { get; }
+        public int To { get; }
+
+        public string Type { get; }
+
+        public override string ToString() => $"({From}, {To})";
+    }
+
     /// <summary>
     /// Hi
     /// </summary>
@@ -28,12 +45,13 @@ namespace AI.MCTS {
         /// <param name="state">The state of the game wihtin the <c>Node</c></param>
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
-        public Node(Game state, Node? parent = null, (int, int)? action = null)
+        public Node(Game state, Node? parent = null, Action? action = null, int? player = null)
         {
             this.id = getId();
             this.state = state;
             this.parent = parent;
             this.action = action;
+            this.player = player;
             this.children = [];
             this.visits = 0;
             this.wins = 0.0;
@@ -47,6 +65,7 @@ namespace AI.MCTS {
             state = original.state;
             parent = original.parent;
             action = original.action;
+            player = original.player;
             children = original.children;
             visits = original.visits;
             wins = original.wins;
@@ -64,7 +83,9 @@ namespace AI.MCTS {
         public Node? parent;
 
         // move applied @parent to get here
-        public (int, int)? action;
+        public Action? action;
+
+        public int? player;
 
         private List<Node> children;
 
@@ -94,7 +115,7 @@ namespace AI.MCTS {
 
         public bool isTerminal()
         {
-                return state.CheckWin(state.State.ActivePlayer) || state.GetLegalMoves(state.State.ActivePlayer).Count == 0;
+                return checkWinState() is not null || untriedActions.Count == 0;
         }
 
         public bool isFullyExpanded()
@@ -134,43 +155,48 @@ namespace AI.MCTS {
         {
             var popedAction = untriedActions.Pop();
             int fromHoleId = state.GetPinHole(popedAction.PinId);
-            var newAction = (fromHoleId, popedAction.ToHoleId);
-            //Console.WriteLine($"  From: {newAction.fromHoleId}, To: {newAction.ToHoleId}");
+            string moveType = getMoveType(popedAction.Kind);
+            Action newAction = new Action(fromHoleId, popedAction.ToHoleId, moveType);
             Game newState = new Game(state.State, state.BoardDef); //deep copy constructor
-            //Console.WriteLine("After Pop");
-            //info();
 
-            newState.Move(newAction.fromHoleId, newAction.ToHoleId); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
+            newState.Move(newAction.From, newAction.To); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
-            //Console.WriteLine(newAction);
-            Node child = new Node(newState, parent: this, action: newAction); //look at newAction struct after it is passed
-            if (child.state == null)
-            {
-                //Console.WriteLine("Child State null");
-            }
-            //Console.WriteLine(child.action);
-            //Console.WriteLine($"  From: {child.action.Value.Item1}, To: {child.action.Value.Item2}");
-            //Console.WriteLine($"Adding Node {child.id} to Node {this.id}");
+            Node child = new Node(newState, parent: this, action: newAction, player: player); //look at newAction struct after it is passed
+            
             AddChild(child);
             return child;
         }
 
+        private string getMoveType(MoveKind kind)
+        {
+            switch(kind)
+            {
+                case MoveKind.Step:
+                    return "Step";
+                case MoveKind.DiagJumpOverOctagon:
+                    return "JumpOverOct";
+                case MoveKind.DiagJumpOverHomeBase:
+                    return "JumpOverHome";
+                case MoveKind.CaptureJump:
+                    return "Capture";
+            }
+
+            return "";
+        }
+
+
         public int? rollout(int maxDepth = 49)
         {
             Game state = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
-            int player = state.State.ActivePlayer;
             
+
             int? winner = null;
             int i = 0;
-            //while (i < maxDepth)
-            while(true)
+            while (checkWinState() is null)
+            //while(true)
             {
-                winner = checkWinState();
-                if (winner is not null)
-                {
-                    return winner;
-                }
                 List<Move> actions = state.GetLegalMoves(state.State.ActivePlayer);
+                //Console.WriteLine($"it {i}: {actions.Count}");
                 if(actions.Count == 0)
                 {
                     return null;
@@ -179,7 +205,7 @@ namespace AI.MCTS {
                 state.Move(state.GetPinHole(move.PinId), move.ToHoleId);
                 i++;
             }
-            return winner;
+            return checkWinState();
         }
 
         Move randomMove(List<Move> moves)
@@ -194,13 +220,18 @@ namespace AI.MCTS {
         {
             visits += 1;
 
-            if (winner is not null)
-            {
-                wins += 0.5;
-            }
-            else if (winner == state.State.ActivePlayer)
+            
+            if (winner == player)
             {
                 wins += 1.0;
+            }
+            else if (winner == -1)
+            {
+                wins += 0.01;
+            }
+            else if (winner is not null)
+            {
+                wins += 0.25;
             }
 
             if (parent is not null)
@@ -211,14 +242,21 @@ namespace AI.MCTS {
 
         public int? checkWinState()
         {
-            int? winner = null;
 
-            if(state.CheckWin(state.State.ActivePlayer))
+            if(state.CheckWin(0))
             {
-                return state.State.ActivePlayer;
+                return 0;
+            } 
+            else if (state.CheckWin(1))
+            {
+                return 1;
+            }
+            else if (state.State.EndReason == "Draw_NoLegalMoves")
+            {
+                return -1;
             }
 
-            return winner;
+            return null;
         }
 
         public void info()
@@ -247,6 +285,8 @@ namespace AI.MCTS {
 
         public Stack<Move> loadIntoStack(List<Move> moves)
         {
+            var rng = Random.Shared;
+            moves.Shuffle(rng);
             Stack<Move> sMoves = new Stack<Move>();
             foreach (Move move in moves)
             {
@@ -256,49 +296,43 @@ namespace AI.MCTS {
             }
             return sMoves;
         }
+
     }
 
     public static class MCTS
     {
         private static Dictionary<int, Node> visitedStates = new();
 
-        public static (int, int)? mctsSearch(Game rootState, int iterations = 200)
+        public static Action? mctsSearch(Game rootState, int iterations)
         {
-            Node root = new Node(rootState);
+            Node root = new Node(rootState, player: rootState.State.ActivePlayer);
 
             for (int i = 0; i < iterations; i++)
             {
                 Node node = root;
 
-                //node.info();
+                // Console.WriteLine(
+                //     $"terminal={node.isTerminal()}, fullyExpanded={node.isFullyExpanded()}, " +
+                //     $"untried={node.untriedActions.Count}, children={node.Children.Count}"
+                // );
 
                 while (!node.isTerminal() && node.isFullyExpanded())
                 {
                     Console.WriteLine("Finding Best Child");
-                    node = node.bestChild();
+                    node = node.bestChild(2);
                 }
 
                 if (!node.isTerminal() && !node.isFullyExpanded())
                 {
-                    Console.WriteLine("Expanding Node");
                     node = node.expand();
                 }
 
-                int? winner = node.rollout(2*49);
+                int? winner = node.rollout(49);
                 node.backpropagate(winner);
-                //visitedStates[node.id] = node;
-                //Console.WriteLine($"Iteration {i} completed - winner {winner}"); 
             }
 
-            //Console.WriteLine(root.Children.Count);
-            // foreach (Node child in root.Children)
-            // {
-            //     Console.WriteLine(child.Wins);
-            // }
-
             Node? best = bestAction(root.Children);
-            //Console.WriteLine(best.untriedActions.Count);
-            Console.WriteLine($"{best.action.Value.Item1},  {best.action.Value.Item2} -> {SoftserveCodec.EncodeAction(best.action.Value.Item1, best.action.Value.Item2)}");
+            Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
             return best.action;
         }
 
@@ -331,17 +365,30 @@ namespace AI.MCTS {
 
             c1.info();
             
-            Console.WriteLine($"Move 1 -> ({c1.action.Value.Item1}, {c1.action.Value.Item2})");
+            Console.WriteLine($"Move 1 -> ({c1.action.Value.From}, {c1.action.Value.To})");
 
             n.expand();
 
             var c2 = n.Children[1];
 
-            Console.WriteLine($"Move 2 -> ({c2.action.Value.Item1}, {c2.action.Value.Item2})");
+            Console.WriteLine($"Move 2 -> ({c2.action.Value.From}, {c2.action.Value.To})");
 
             Console.WriteLine($"{n.untriedActions.Count}");
 
             
+        }
+    }
+
+    // Link to the Chat used for this function - https://chatgpt.com/s/t_698f4fa5eac88191a9e307a3a440e590 
+    public static class ShuffleExtensions
+    {
+        public static void Shuffle<T>(this IList<T> list, Random rng)
+        {
+            for (int i = list.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (list[i], list[j]) = (list[j], list[i]);
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ using Creeper.Core;
 public class SoftServeRunner
 {
     private const string SOFTSERVE_URL = "https://softserve.harding.edu/";
-    private const string PLAYER_NAME = "micah-heavin-test-ai";
+    private const string PLAYER_NAME = "micah-heavin-test-ai-1";
     private const string PLAYER_EMAIL = "wheavin@harding.edu";
     private const string EVENT_NAME = "mirror";
 
@@ -64,6 +64,8 @@ public class SoftServeRunner
 
             Console.WriteLine($"state:\t{state}");
 
+            prettyPrint(state);
+
             // GET /state/{state}/actions
             var actionsResp = await http.GetFromJsonAsync<ActionsResponse>($"/state/{state}/actions", JsonOpts);
             if (actionsResp?.Actions is null || actionsResp.Actions.Length == 0)
@@ -87,6 +89,12 @@ public class SoftServeRunner
 
             using var submitResp = await http.PostAsJsonAsync("/aivai/submit-action", submitReq, JsonOpts);
             submitResp.EnsureSuccessStatusCode();
+
+            var submitData = await submitResp.Content.ReadFromJsonAsync<SubmitActionResponse>(JsonOpts);
+            if (submitData is null)
+                throw new Exception("Failed to parse /aivai/play-state response.");
+
+            Console.WriteLine(submitData.Winner);
         }
     }
 
@@ -124,6 +132,35 @@ public class SoftServeRunner
 
         return token;
     }
+
+    public static void prettyPrint(string s)
+{
+    Console.WriteLine(s.Length);
+
+    for (int pin = 0; pin < 49; pin++) {
+        Console.Write(s[pin]);    
+        if ((pin+1) % 7 == 0)
+        {
+            Console.WriteLine();
+        }
+    }
+    
+    Console.WriteLine();
+
+    for (int pin = 0; pin < 36; pin++) {
+        Console.Write(s[pin + 49]);    
+        if ((pin+1) % 6 == 0)
+        {
+            Console.WriteLine();
+        }
+    }
+
+    Console.WriteLine();
+
+    Console.WriteLine(s[s.Length - 1]);
+
+
+}
 
     // ---- DTOs ----
 
@@ -182,5 +219,11 @@ public class SoftServeRunner
 
         [JsonPropertyName("token")]
         public string Token { get; set; } = "";
+    }
+
+    private sealed class SubmitActionResponse
+    {
+        [JsonPropertyName("winner")]
+        public string Winner { get; set; } = "";
     }
 }
