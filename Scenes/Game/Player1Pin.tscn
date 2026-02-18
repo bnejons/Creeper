@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://xtkksyfrx214"]
 
-[ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Pin.cs" id="1_7v8hk"]
+[ext_resource type="Script" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
 [ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="2_xd3xh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jx4vk"]
