@@ -5,6 +5,8 @@ namespace Creeper.Core;
 
 public sealed class Game
 {
+    public event Action<int, int> MoveExecuted;
+
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
     public Stack<GameState> GameHistory { get; private set; } = new Stack<GameState>();
@@ -83,6 +85,7 @@ public sealed class Game
         {
             GameHistory.Push(previousState);
             _positionHistory.Add(CloneState(State));
+            MoveExecuted?.Invoke(fromHole, toHole);
         }
 
         return result;

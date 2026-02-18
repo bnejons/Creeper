@@ -17,7 +17,7 @@ public partial class GameBoard : Node2D
     [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
     [Export] public Button UndoButton;
 
-    //[Signal] public void Move(int fromHole, int toHole);
+    [Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
     private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
     private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
@@ -56,6 +56,8 @@ public partial class GameBoard : Node2D
 
         if (UndoButton != null)
             UndoButton.Pressed += OnUndoPressed;
+
+        _game.MoveExecuted += MakeMove;
 
         UpdateGameOverState();
         UpdateUndoButtonState();
@@ -166,7 +168,16 @@ public partial class GameBoard : Node2D
         }
 
         // Attempt move
-        TryMove(_selectedFrom.Value, holeIndex);
+        var result = _game.Move(_selectedFrom.Value, holeIndex);
+
+        if (!result.Success)
+        {
+            GD.Print($"Illegal move: {result.Reason}");
+            HighlightIllegal(holeIndex);
+            return; // keep FROM selected so user can try again
+        }
+
+        // MakeMove will be called automatically via _game.MoveExecuted event
     }
 
     private int GetPinOwnerAtHole(int holeIndex)
@@ -179,17 +190,8 @@ public partial class GameBoard : Node2D
         return pin.OwnerPlayer;
     }
 
-    private void TryMove(int fromHole, int toHole)
+    private void MakeMove(int fromHole, int toHole)
     {
-        var result = _game.Move(fromHole, toHole);
-
-        if (!result.Success)
-        {
-            GD.Print($"Illegal move: {result.Reason}");
-            HighlightIllegal(toHole);
-            return; // keep FROM selected so user can try again
-        }
-
         // Animate the moved pin (based on new state)
         AnimateMove(fromHole, toHole);
 
