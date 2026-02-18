@@ -17,6 +17,8 @@ public partial class GameBoard : Node2D
     [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
     [Export] public Button UndoButton;
 
+    [Signal] public void Move(int fromHole, int toHole);
+
     private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
     private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
 
