@@ -10,7 +10,9 @@ public static class BoardDefinition_Manual
             homeBaseCount: 4
         );
 
-        // Home bases belong to players (example)
+        // Home bases belong to players
+        // Player 0 starts on the top-right / bottom-left diagonal.
+        // Player 1 starts on the top-left / bottom-right diagonal.
         b.PlayerHomeBases[0] = new[] { 1, 2 };
         b.PlayerHomeBases[1] = new[] { 0, 3 };
 

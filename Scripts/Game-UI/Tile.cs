@@ -1,43 +1,35 @@
 using Godot;
-using System;
 
-public partial class Tile : Area2D
+public partial class Tile : Node2D
 {
-	public int Row;
-	public int Col;
-	public int tileSize;
-	public bool IsHomeBase = false;
-	public Color HomeBaseColor = Colors.Transparent;
-	public Color DefaultTileColor = new Color(0.9f, 0.85f, 0.7f); // neutral/tan color
+    [Export] public AnimatedSprite2D Sprite;
 
-	private Polygon2D _polygon;
+    public PlayerId OwnedBy { get; private set; }
+    public int BoardIndex { get; private set; } // e.g. holeIndex or octagonIndex
 
-	public override void _Ready()
-	{
-		_polygon = GetNode<Polygon2D>("Polygon2D");
+    public override void _Ready()
+    {
+        if (Sprite == null)
+            Sprite = GetNodeOrNull<AnimatedSprite2D>("Sprite");
+    }
 
-		if (IsHomeBase && HomeBaseColor != Colors.Transparent)
-			_polygon.Color = HomeBaseColor;
-		else
-			_polygon.Color = DefaultTileColor;
-	}
+    public void Init(PlayerId ownedBy, int boardIndex)
+    {
+        OwnedBy = ownedBy;
+        BoardIndex = boardIndex;
 
-	private void _on_input_event(Node viewport, InputEvent @event, long shapeIdx)
-	{
-		if (IsHomeBase) return;
+        if (Sprite != null && Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("idle"))
+            Sprite.Play("idle");
+    }
 
-		if (@event is InputEventMouseButton mouseEvent &&
-			mouseEvent.Pressed &&
-			mouseEvent.ButtonIndex == MouseButton.Left)
-		{
-			GD.Print($"Clicked {Row},{Col}");
-			_polygon.Color = Colors.Red;
-		}
-	}
+    public void TeleportTo(Vector2 worldPos)
+    {
+        GlobalPosition = worldPos;
+    }
 
-	public void SetHomeBaseColor(Color color)
-	{
-		if (_polygon != null)
-			_polygon.Color = color;
-	}
+    public void PlayPlaced()
+    {
+        if (Sprite != null && Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("placed"))
+            Sprite.Play("placed");
+    }
 }
