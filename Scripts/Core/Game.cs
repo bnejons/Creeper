@@ -8,13 +8,18 @@ public sealed class Game
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
     public Stack<GameState> GameHistory { get; private set; } = new Stack<GameState>();
+    private readonly List<GameState> _positionHistory = new();
 
-    public Game() { }
+    public Game()
+    {
+        _positionHistory.Add(CloneState(State));
+    }
 
     public Game(GameState state, BoardDefinition boardDef)
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
         BoardDef = boardDef ?? throw new ArgumentNullException(nameof(boardDef));
+        _positionHistory.Add(CloneState(State));
     }
 
     static GameState CreateInitialGameState()
@@ -72,7 +77,14 @@ public sealed class Game
         if (move.Equals(default(Move)))
             return Illegal($"Illegal move for pin {pinId.Value} from hole {fromHole} to hole {toHole}.");
 
+        var previousState = CloneState(State);
         MoveResult result = ApplyMove(State, BoardDef, move, out string reason);
+        if (result.Success)
+        {
+            GameHistory.Push(previousState);
+            _positionHistory.Add(CloneState(State));
+        }
+
         return result;
     }
 
@@ -105,31 +117,92 @@ public sealed class Game
     {
         if (GameHistory.Count > 0)
         {
-            State = GameHistory.Pop();
+            State = CloneState(GameHistory.Pop());
+            if (_positionHistory.Count > 1)
+                _positionHistory.RemoveAt(_positionHistory.Count - 1);
         }
     }
 
     // --- Rules helpers moved here as private methods ---
 
-    private void AddGameHistory(GameState s)
+    private bool IsThreefoldRepetition(GameState current)
     {
-        GameHistory.Push(s);
-        // Check for threefold repetition
-        int repetitions = 0;
-        foreach (var pastStates in GameHistory)
+        int repetitions = 1; // include current position
+
+        foreach (var pastState in _positionHistory)
         {
-            if (s == pastStates)
+            if (AreStatesEquivalent(current, pastState))
             {
                 repetitions++;
                 if (repetitions >= 3)
-                {
-                    s.Phase = Phase.GameOver;
-                    s.WinnerPlayer = null;
-                    s.EndReason = "Draw_ThreefoldRepetition";
-                    return;
-                }
+                    return true;
             }
         }
+
+        return false;
+    }
+
+    private static bool AreStatesEquivalent(GameState a, GameState b)
+    {
+        if (a.ActivePlayer != b.ActivePlayer) return false;
+        if (a.Pins.Length != b.Pins.Length) return false;
+        if (a.HoleOccupantPinId.Length != b.HoleOccupantPinId.Length) return false;
+        if (a.OctagonTop.Length != b.OctagonTop.Length) return false;
+
+        for (int i = 0; i < a.Pins.Length; i++)
+        {
+            var ap = a.Pins[i];
+            var bp = b.Pins[i];
+            if (ap.PinId != bp.PinId) return false;
+            if (ap.OwnerPlayer != bp.OwnerPlayer) return false;
+            if (ap.HoleId != bp.HoleId) return false;
+            if (ap.Captured != bp.Captured) return false;
+        }
+
+        for (int i = 0; i < a.HoleOccupantPinId.Length; i++)
+        {
+            if (a.HoleOccupantPinId[i] != b.HoleOccupantPinId[i]) return false;
+        }
+
+        for (int i = 0; i < a.OctagonTop.Length; i++)
+        {
+            if (a.OctagonTop[i] != b.OctagonTop[i]) return false;
+        }
+
+        return true;
+    }
+
+    private static GameState CloneState(GameState source)
+    {
+        var clone = new GameState
+        {
+            Phase = source.Phase,
+            ActivePlayer = source.ActivePlayer,
+            MachinePlayer = source.MachinePlayer,
+            Pins = new PinState[source.Pins.Length],
+            HoleOccupantPinId = new int?[source.HoleOccupantPinId.Length],
+            OctagonTop = new Shade?[source.OctagonTop.Length],
+            WinnerPlayer = source.WinnerPlayer,
+            EndReason = source.EndReason,
+            TurnNumber = source.TurnNumber
+        };
+
+        for (int i = 0; i < source.Pins.Length; i++)
+        {
+            var p = source.Pins[i];
+            clone.Pins[i] = new PinState
+            {
+                PinId = p.PinId,
+                OwnerPlayer = p.OwnerPlayer,
+                HoleId = p.HoleId,
+                Captured = p.Captured
+            };
+        }
+
+        Array.Copy(source.HoleOccupantPinId, clone.HoleOccupantPinId, source.HoleOccupantPinId.Length);
+        Array.Copy(source.OctagonTop, clone.OctagonTop, source.OctagonTop.Length);
+
+        return clone;
     }
 
     private static MoveResult Illegal(string reason)
@@ -247,8 +320,14 @@ public sealed class Game
             return MoveResult.Ok();
         }
 
-        // Add to history and check for threefold repetition
-        AddGameHistory(s);
+        // Check for threefold repetition
+        if (IsThreefoldRepetition(s))
+        {
+            s.Phase = Phase.GameOver;
+            s.WinnerPlayer = null;
+            s.EndReason = "Draw_ThreefoldRepetition";
+            return MoveResult.Ok();
+        }
 
         // Next player 
         s.ActivePlayer = (s.ActivePlayer + 1) % 2;
@@ -290,7 +369,8 @@ public sealed class Game
             while (start.Count > 0)
             {
                 int cur = start.Dequeue();
-                if (targetSet.Contains(cur)) {
+                if (targetSet.Contains(cur))
+                {
                     s.WinnerPlayer = player;
                     return true;
                 }

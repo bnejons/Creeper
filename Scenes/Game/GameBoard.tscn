@@ -1,13 +1,13 @@
 [gd_scene load_steps=15 format=4 uid="uid://1e8mu20i6k8b"]
 
-[ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/GameBoard.cs" id="1_fkmb8"]
-[ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_qkiwi"]
-[ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="2_fkmb8"]
-[ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Player1Pin.tscn" id="2_ontlx"]
-[ext_resource type="PackedScene" uid="uid://ckdgkbfqpvwgh" path="res://Scenes/Player2Pin.tscn" id="3_7bmm7"]
-[ext_resource type="PackedScene" uid="uid://bge7pbg0lqisr" path="res://Scenes/ValidMoveHighlight.tscn" id="4_7bmm7"]
-[ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Player1Tile.tscn" id="5_p6xeg"]
-[ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Player2Tile.tscn" id="6_u7cjo"]
+[ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
+[ext_resource type="Texture2D" uid="uid://dsee4mcvrgsoc" path="res://Assets/Tiles.png" id="1_qkiwi"]
+[ext_resource type="Texture2D" uid="uid://dn3ty1nnyiycf" path="res://Assets/Holes.png" id="2_fkmb8"]
+[ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
+[ext_resource type="PackedScene" uid="uid://ckdgkbfqpvwgh" path="res://Scenes/Game/Player2Pin.tscn" id="3_7bmm7"]
+[ext_resource type="PackedScene" uid="uid://bedi04gtni7kr" path="res://Scenes/Game/ValidMoveHighlight.tscn" id="4_7bmm7"]
+[ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
+[ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_y2qi3"]
 texture = ExtResource("1_qkiwi")
@@ -48,7 +48,7 @@ tile_size = Vector2i(64, 64)
 sources/7 = SubResource("TileSetAtlasSource_7bmm7")
 tile_proxies/coords_level = [[1, Vector2i(0, 0)], [7, Vector2i(0, 0)], [2, Vector2i(0, 0)], [7, Vector2i(1, 0)], [3, Vector2i(0, 0)], [7, Vector2i(2, 0)], [4, Vector2i(0, 0)], [7, Vector2i(3, 0)], [5, Vector2i(0, 0)], [7, Vector2i(4, 0)], [6, Vector2i(0, 0)], [7, Vector2i(5, 0)]]
 
-[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer")]
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton")]
 position = Vector2(43, 33)
 script = ExtResource("1_fkmb8")
 HolesLayer = NodePath("Holes")
@@ -58,6 +58,7 @@ ValidMoveHighlightScene = ExtResource("4_7bmm7")
 TilesLayer = NodePath("Tiles")
 Player1TileScene = ExtResource("5_p6xeg")
 Player2TileScene = ExtResource("6_u7cjo")
+UndoButton = NodePath("Undo")
 
 [node name="HomeBases" type="TileMapLayer" parent="."]
 tile_map_data = PackedByteArray("AAAAAAUAAgACAAAAAAAFAAAAAgACAAAAAAAAAAAAAgABAAAAAAAFAAUAAgABAAAAAAA=")
@@ -71,3 +72,10 @@ tile_set = SubResource("TileSet_7bmm7")
 position = Vector2(-32, -32)
 tile_map_data = PackedByteArray("AAAAAAEABwAAAAAAAAAAAAIABwAAAAAAAAAAAAMABwAAAAAAAAAAAAQABwAAAAAAAAAAAAUABwAAAAAAAAABAAAABwAAAAAAAAABAAEABwAAAAAAAAABAAIABwAAAAAAAAABAAMABwAAAAAAAAABAAQABwAAAAAAAAABAAUABwAAAAAAAAABAAYABwAAAAAAAAACAAAABwAAAAAAAAACAAEABwAAAAAAAAACAAIABwAAAAAAAAACAAMABwAAAAAAAAACAAQABwAAAAAAAAACAAUABwAAAAAAAAACAAYABwAAAAAAAAADAAAABwAAAAAAAAADAAEABwAAAAAAAAADAAIABwAAAAAAAAADAAMABwAAAAAAAAADAAQABwAAAAAAAAADAAUABwAAAAAAAAADAAYABwAAAAAAAAAEAAAABwAAAAAAAAAEAAEABwAAAAAAAAAEAAIABwAAAAAAAAAEAAMABwAAAAAAAAAEAAQABwAAAAAAAAAEAAUABwAAAAAAAAAEAAYABwAAAAAAAAAFAAEABwAAAAAAAAAFAAIABwAAAAAAAAAFAAMABwAAAAAAAAAFAAQABwAAAAAAAAAFAAUABwAAAAAAAAAFAAAABwAAAAAAAAAFAAYABwAAAAAAAAAGAAEABwAAAAAAAAAGAAIABwAAAAAAAAAGAAMABwAAAAAAAAAGAAQABwAAAAAAAAAGAAUABwAAAAAAAAA=")
 tile_set = SubResource("TileSet_p6xeg")
+
+[node name="Undo" type="Button" parent="."]
+offset_left = 439.0
+offset_top = -18.0
+offset_right = 528.0
+offset_bottom = 24.0
+text = "Undo"

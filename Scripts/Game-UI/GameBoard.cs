@@ -7,14 +7,15 @@ public partial class GameBoard : Node2D
     [Export] public TileMapLayer HolesLayer;
 
     // Assign in Inspector
-    [Export] public PackedScene Player1PinScene; // red
-    [Export] public PackedScene Player2PinScene; // blue
+    [Export] public PackedScene Player1PinScene; // green
+    [Export] public PackedScene Player2PinScene; // Purple
 
     [Export] public PackedScene ValidMoveHighlightScene;
 
     [Export] public TileMapLayer TilesLayer;        // This is your octagon/tile positions layer
     [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
     [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
+    [Export] public Button UndoButton;
 
     private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
     private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
@@ -25,6 +26,7 @@ public partial class GameBoard : Node2D
     private Game _game;
     private int? _selectedFrom = null;
     private Pin _selectedPin = null;
+    private bool _gameOverAnnounced = false;
 
 
     // holeIndex <-> cell
@@ -40,7 +42,7 @@ public partial class GameBoard : Node2D
 
         if (HolesLayer == null)
             HolesLayer = GetNode<TileMapLayer>("Holes");
-        
+
         if (TilesLayer == null)
             TilesLayer = GetNode<TileMapLayer>("Tiles");
 
@@ -49,6 +51,33 @@ public partial class GameBoard : Node2D
 
         BuildHoleMaps();
         SpawnPinsFromGameState();
+
+        if (UndoButton != null)
+            UndoButton.Pressed += OnUndoPressed;
+
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
+
+    private void OnUndoPressed()
+    {
+        _game.Undo();
+
+        _selectedFrom = null;
+        ClearHighlights();
+
+        SpawnPinsFromGameState();
+        RefreshOctagonTilesFromGame();
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
+
+    private void UpdateUndoButtonState()
+    {
+        if (UndoButton == null)
+            return;
+
+        UndoButton.Disabled = _game.GameHistory.Count == 0;
     }
 
     private void BuildHoleMaps()
@@ -58,16 +87,16 @@ public partial class GameBoard : Node2D
 
         int idx = 0;
         for (int y = 0; y < 7; y++)
-        for (int x = 0; x < 7; x++)
-        {
-            bool isCorner = (x == 0 || x == 6) && (y == 0 || y == 6);
-            if (isCorner) continue;
+            for (int x = 0; x < 7; x++)
+            {
+                bool isCorner = (x == 0 || x == 6) && (y == 0 || y == 6);
+                if (isCorner) continue;
 
-            var cell = new Vector2I(x, y);
-            _holeIndexToCell[idx] = cell;
-            _cellToHoleIndex[cell] = idx;
-            idx++;
-        }
+                var cell = new Vector2I(x, y);
+                _holeIndexToCell[idx] = cell;
+                _cellToHoleIndex[cell] = idx;
+                idx++;
+            }
     }
 
     private void BuildOctagonMapsFromTilesLayer()
@@ -88,6 +117,9 @@ public partial class GameBoard : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (_game.State.Phase != Phase.Playing)
+            return;
+
         if (e is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Left)
             return;
 
@@ -166,6 +198,44 @@ public partial class GameBoard : Node2D
         // Ensure view matches truth (captures, etc.)
         RefreshBoardFromGame();
         RefreshOctagonTilesFromGame();
+
+        if (_game.State.Phase == Phase.Playing && _game.CheckWin())
+        {
+            _game.State.Phase = Phase.GameOver;
+            _game.State.EndReason = "WinConditionMet";
+        }
+
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
+
+    private void UpdateGameOverState()
+    {
+        if (_game.State.Phase != Phase.GameOver)
+        {
+            _gameOverAnnounced = false;
+            return;
+        }
+
+        if (_gameOverAnnounced)
+            return;
+
+        _gameOverAnnounced = true;
+
+        if (_game.State.EndReason == "WinConditionMet" && _game.State.WinnerPlayer.HasValue)
+        {
+            string winner = _game.State.WinnerPlayer.Value == 0 ? "Player 1" : "Player 2";
+            GD.Print($"Game Over: {winner} wins!");
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(_game.State.EndReason))
+        {
+            GD.Print($"Game Over: Draw ({_game.State.EndReason})");
+            return;
+        }
+
+        GD.Print("Game Over");
     }
 
     public Vector2 GetHoleWorldCenter(int holeIndex)
@@ -230,6 +300,7 @@ public partial class GameBoard : Node2D
 
         // Ask core for legal moves for the active player, then filter to this pin
         var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
+        GD.Print($"Legal moves for player {_game.State.ActivePlayer}: {moves.Count}");
 
         foreach (var m in moves)
         {
@@ -325,7 +396,7 @@ public partial class GameBoard : Node2D
         return shade.Value switch
         {
             Shade.Light => PlayerId.Player1,
-            Shade.Dark  => PlayerId.Player2,
+            Shade.Dark => PlayerId.Player2,
             _ => null
         };
     }
@@ -410,40 +481,40 @@ public partial class GameBoard : Node2D
 
 
     private void HighlightFrom(int holeIndex)
-{
-    // Clear previous selection animation
-    if (_selectedPin != null)
     {
-        _selectedPin.PlayDefault();
-        _selectedPin = null;
+        // Clear previous selection animation
+        if (_selectedPin != null)
+        {
+            _selectedPin.PlayDefault();
+            _selectedPin = null;
+        }
+
+        // Find the pin at this hole
+        var pinId = _game.State.HoleOccupantPinId[holeIndex];
+        if (pinId == null)
+            return;
+
+        if (!_pinIdToNode.TryGetValue(pinId.Value, out var pin))
+            return;
+
+        // Play selected animation
+        pin.PlaySelected();
+        _selectedPin = pin;
+
+        // Show valid moves
+        ShowValidMovesFromSelected(holeIndex);
     }
-
-    // Find the pin at this hole
-    var pinId = _game.State.HoleOccupantPinId[holeIndex];
-    if (pinId == null)
-        return;
-
-    if (!_pinIdToNode.TryGetValue(pinId.Value, out var pin))
-        return;
-
-    // Play selected animation
-    pin.PlaySelected();
-    _selectedPin = pin;
-
-    // Show valid moves
-    ShowValidMovesFromSelected(holeIndex);
-}
 
     private void ClearHighlights()
-{
-    if (_selectedPin != null)
     {
-        _selectedPin.PlayDefault();
-        _selectedPin = null;
+        if (_selectedPin != null)
+        {
+            _selectedPin.PlayDefault();
+            _selectedPin = null;
 
-        ClearValidMoves();
+            ClearValidMoves();
+        }
     }
-}
 
     private void HighlightIllegal(int holeIndex) { }
 }

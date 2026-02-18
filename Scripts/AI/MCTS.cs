@@ -5,7 +5,8 @@ using System.Dynamic;
 using System.Linq;
 using Creeper.Core;
 
-namespace AI.MCTS {
+namespace AI.MCTS
+{
 
     /// <summary>
     /// board <value> board </value>
@@ -40,7 +41,7 @@ namespace AI.MCTS {
             get { return wins; }
             set
             {
-            wins += value;  
+                wins += value;
             }
         }
 
@@ -52,14 +53,14 @@ namespace AI.MCTS {
 
             if (untriedActions.Count > 0)
             {
-                action = untriedActions.ElementAt(untriedActions.Count-1);
+                action = untriedActions.ElementAt(untriedActions.Count - 1);
 
-                untriedActions.RemoveAt(untriedActions.Count-1);
+                untriedActions.RemoveAt(untriedActions.Count - 1);
             }
 
             return action;
         }
-        
+
     }
 
     class MCTS
@@ -67,21 +68,22 @@ namespace AI.MCTS {
 
         public Node n;
 
-        public MCTS (Game game) {
+        public MCTS(Game game)
+        {
             n = new Node();
-            
+
         }
 
-        
+
         bool IsTerminal()
-        {   
+        {
             bool isTerminal = false;
 
-            isTerminal = Rules.CheckWin(n.game.State, n.game.BoardDef, n.game.State.ActivePlayer); //somefunction to determine if the game is over or not
+            //isTerminal = Rules.CheckWin(n.game.State, n.game.BoardDef, n.game.State.ActivePlayer); //somefunction to determine if the game is over or not
 
             return isTerminal;
         }
-        
+
 
     }
 }

@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://dkr45jgwef2g7"]
 
 [ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_d2dis"]
-[ext_resource type="Script" uid="uid://dnlpqev848rtw" path="res://Scripts/Tile.cs" id="1_s0now"]
+[ext_resource type="Script" path="res://Scripts/Game-UI/Tile.cs" id="1_s0now"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s0now"]
 atlas = ExtResource("1_d2dis")

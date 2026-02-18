@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://ckdgkbfqpvwgh"]
 
 [ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="1_gm4xj"]
-[ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Pin.cs" id="1_vtotp"]
+[ext_resource type="Script" path="res://Scripts/Game-UI/Pin.cs" id="1_vtotp"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a18nc"]
 atlas = ExtResource("1_gm4xj")
