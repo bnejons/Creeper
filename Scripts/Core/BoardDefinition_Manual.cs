@@ -5,8 +5,8 @@ public static class BoardDefinition_Manual
     public static BoardDefinition Create()
     {
         var b = BoardDefinition.CreateEmpty(
-            holeCount: 45,     
-            octagonCount: 32,  
+            holeCount: 45,
+            octagonCount: 32,
             homeBaseCount: 4
         );
 
@@ -25,7 +25,8 @@ public static class BoardDefinition_Manual
         return b;
     }
 
-    static void FillAdjacent(BoardDefinition b) { 
+    static void FillAdjacent(BoardDefinition b)
+    {
         AddAdj(b, 0, 1);
         AddAdj(b, 0, 6);
         AddAdj(b, 1, 2);
@@ -39,7 +40,7 @@ public static class BoardDefinition_Manual
         AddAdj(b, 5, 12);
         AddAdj(b, 6, 7);
         AddAdj(b, 6, 13);
-        AddAdj(b, 7, 8);   
+        AddAdj(b, 7, 8);
         AddAdj(b, 7, 14);
         AddAdj(b, 8, 9);
         AddAdj(b, 8, 15);
@@ -103,8 +104,9 @@ public static class BoardDefinition_Manual
         AddAdj(b, 42, 43);
         AddAdj(b, 43, 44);
 
-     }
-    static void FillDiagJumps(BoardDefinition b) { 
+    }
+    static void FillDiagJumps(BoardDefinition b)
+    {
         // Over home base jumps
         AddDiag(b, 0, 5, overOct: -1, overHomeBase: true);
         AddDiag(b, 4, 11, overOct: -1, overHomeBase: true);
@@ -176,8 +178,9 @@ public static class BoardDefinition_Manual
         AddDiag(b, 37, 44, overOct: 31, overHomeBase: false);
         AddDiag(b, 38, 43, overOct: 31, overHomeBase: false);
 
-     }
-    static void FillCaptureJumps(BoardDefinition b) { 
+    }
+    static void FillCaptureJumps(BoardDefinition b)
+    {
         // Vertical captures
         AddCapture(b, from: 5, to: 19, overHole: 12);
         AddCapture(b, from: 12, to: 26, overHole: 19);
@@ -242,8 +245,9 @@ public static class BoardDefinition_Manual
         AddCapture(b, from: 40, to: 42, overHole: 41);
         AddCapture(b, from: 41, to: 43, overHole: 42);
         AddCapture(b, from: 42, to: 44, overHole: 43);
-     }
-    static void FillOctAdj(BoardDefinition b) { 
+    }
+    static void FillOctAdj(BoardDefinition b)
+    {
         // Vertical octagon adjacents
         AddOctAdj(b, 4, 10);
         AddOctAdj(b, 10, 16);
@@ -299,8 +303,9 @@ public static class BoardDefinition_Manual
         AddOctAdj(b, 29, 30);
         AddOctAdj(b, 30, 31);
 
-     }
-    static void FillHomeBaseTouches(BoardDefinition b) { 
+    }
+    static void FillHomeBaseTouches(BoardDefinition b)
+    {
         // Home base 0 touches octagons 0,4
         b.HomeBaseTouchesOctagons[0].Add(0);
         b.HomeBaseTouchesOctagons[0].Add(4);
@@ -313,9 +318,9 @@ public static class BoardDefinition_Manual
         // Home base 3 touches octagons 27,31
         b.HomeBaseTouchesOctagons[3].Add(27);
         b.HomeBaseTouchesOctagons[3].Add(31);
-     }
+    }
 
-     static void AddAdj(BoardDefinition b, int a, int c)
+    static void AddAdj(BoardDefinition b, int a, int c)
     {
         b.Adjacent[a].Add(c);
         b.Adjacent[c].Add(a);
@@ -339,7 +344,7 @@ public static class BoardDefinition_Manual
         b.CaptureJumps[to].Add(new BoardDefinition.CaptureJump(from, overHole));
     }
 
-     static void AddDiag(BoardDefinition b, int a, int c, int overOct, bool overHomeBase)
+    static void AddDiag(BoardDefinition b, int a, int c, int overOct, bool overHomeBase)
     {
         Diag(b, a, c, overOct, overHomeBase);
         Diag(b, c, a, overOct, overHomeBase);
