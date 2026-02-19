@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://bygym2e0qamc7"]
+[gd_scene load_steps=2 format=3 uid="uid://i820c7j01uyv"]
 
 [ext_resource type="Script" uid="uid://b23fswocle7kd" path="res://Scripts/Multiplayer/MultiplayerGame.cs" id="1_4rcfa"]
 

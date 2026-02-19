@@ -1,207 +1,524 @@
+using Creeper.Core;
 using Godot;
-using System;
+using System.Collections.Generic;
 
 public partial class GameBoard : Node2D
 {
-	[Export] public PackedScene TileScene;
-	[Export] public PackedScene PinScene;
-	[Export] public PackedScene PinSpotScene;
+    [Export] public TileMapLayer HolesLayer;
 
-	private int rows = 6;
-	private int cols = 6;
-	private int tileSize = 60;
-	private int gap = 10;
-	private Pin _selectedPin = null;
+    // Assign in Inspector
+    [Export] public PackedScene Player1PinScene; // green
+    [Export] public PackedScene Player2PinScene; // Purple
 
-	private Vector2 boardOffset;
+    [Export] public PackedScene ValidMoveHighlightScene;
 
-	private Color player1Color = Colors.DarkGreen;
-	private Color player2Color = Colors.Purple;
+    [Export] public TileMapLayer TilesLayer;        // This is your octagon/tile positions layer
+    [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
+    [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
+    [Export] public Button UndoButton;
 
-	public override void _Ready()
-	{
-		float boardWidth  = cols * tileSize + (cols - 1) * gap + gap;
-		float boardHeight = rows * tileSize + (rows - 1) * gap + gap;
+    [Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
-		boardOffset = new Vector2(
-			(GetViewportRect().Size.X - boardWidth) / 2f,
-			(GetViewportRect().Size.Y - boardHeight) / 2f
-		);
-
-		CreateTiles();
-		AddStartingPins();
-		AddPinHoles();
-	}
-
-	private void CreateTiles()
-	{
-		for (int r = 0; r < rows; r++)
-		{
-			for (int c = 0; c < cols; c++)
-			{
-				var tile = TileScene.Instantiate<Tile>();
-
-				tile.Position =
-					new Vector2(c * (tileSize + gap),
-								r * (tileSize + gap))
-					+ boardOffset;
-
-				tile.Row = r;
-				tile.Col = c;
-
-				if ((r == 0 && c == 0) || (r == rows - 1 && c == cols - 1))
-				{
-					tile.IsHomeBase = true;
-					tile.HomeBaseColor = player1Color;
-				}
-				else if ((r == 0 && c == cols - 1) || (r == rows - 1 && c == 0))
-				{
-					tile.IsHomeBase = true;
-					tile.HomeBaseColor = player2Color;
-				}
-
-				AddChild(tile);
-			}
-		}
-	}
-
-	private void AddStartingPins()
-	{
-		// Top-left (Player 1)
-		AddPinAtIntersection(0, 1, player1Color);
-		AddPinAtIntersection(0, 2, player1Color);
-		AddPinAtIntersection(1, 0, player1Color);
-		AddPinAtIntersection(2, 0, player1Color);
-
-		// Top-right (Player 2)
-		AddPinAtIntersection(0, cols - 1, player2Color);
-		AddPinAtIntersection(0, cols - 2, player2Color);
-		AddPinAtIntersection(1, cols, player2Color);
-		AddPinAtIntersection(2, cols, player2Color);
-
-		// Bottom-left (Player 2)
-		AddPinAtIntersection(rows, 1, player2Color);
-		AddPinAtIntersection(rows, 2, player2Color);
-		AddPinAtIntersection(rows - 1, 0, player2Color);
-		AddPinAtIntersection(rows - 2, 0, player2Color);
-
-		// Bottom-right (Player 1)
-		AddPinAtIntersection(rows, cols - 1, player1Color);
-		AddPinAtIntersection(rows, cols - 2, player1Color);
-		AddPinAtIntersection(rows - 1, cols, player1Color);
-		AddPinAtIntersection(rows - 2, cols, player1Color);
-	}
+    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
+    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
 
 
-	private void AddPinHoles()
-	{
-		for (int r = 0; r <= rows; r++)
-		{
-			for (int c = 0; c <= cols; c++)
-			{
-				if ((r == 0 && c == 0) ||
-					(r == 0 && c == cols) ||
-					(r == rows && c == 0) ||
-					(r == rows && c == cols))
-				{
-					continue;
-				}
+    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
 
-				// Skip intersections that already have a starting pin
-				if (IsStartingPin(r, c))
-					continue;
+    private Game _game;
+    private int? _selectedFrom = null;
+    private Pin _selectedPin = null;
+    private bool _gameOverAnnounced = false;
 
-				var spot = PinSpotScene.Instantiate<PinSpot>();
-				spot.Position = GetIntersectionPosition(r, c);
-				spot.IRow = r;
-				spot.ICol = c;
-				AddChild(spot);
-			}
-		}
-	}
 
-	private bool IsStartingPin(int r, int c)
-	{
-		return
-			// TL
-			(r == 0 && (c == 1 || c == 2)) ||
-			(c == 0 && (r == 1 || r == 2)) ||
+    // holeIndex <-> cell
+    private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
+    private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
 
-			// TR
-			(r == 0 && (c == cols - 1 || c == cols - 2)) ||
-			(c == cols && (r == 1 || r == 2)) ||
+    // pinId -> Pin node (PinId is your core stable ID 0..15)
+    private readonly Dictionary<int, Pin> _pinIdToNode = new();
 
-			// BL
-			(r == rows && (c == 1 || c == 2)) ||
-			(c == 0 && (r == rows - 1 || r == rows - 2)) ||
+    public override void _Ready()
+    {
+        _game = new Game();
 
-			// BR
-			(r == rows && (c == cols - 1 || c == cols - 2)) ||
-			(c == cols && (r == rows - 1 || r == rows - 2));
-	}
+        if (HolesLayer == null)
+            HolesLayer = GetNode<TileMapLayer>("Holes");
 
-	private void AddPinAtIntersection(int r, int c, Color color)
-	{
-		var pin = PinScene.Instantiate<Pin>();
-		pin.Position = GetIntersectionPosition(r, c);
-		pin.IRow = r;
-		pin.ICol = c;
-		pin.SetOwnerColor(color);
-		AddChild(pin);
-	}
+        if (TilesLayer == null)
+            TilesLayer = GetNode<TileMapLayer>("Tiles");
 
-	private Vector2 GetIntersectionPosition(int r, int c)
-	{
-		float x = c * (tileSize + gap) - (gap / 2f);
-		float y = r * (tileSize + gap) - (gap / 2f);
+        BuildOctagonMapsFromTilesLayer();
+        RefreshOctagonTilesFromGame();
 
-		return new Vector2(x, y) + boardOffset;
-	}
-	
-	public void OnPinClicked(Pin clicked)
-	{
-		// toggle off
-		if (_selectedPin == clicked)
-		{
-			_selectedPin.Deselect();
-			_selectedPin = null;
-			return;
-		}
+        BuildHoleMaps();
+        SpawnPinsFromGameState();
 
-		// deselect previous
-		if (_selectedPin != null)
-			_selectedPin.Deselect();
+        if (UndoButton != null)
+            UndoButton.Pressed += OnUndoPressed;
 
-		_selectedPin = clicked;
-		_selectedPin.Select();
-	}
+        _game.MoveExecuted += MakeMove;
 
-	public void OnPinSpotClicked(PinSpot spot)
-	{
-		if (_selectedPin == null)
-		{
-			GD.Print($"Clicked hole {spot.IRow},{spot.ICol} but no pin selected.");
-			return;
-		}
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
 
-		GD.Print($"Move request: pin {_selectedPin.IRow},{_selectedPin.ICol} -> hole {spot.IRow},{spot.ICol}");
+    private void OnUndoPressed()
+    {
+        _game.Undo();
 
-		// TEMP "fake logic" – always allow
-		bool allowed = true;
+        _selectedFrom = null;
+        ClearHighlights();
 
-		if (!allowed)
-		{
-			GD.Print("Move rejected by logic.");
-			return;
-		}
+        SpawnPinsFromGameState();
+        RefreshOctagonTilesFromGame();
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
 
-		_selectedPin.Position = spot.Position;
+    private void UpdateUndoButtonState()
+    {
+        if (UndoButton == null)
+            return;
 
-		_selectedPin.IRow = spot.IRow;
-		_selectedPin.ICol = spot.ICol;
+        UndoButton.Disabled = _game.GameHistory.Count == 0;
+    }
 
-		// Optional: auto-deselect after move
-		_selectedPin.Deselect();
-		_selectedPin = null;
-	}
+    private void BuildHoleMaps()
+    {
+        _holeIndexToCell.Clear();
+        _cellToHoleIndex.Clear();
+
+        int idx = 0;
+        for (int y = 0; y < 7; y++)
+            for (int x = 0; x < 7; x++)
+            {
+                bool isCorner = (x == 0 || x == 6) && (y == 0 || y == 6);
+                if (isCorner) continue;
+
+                var cell = new Vector2I(x, y);
+                _holeIndexToCell[idx] = cell;
+                _cellToHoleIndex[cell] = idx;
+                idx++;
+            }
+    }
+
+    private void BuildOctagonMapsFromTilesLayer()
+    {
+        _octIndexToCell.Clear();
+
+        var cellsGodot = TilesLayer.GetUsedCells();
+        var cells = new List<Vector2I>(cellsGodot);
+        cells.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+
+        if (cells.Count != 32)
+            GD.PrintErr($"TilesLayer must have exactly 32 painted cells for octagons. Found {cells.Count}.");
+
+        for (int i = 0; i < cells.Count && i < 32; i++)
+            _octIndexToCell[i] = cells[i];
+    }
+
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (_game.State.Phase != Phase.Playing)
+            return;
+
+        if (e is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Left)
+            return;
+
+        var worldPos = GetGlobalMousePosition();
+
+        // world -> HolesLayer local -> cell
+        var local = HolesLayer.ToLocal(worldPos);
+        var cell = HolesLayer.LocalToMap(local);
+
+        // require a tile
+        int sourceId = HolesLayer.GetCellSourceId(cell);
+        if (sourceId == -1) return;
+
+        if (_cellToHoleIndex.TryGetValue(cell, out int holeIndex))
+        {
+            OnHoleClicked(holeIndex);
+        }
+    }
+
+    private void OnHoleClicked(int holeIndex)
+    {
+        // If no selection yet, only allow selecting a hole with a pin
+        if (_selectedFrom == null)
+        {
+            if (!PinAtHole(holeIndex))
+                return;
+
+            if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
+                return;
+
+            _selectedFrom = holeIndex;
+            HighlightFrom(holeIndex);
+            return;
+        }
+
+        // Click same hole again -> cancel selection
+        if (_selectedFrom == holeIndex)
+        {
+            _selectedFrom = null;
+            ClearHighlights();
+            return;
+        }
+
+        // Attempt move
+        var result = _game.Move(_selectedFrom.Value, holeIndex);
+
+        if (!result.Success)
+        {
+            GD.Print($"Illegal move: {result.Reason}");
+            HighlightIllegal(holeIndex);
+            return; // keep FROM selected so user can try again
+        }
+
+        // MakeMove will be called automatically via _game.MoveExecuted event
+    }
+
+    private int GetPinOwnerAtHole(int holeIndex)
+    {
+        var pinId = _game.State.HoleOccupantPinId[holeIndex];
+        if (pinId == null)
+            return -1;
+
+        var pin = _game.State.Pins[pinId.Value];
+        return pin.OwnerPlayer;
+    }
+
+    private void MakeMove(int fromHole, int toHole)
+    {
+        // Animate the moved pin (based on new state)
+        AnimateMove(fromHole, toHole);
+
+        // Clear selection
+        _selectedFrom = null;
+        ClearHighlights();
+
+        // Ensure view matches truth (captures, etc.)
+        RefreshBoardFromGame();
+        RefreshOctagonTilesFromGame();
+
+        if (_game.State.Phase == Phase.Playing && _game.CheckWin())
+        {
+            _game.State.Phase = Phase.GameOver;
+            _game.State.EndReason = "WinConditionMet";
+        }
+
+        UpdateGameOverState();
+        UpdateUndoButtonState();
+    }
+
+    private void UpdateGameOverState()
+    {
+        if (_game.State.Phase != Phase.GameOver)
+        {
+            _gameOverAnnounced = false;
+            return;
+        }
+
+        if (_gameOverAnnounced)
+            return;
+
+        _gameOverAnnounced = true;
+
+        if (_game.State.EndReason == "WinConditionMet" && _game.State.WinnerPlayer.HasValue)
+        {
+            string winner = _game.State.WinnerPlayer.Value == 0 ? "Player 1" : "Player 2";
+            GD.Print($"Game Over: {winner} wins!");
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(_game.State.EndReason))
+        {
+            GD.Print($"Game Over: Draw ({_game.State.EndReason})");
+            return;
+        }
+
+        GD.Print("Game Over");
+    }
+
+    public Vector2 GetHoleWorldCenter(int holeIndex)
+    {
+        var cell = _holeIndexToCell[holeIndex];
+        var localPos = HolesLayer.MapToLocal(cell);
+        return HolesLayer.ToGlobal(localPos);
+    }
+
+    private Vector2 GetOctagonWorldCenter(int octIndex)
+    {
+        var cell = _octIndexToCell[octIndex];
+        var localPos = TilesLayer.MapToLocal(cell);
+        return TilesLayer.ToGlobal(localPos);
+    }
+
+
+    public bool PinAtHole(int holeIndex)
+    {
+        return _game.State.HoleOccupantPinId[holeIndex].HasValue;
+    }
+
+    private void SpawnPinsFromGameState()
+    {
+        // Clear existing pin nodes
+        foreach (var kv in _pinIdToNode)
+            kv.Value.QueueFree();
+        _pinIdToNode.Clear();
+
+        if (Player1PinScene == null || Player2PinScene == null)
+        {
+            GD.PrintErr("Assign Player1PinScene and Player2PinScene in the Inspector!");
+            return;
+        }
+
+        for (int pinId = 0; pinId < _game.State.Pins.Length; pinId++)
+        {
+            var ps = _game.State.Pins[pinId];
+            if (ps.Captured) continue;
+
+            // OwnerPlayer: 0 -> Player1, 1 -> Player2
+            var owner = (ps.OwnerPlayer == 0) ? PlayerId.Player1 : PlayerId.Player2;
+            var scene = (owner == PlayerId.Player1) ? Player1PinScene : Player2PinScene;
+
+            var pinNode = (Pin)scene.Instantiate();
+            AddChild(pinNode);
+
+            pinNode.Init(owner, ps.HoleId);
+            pinNode.TeleportToHole(ps.HoleId, GetHoleWorldCenter(ps.HoleId));
+
+            _pinIdToNode[pinId] = pinNode;
+        }
+    }
+
+    private void ShowValidMovesFromSelected(int fromHole)
+    {
+        ClearValidMoves();
+
+        // Need a pin on the selected hole
+        var pinId = _game.State.HoleOccupantPinId[fromHole];
+        if (pinId == null) return;
+
+        // Ask core for legal moves for the active player, then filter to this pin
+        var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
+        GD.Print($"Legal moves for player {_game.State.ActivePlayer}: {moves.Count}");
+
+        foreach (var m in moves)
+        {
+            if (m.PinId != pinId.Value) continue;
+            SpawnValidMoveFx(m.ToHoleId);
+        }
+    }
+
+    private void SpawnValidMoveFx(int toHole)
+    {
+        if (ValidMoveHighlightScene == null)
+        {
+            GD.PrintErr("Assign ValidMoveHighlightScene in the Inspector!");
+            return;
+        }
+
+        // no duplicates
+        if (_validMoveFxByHole.ContainsKey(toHole)) return;
+
+        var fx = (Node2D)ValidMoveHighlightScene.Instantiate();
+        AddChild(fx);
+
+        fx.GlobalPosition = GetHoleWorldCenter(toHole);
+
+        // Ensure it draws above TileMaps (and usually above pins too if desired)
+        fx.ZIndex = 50;
+
+        // If it has AnimatedSprite2D child "Sprite", play "valid"
+        var sprite = fx.GetNodeOrNull<AnimatedSprite2D>("Sprite");
+        if (sprite != null && sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("valid"))
+            sprite.Play("valid");
+
+        _validMoveFxByHole[toHole] = fx;
+    }
+
+    private void ClearValidMoves()
+    {
+        foreach (var kv in _validMoveFxByHole)
+            kv.Value.QueueFree();
+
+        _validMoveFxByHole.Clear();
+    }
+
+
+    private void AnimateMove(int fromHole, int toHole)
+    {
+        // After _game.Move succeeds, the moved pin occupies toHole
+        var movedPinId = _game.State.HoleOccupantPinId[toHole];
+        if (movedPinId == null)
+        {
+            GD.PrintErr($"After move, no pin occupies destination hole {toHole}");
+            return;
+        }
+
+        if (!_pinIdToNode.TryGetValue(movedPinId.Value, out var pinNode))
+        {
+            GD.PrintErr($"No Pin node exists for pinId {movedPinId.Value}");
+            return;
+        }
+
+        pinNode.AnimateToHole(toHole, GetHoleWorldCenter(toHole));
+    }
+
+    private void RefreshBoardFromGame()
+    {
+        // Sync pin nodes to authoritative core state
+        for (int pinId = 0; pinId < _game.State.Pins.Length; pinId++)
+        {
+            var ps = _game.State.Pins[pinId];
+
+            if (ps.Captured)
+            {
+                if (_pinIdToNode.TryGetValue(pinId, out var dead))
+                {
+                    dead.QueueFree();
+                    _pinIdToNode.Remove(pinId);
+                }
+                continue;
+            }
+
+            if (_pinIdToNode.TryGetValue(pinId, out var pinNode))
+            {
+                // Keep it simple: teleport to truth (you can refine to avoid snapping later)
+                pinNode.TeleportToHole(ps.HoleId, GetHoleWorldCenter(ps.HoleId));
+            }
+        }
+    }
+
+    private PlayerId? ShadeToOwner(Shade? shade)
+    {
+        if (shade == null) return null;
+
+        return shade.Value switch
+        {
+            Shade.Light => PlayerId.Player1,
+            Shade.Dark => PlayerId.Player2,
+            _ => null
+        };
+    }
+
+    private void ClearOctagonTiles()
+    {
+        foreach (var kv in _octIndexToTileNode)
+            kv.Value.QueueFree();
+        _octIndexToTileNode.Clear();
+    }
+
+    private void RefreshOctagonTilesFromGame()
+    {
+        if (Player1TileScene == null || Player2TileScene == null)
+        {
+            GD.PrintErr("Assign Player1TileScene and Player2TileScene in the Inspector!");
+            return;
+        }
+
+        for (int oct = 0; oct < _game.State.OctagonTop.Length; oct++)
+        {
+            var owner = ShadeToOwner(_game.State.OctagonTop[oct]); // returns PlayerId? (null if none)
+
+            // --- Should NOT have a tile ---
+            if (owner == null)
+            {
+                if (_octIndexToTileNode.TryGetValue(oct, out var existing))
+                {
+                    existing.QueueFree();
+                    _octIndexToTileNode.Remove(oct);
+                }
+                continue;
+            }
+
+            // Decide which scene we need
+            var neededScene = (owner.Value == PlayerId.Player1) ? Player1TileScene : Player2TileScene;
+
+            // --- Should HAVE a tile ---
+            if (_octIndexToTileNode.TryGetValue(oct, out var node))
+            {
+                // If owner flipped, replace the node
+                // (We detect by checking if it was instantiated from the correct scene type)
+                bool isP1Node = node.SceneFilePath.EndsWith("Player1Tile.tscn");
+                bool isP2Node = node.SceneFilePath.EndsWith("Player2Tile.tscn");
+
+                bool ownerMismatch =
+                    (owner.Value == PlayerId.Player1 && !isP1Node) ||
+                    (owner.Value == PlayerId.Player2 && !isP2Node);
+
+                if (ownerMismatch)
+                {
+                    node.QueueFree();
+                    _octIndexToTileNode.Remove(oct);
+                    node = null;
+                }
+            }
+
+            // Spawn if missing (or was removed due to mismatch)
+            if (node == null)
+            {
+                node = (Node2D)neededScene.Instantiate();
+                AddChild(node);
+
+                // Layering: below holes + pins
+                node.ZAsRelative = false;
+                node.ZIndex = -5;
+
+                _octIndexToTileNode[oct] = node;
+
+                // Optional: play placed animation if your tile scene has it
+                var anim = node.GetNodeOrNull<AnimatedSprite2D>("Sprite");
+                if (anim?.SpriteFrames != null && anim.SpriteFrames.HasAnimation("placed"))
+                    anim.Play("placed");
+            }
+
+            // Always keep it positioned correctly
+            node.GlobalPosition = GetOctagonWorldCenter(oct);
+        }
+    }
+
+
+
+
+    private void HighlightFrom(int holeIndex)
+    {
+        // Clear previous selection animation
+        if (_selectedPin != null)
+        {
+            _selectedPin.PlayDefault();
+            _selectedPin = null;
+        }
+
+        // Find the pin at this hole
+        var pinId = _game.State.HoleOccupantPinId[holeIndex];
+        if (pinId == null)
+            return;
+
+        if (!_pinIdToNode.TryGetValue(pinId.Value, out var pin))
+            return;
+
+        // Play selected animation
+        pin.PlaySelected();
+        _selectedPin = pin;
+
+        // Show valid moves
+        ShowValidMovesFromSelected(holeIndex);
+    }
+
+    private void ClearHighlights()
+    {
+        if (_selectedPin != null)
+        {
+            _selectedPin.PlayDefault();
+            _selectedPin = null;
+
+            ClearValidMoves();
+        }
+    }
+
+    private void HighlightIllegal(int holeIndex) { }
 }

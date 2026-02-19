@@ -1,54 +1,68 @@
 using Godot;
 
-public partial class Pin : Area2D
+public enum PlayerId
 {
-	[Export] public Color PinColor = Colors.Yellow;
-	[Export] public Color SelectedColor = Colors.Red;
+    Player1 = 0,
+    Player2 = 1
+}
 
-	private Polygon2D _polygon;
-	public bool IsSelected { get; private set; } = false;
-	public int IRow;
-	public int ICol;
+public partial class Pin : Node2D
+{
+    [Export] public AnimatedSprite2D Sprite;
 
-	public override void _Ready()
-	{
-		_polygon = GetNode<Polygon2D>("Polygon2D");
-		ApplyVisual();
-	}
+    public PlayerId OwnedBy { get; private set; }
+    public int HoleIndex { get; private set; }
 
-	public void SetOwnerColor(Color c)
-	{
-		PinColor = c;
-		ApplyVisual();
-	}
+    public override void _Ready()
+    {
+        if (Sprite == null)
+            Sprite = GetNode<AnimatedSprite2D>("Sprite");
+    }
 
-	public void Select()
-	{
-		IsSelected = true;
-		ApplyVisual();
-	}
+    public void Init(PlayerId ownedBy, int startHole)
+    {
+        OwnedBy = ownedBy;
+        HoleIndex = startHole;
 
-	public void Deselect()
-	{
-		IsSelected = false;
-		ApplyVisual();
-	}
+        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("idle"))
+            Sprite.Play("idle");
+    }
 
-	private void ApplyVisual()
-	{
-		if (_polygon == null) return;
-		_polygon.Color = IsSelected ? SelectedColor : PinColor;
-	}
+    public void TeleportToHole(int holeIndex, Vector2 worldPos)
+    {
+        HoleIndex = holeIndex;
+        GlobalPosition = worldPos;
+    }
 
-	public override void _InputEvent(Viewport viewport, InputEvent @event, int shapeIdx)
-	{
-		if (@event is InputEventMouseButton mouse &&
-			mouse.Pressed &&
-			mouse.ButtonIndex == MouseButton.Left)
-		{
-			// Tell the board "I was clicked"
-			var board = GetParent() as GameBoard;
-			board?.OnPinClicked(this);
-		}
-	}
+    public void AnimateToHole(int holeIndex, Vector2 worldPos, float duration = 0.18f)
+    {
+        HoleIndex = holeIndex;
+
+        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("move"))
+            Sprite.Play("move");
+
+        var tween = CreateTween();
+        tween.SetTrans(Tween.TransitionType.Sine);
+        tween.SetEase(Tween.EaseType.InOut);
+        tween.TweenProperty(this, "global_position", worldPos, duration);
+
+        tween.Finished += () =>
+        {
+            if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("idle"))
+                Sprite.Play("idle");
+        };
+    }
+
+    public void PlaySelected()
+    {
+        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("Selected"))
+            Sprite.Play("Selected");
+    }
+
+    public void PlayDefault()
+    {
+        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("Default"))
+            Sprite.Play("Default");
+    }
+
 }
