@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3 uid="uid://xtkksyfrx214"]
+
+[ext_resource type="Script" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
+[ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="2_xd3xh"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jx4vk"]
+atlas = ExtResource("2_xd3xh")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1quw"]
+atlas = ExtResource("2_xd3xh")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jvylb"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jx4vk")
+}],
+"loop": true,
+"name": &"Default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w1quw")
+}],
+"loop": true,
+"name": &"Selected",
+"speed": 5.0
+}]
+
+[node name="Player1Pin" type="Node2D" node_paths=PackedStringArray("Sprite")]
+script = ExtResource("1_7v8hk")
+Sprite = NodePath("Sprite")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_jvylb")
+animation = &"Default"

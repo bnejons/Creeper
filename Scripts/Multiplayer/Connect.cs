@@ -1,5 +1,11 @@
 using Godot;
 using System;
+using System.Linq;
+//----ChatGPT for using UdpClient and address broadcasting
+using System.Net; 
+using System.Net.Sockets;
+using System.Text;
+//---------------------------------------------------------
 
 public partial class Connect : Node
 {
@@ -8,36 +14,42 @@ public partial class Connect : Node
 
 	[Signal]
 	public delegate void PlayerConnectedEventHandler(int peerId); // Add player disconnect and server disconnect later
-	private const int Port = 31100; // Can be any* port
-	private const string IPAddress = "10.35.161.22"; // Change to your IP address (cmd -> ipconfig)
 	
 	[Export] private VBoxContainer buttonContainer;
 	[Export] private LineEdit lineEdit;
+	[Export] private Label label;
+	
+	bool hostReady = false;
+	bool clientReady = false;
+	string IPAddress;
+
+	// private UdpClient udp; //gpt
+	// private float timer = 0f; //gpt
+	// private UdpClient listener;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
         Multiplayer.PeerConnected += OnPlayerConnected;
         Multiplayer.ConnectedToServer += OnConnectOk;
-		
-		// Originally used for testing, could probably be deleted
-		// GD.Print("Press H to Host\nPress C to Join");
 
 		// Button stuff came from https://docs.godotengine.org/en/stable/classes/class_button.html#class-button
 		var buttonHost = new Button();
     	buttonHost.Text = "Host";
-    	buttonHost.Pressed += () => Hosting();
+    	buttonHost.Pressed += OnHostPressed;
     	buttonContainer.AddChild(buttonHost);
 		
 		var buttonJoin = new Button();
 		buttonJoin.Text = "Join";
-		buttonJoin.Pressed += () => Joining();
+		buttonJoin.Pressed += OnJoinPressed;
 		buttonContainer.AddChild(buttonJoin);
 
 		var buttonSendState = new Button();
 		buttonSendState.Text = "Send Hello";
 		buttonSendState.Pressed += SendText; 
 		buttonContainer.AddChild(buttonSendState);
+
+		label.Text = "Enter IP Adress to join";
 
 		// Line Edit help from https://forum.godotengine.org/t/how-do-i-make-a-lineedit-input-into-an-int/103629/2
 		lineEdit.TextSubmitted += InputText;
@@ -48,14 +60,34 @@ public partial class Connect : Node
         // Multiplayer.ServerDisconnected += OnServerDisconnected;
 	}
 
-	private void InputText(string text) {
-		Rpc("SendMessage", text);
+	private void OnHostPressed() {
+		MultiplayerManager.Instance.Hosting(out IPAddress);
+		label.Text = IPAddress;
+		hostReady = true;
+		// udp = new UdpClient();
+		// udp.EnableBroadcast = true;
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-	private void SendMessage(string text) {
-		GD.Print($"Other player sent {text}");
+	private void OnJoinPressed() {
+		// listener = new UdpClient(31100); // gpt
+		// listener.Client.Blocking = false; // gpt
+		if (IPAddress == ""); {return;}
+		MultiplayerManager.Instance.Joining(IPAddress);
+		clientReady = true;
 	}
+
+	private void InputText(string text) {
+		//Rpc("SendMessage", text);
+		GD.Print($"Input text {text}");
+		IPAddress = text;
+		MultiplayerManager.Instance.Joining(IPAddress);
+		clientReady = true;
+	}
+
+	// [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+	// private void SendMessage(string text) {
+	// 	GD.Print($"Other player sent {text}");
+	// }
 
 	private void SendText() {
 		Rpc("SayHello");
@@ -76,6 +108,7 @@ public partial class Connect : Node
 		int newPlayerId = Multiplayer.GetRemoteSenderId();
 		GD.Print($"new sender ID: {newPlayerId}");
 		EmitSignal(SignalName.PlayerConnected, newPlayerId);
+		clientReady = true;
 	}
 
 	// triggers when client connects to server
@@ -83,52 +116,54 @@ public partial class Connect : Node
 		int peerId = Multiplayer.GetUniqueId(); // Returns the unique ID of this MultiplayerPeer
 		GD.Print($"unique ID {peerId}");
 		EmitSignal(SignalName.PlayerConnected, peerId); 
+		hostReady = true;
 	}
 
-	// Create server 
-	private Error Hosting() { 
-		var peer = new ENetMultiplayerPeer();
-		Error error = peer.CreateServer(Port, 1); // max num of connections = 1
+	// // Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	// public void HostBroadcast() {
+	// 	//UdpClient udp = new UdpClient();
+	// 	//udp.EnableBroadcast = true;
 
-		if (error != Error.Ok) {
-			GD.Print(error);
-			return error;
-		}
-
-		Multiplayer.MultiplayerPeer = peer;
-		GD.Print("good host boy");
-		return Error.Ok;
-	}
-
-	// Create client
-	private Error Joining() {
-		var peer = new ENetMultiplayerPeer();
-		Error error = peer.CreateClient(IPAddress, Port);
-
-		if (error != Error.Ok) {
-			GD.Print(error);
-			return error;
-		}
-
-		Multiplayer.MultiplayerPeer = peer;
-		GD.Print("good client boy");
-		return Error.Ok;
-	}
-
-
-	// public override void _Input(InputEvent @event) {
-	// 	if (@event is InputEventKey keyEvent) {
-	// 		if (keyEvent.Pressed && keyEvent.Keycode == Key.H) {
-	// 			Hosting();
-	// 		}
-	// 		else if (keyEvent.Pressed && keyEvent.Keycode == Key.C) {
-	// 			Joining();
-	// 		}
-	// 	}
+	// 	byte[] data = Encoding.UTF8.GetBytes("MY_GAME_HOST");
+	// 														//Broadcast
+	// 	udp.Send(data, data.Length, new IPEndPoint(IPAddress.Loopback, 31100));
 	// }
 
+	// // Asked ChatGpt about how to get a host's IP address automatically (no manual input)
+	// public void ClientListen() {
+	// 	//UdpClient listener = new UdpClient(31100);
+	// 	GD.Print("We just entered ClientListen");
+	// 	if (listener.Available > 0) {
+	// 		GD.Print("listener found things available");
+	// 		IPEndPoint ep = new IPEndPoint(IPAddress.Any, 31100);
+	// 		GD.Print("Created new ep, waiting to receive...");
+	// 		byte[] data = listener.Receive(ref ep);
+	// 		GD.Print("Received!");
+
+	// 		string msg = Encoding.UTF8.GetString(data);
+
+	// 		GD.Print("Found host at: " + ep.Address);
+	// 	}
+	// }
+	
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+		if (hostReady && clientReady) {
+			GetTree().ChangeSceneToFile("res://Scripts/Multiplayer/MultiplayerGame.tscn");
+		}
+		// else {		// Testing Broadcasting
+		// 	timer += (float)delta; //gpt
+		// 	if (timer >= 1f) {
+		// 		timer = 0f;
+		// 		if (hostReady) {
+		// 			HostBroadcast();
+		// 		}
+		// 		else if (clientReady) {
+		// 			ClientListen();
+		// 		}
+		// 	}
+		// }
 	}
+
 }

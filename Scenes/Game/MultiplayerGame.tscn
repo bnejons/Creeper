@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://i820c7j01uyv"]
+
+[ext_resource type="Script" uid="uid://b23fswocle7kd" path="res://Scripts/Multiplayer/MultiplayerGame.cs" id="1_4rcfa"]
+
+[node name="MultiplayerGame" type="Node2D" node_paths=PackedStringArray("lineEdit")]
+script = ExtResource("1_4rcfa")
+lineEdit = NodePath("LineEdit")
+
+[node name="LineEdit" type="LineEdit" parent="."]
+offset_right = 183.0
+offset_bottom = 71.0
+placeholder_text = "From:To"

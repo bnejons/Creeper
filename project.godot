@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="Creeper"
-run/main_scene="uid://1e8mu20i6k8b"
+run/main_scene="uid://b07bs3ptdb3mb"
 config/features=PackedStringArray("4.5", "C#", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+MultiplayerManager="*res://Scripts/Multiplayer/MultiplayerManager.cs"
 
 [dotnet]
 

@@ -5,15 +5,23 @@ namespace Creeper.Core;
 
 public sealed class Game
 {
+    public event Action<int, int> MoveExecuted;
+
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
+    public Stack<GameState> GameHistory { get; private set; } = new Stack<GameState>();
+    private readonly List<GameState> _positionHistory = new();
 
-    public Game() { }
+    public Game()
+    {
+        _positionHistory.Add(CloneState(State));
+    }
 
     public Game(GameState state, BoardDefinition boardDef)
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
         BoardDef = boardDef ?? throw new ArgumentNullException(nameof(boardDef));
+        _positionHistory.Add(CloneState(State));
     }
 
     static GameState CreateInitialGameState()
@@ -22,6 +30,7 @@ public sealed class Game
         {
             Phase = Phase.Playing,
             ActivePlayer = 0,
+            MachinePlayer = -1,
             Pins = new PinState[16],
             HoleOccupantPinId = new int?[45],
             OctagonTop = new Shade?[32]
@@ -46,6 +55,14 @@ public sealed class Game
         return state;
     }
 
+    public void SetMachinePlayer(Shade shade)
+    {
+        if (shade == Shade.Light)
+            State.MachinePlayer = 0;
+        else if (shade == Shade.Dark)
+            State.MachinePlayer = 1;
+    }
+
     public MoveResult Move(int fromHole, int toHole)
     {
         var pinId = State.HoleOccupantPinId[fromHole];
@@ -62,7 +79,15 @@ public sealed class Game
         if (move.Equals(default(Move)))
             return Illegal($"Illegal move for pin {pinId.Value} from hole {fromHole} to hole {toHole}.");
 
+        var previousState = CloneState(State);
         MoveResult result = ApplyMove(State, BoardDef, move, out string reason);
+        if (result.Success)
+        {
+            GameHistory.Push(previousState);
+            _positionHistory.Add(CloneState(State));
+            MoveExecuted?.Invoke(fromHole, toHole);
+        }
+
         return result;
     }
 
@@ -78,20 +103,112 @@ public sealed class Game
         return pinMoves;
     }
 
+    public int GetActivePlayer() => State.ActivePlayer;
+
     public int GetPinHole(int pinId)
     {
         var pin = State.Pins[pinId];
         return pin.HoleId;
     }
 
-    public bool CheckWin(int player)
+    public bool CheckWin()
     {
-        return CheckWin(State, BoardDef, player);
+        return CheckWin(State, BoardDef);
+    }
+
+    public void Undo()
+    {
+        if (GameHistory.Count > 0)
+        {
+            State = CloneState(GameHistory.Pop());
+            if (_positionHistory.Count > 1)
+                _positionHistory.RemoveAt(_positionHistory.Count - 1);
+        }
     }
 
     // --- Rules helpers moved here as private methods ---
 
-     private static MoveResult Illegal(string reason)
+    private bool IsThreefoldRepetition(GameState current)
+    {
+        int repetitions = 1; // include current position
+
+        foreach (var pastState in _positionHistory)
+        {
+            if (AreStatesEquivalent(current, pastState))
+            {
+                repetitions++;
+                if (repetitions >= 3)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool AreStatesEquivalent(GameState a, GameState b)
+    {
+        if (a.ActivePlayer != b.ActivePlayer) return false;
+        if (a.Pins.Length != b.Pins.Length) return false;
+        if (a.HoleOccupantPinId.Length != b.HoleOccupantPinId.Length) return false;
+        if (a.OctagonTop.Length != b.OctagonTop.Length) return false;
+
+        for (int i = 0; i < a.Pins.Length; i++)
+        {
+            var ap = a.Pins[i];
+            var bp = b.Pins[i];
+            if (ap.PinId != bp.PinId) return false;
+            if (ap.OwnerPlayer != bp.OwnerPlayer) return false;
+            if (ap.HoleId != bp.HoleId) return false;
+            if (ap.Captured != bp.Captured) return false;
+        }
+
+        for (int i = 0; i < a.HoleOccupantPinId.Length; i++)
+        {
+            if (a.HoleOccupantPinId[i] != b.HoleOccupantPinId[i]) return false;
+        }
+
+        for (int i = 0; i < a.OctagonTop.Length; i++)
+        {
+            if (a.OctagonTop[i] != b.OctagonTop[i]) return false;
+        }
+
+        return true;
+    }
+
+    private static GameState CloneState(GameState source)
+    {
+        var clone = new GameState
+        {
+            Phase = source.Phase,
+            ActivePlayer = source.ActivePlayer,
+            MachinePlayer = source.MachinePlayer,
+            Pins = new PinState[source.Pins.Length],
+            HoleOccupantPinId = new int?[source.HoleOccupantPinId.Length],
+            OctagonTop = new Shade?[source.OctagonTop.Length],
+            WinnerPlayer = source.WinnerPlayer,
+            EndReason = source.EndReason,
+            TurnNumber = source.TurnNumber
+        };
+
+        for (int i = 0; i < source.Pins.Length; i++)
+        {
+            var p = source.Pins[i];
+            clone.Pins[i] = new PinState
+            {
+                PinId = p.PinId,
+                OwnerPlayer = p.OwnerPlayer,
+                HoleId = p.HoleId,
+                Captured = p.Captured
+            };
+        }
+
+        Array.Copy(source.HoleOccupantPinId, clone.HoleOccupantPinId, source.HoleOccupantPinId.Length);
+        Array.Copy(source.OctagonTop, clone.OctagonTop, source.OctagonTop.Length);
+
+        return clone;
+    }
+
+    private static MoveResult Illegal(string reason)
     {
         return new MoveResult(false, reason);
     }
@@ -145,9 +262,9 @@ public sealed class Game
         return moves;
     }
 
-    private static MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
+    private MoveResult ApplyMove(GameState s, BoardDefinition b, Move m, out string rejectReason)
     {
-        rejectReason = null;
+        rejectReason = null!;
         if (s.Phase != Phase.Playing) { rejectReason = "NotPlaying"; return MoveResult.Illegal(rejectReason); }
         if (m.PlayerIndex != s.ActivePlayer) { rejectReason = "NotYourTurn"; return MoveResult.Illegal(rejectReason); }
         if (m.PinId < 0 || m.PinId >= s.Pins.Length) { rejectReason = "BadPinId"; return MoveResult.Illegal(rejectReason); }
@@ -198,7 +315,7 @@ public sealed class Game
         }
 
         // Check win
-        if (CheckWin(s, b, m.PlayerIndex))
+        if (CheckWin(s, b))
         {
             s.Phase = Phase.GameOver;
             s.WinnerPlayer = m.PlayerIndex;
@@ -206,7 +323,16 @@ public sealed class Game
             return MoveResult.Ok();
         }
 
-        // Next player (strict: exactly one move per turn)
+        // Check for threefold repetition
+        if (IsThreefoldRepetition(s))
+        {
+            s.Phase = Phase.GameOver;
+            s.WinnerPlayer = null;
+            s.EndReason = "Draw_ThreefoldRepetition";
+            return MoveResult.Ok();
+        }
+
+        // Next player 
         s.ActivePlayer = (s.ActivePlayer + 1) % 2;
 
         // Draw if next player has no moves
@@ -221,37 +347,44 @@ public sealed class Game
         return MoveResult.Ok();
     }
 
-    private static bool CheckWin(GameState s, BoardDefinition b, int player)
+    private static bool CheckWin(GameState s, BoardDefinition b)
     {
-        var shade = s.PlayerShade[player];
-
-        int homeA = b.PlayerHomeBases[player][0];
-        int homeB = b.PlayerHomeBases[player][1];
-
-        // Start octagons: those touching homeA with top == player shade
-        var start = new Queue<int>();
-        var visited = new HashSet<int>();
-
-        foreach (int oct in b.HomeBaseTouchesOctagons[homeA])
+        for (int player = 0; player < 2; player++)
         {
-            if (s.OctagonTop[oct] == shade && visited.Add(oct))
-                start.Enqueue(oct);
-        }
+            var shade = s.PlayerShade[player];
 
-        // Target octagons: those touching homeB
-        var targetSet = new HashSet<int>(b.HomeBaseTouchesOctagons[homeB]);
+            int homeA = b.PlayerHomeBases[player][0];
+            int homeB = b.PlayerHomeBases[player][1];
 
-        while (start.Count > 0)
-        {
-            int cur = start.Dequeue();
-            if (targetSet.Contains(cur)) return true;
+            // Start octagons: those touching homeA with top == player shade
+            var start = new Queue<int>();
+            var visited = new HashSet<int>();
 
-            foreach (int nxt in b.OctAdj[cur])
+            foreach (int oct in b.HomeBaseTouchesOctagons[homeA])
             {
-                if (visited.Contains(nxt)) continue;
-                if (s.OctagonTop[nxt] != shade) continue;
-                visited.Add(nxt);
-                start.Enqueue(nxt);
+                if (s.OctagonTop[oct] == shade && visited.Add(oct))
+                    start.Enqueue(oct);
+            }
+
+            // Target octagons: those touching homeB
+            var targetSet = new HashSet<int>(b.HomeBaseTouchesOctagons[homeB]);
+
+            while (start.Count > 0)
+            {
+                int cur = start.Dequeue();
+                if (targetSet.Contains(cur))
+                {
+                    s.WinnerPlayer = player;
+                    return true;
+                }
+
+                foreach (int nxt in b.OctAdj[cur])
+                {
+                    if (visited.Contains(nxt)) continue;
+                    if (s.OctagonTop[nxt] != shade) continue;
+                    visited.Add(nxt);
+                    start.Enqueue(nxt);
+                }
             }
         }
 
