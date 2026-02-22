@@ -63,6 +63,7 @@ public partial class MultiplayerGame : Node
 			return false;
 		}
 		GD.Print($"New move! {from}:{to} \nBoard now looks like\n{glue()}");
+		CheckGameOver();
 		return true;
 	}
 
