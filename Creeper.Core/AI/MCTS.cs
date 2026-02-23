@@ -1,13 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.Design.Serialization;
-using System.Data;
-using System.Drawing;
-using System.Dynamic;
-using System.Globalization;
-using System.Linq;
-using System.Runtime.CompilerServices;
 using Creeper.Core;
 
 namespace AI.MCTS {
@@ -31,23 +21,18 @@ namespace AI.MCTS {
 
     /// <summary>
     /// Hi
+    /// 
+    /// <param name="state">The state of the game wihtin the <c>Node</c></param>
     /// </summary>
     
     class Node
     {
-        private static int _id = 0;
 
-        private static int getId()
-        {
-            return ++_id;
-        }
-
-        /// <param name="state">The state of the game wihtin the <c>Node</c></param>
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
         public Node(Game state, Node? parent = null, Action? action = null, int? player = null, int depth = 0)
         {
-            this.id = getId();
+            Id = getNewId();
             this.state = state;
             this.parent = parent;
             this.depth = depth;
@@ -60,9 +45,10 @@ namespace AI.MCTS {
 
         }
 
+        //Copy Concstructor - Uncessesary Look at removing
         public Node(Node original)
         {
-            id = getId();
+            Id = getNewId();
             state = original.state;
             parent = original.parent;
             action = original.action;
@@ -71,13 +57,21 @@ namespace AI.MCTS {
             visits = original.visits;
             wins = original.wins;
             untriedActions = original.untriedActions;
+        }
+        private static int _id = 0;
 
-
+        private static int getNewId()
+        {
+            return _id++;
         }
 
-        public int id = 0;
+        public int Id
+        {
+            get { return _id; }
+            private set {_id = value; }
+        }
 
-        //Not actually a string needs to be some sort of state
+        //The state of the game
         public Game? state;
 
         // previous node
@@ -93,15 +87,7 @@ namespace AI.MCTS {
 
         public int depth = 0;
 
-        private double wins;
-        public double Wins
-        {
-            get { return wins; }
-            set
-            {
-            wins += value;  
-            }
-        }
+        public double wins;
 
         public Stack<Move> untriedActions;
 
@@ -177,27 +163,10 @@ namespace AI.MCTS {
         }
 
 
-        public int? rollout(int maxDepth = 49)
+        public int? rollout()
         {
             Game newState = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
-            int player = (int)this.player;
-
-            int? winner = null;
-            int i = 0;
-            while (newState.State.EndReason is null)
-            //while(true)
-            {
-                List<Move> actions = newState.GetLegalMoves(player);
-                //Console.WriteLine($"it {i}: {actions.Count}");
-                if(actions.Count == 0)
-                {
-                    return null;
-                }
-                Move move = randomMove(actions);
-                state.Move(state.GetPinHole(move.PinId), move.ToHoleId);
-                i++;
-                if (player == 0) player = 1; else player = 0;
-            }
+            
             return player;
         }
 
@@ -253,10 +222,11 @@ namespace AI.MCTS {
         //     return null;
         // }
 
+        //Just prints info about nodes for debugging purposes.
         public void info()
         {
             Console.WriteLine("Node:\n{");
-            Console.WriteLine($" Id: {id}");
+            Console.WriteLine($" Id: {_id}");
             Console.WriteLine($" State: {state}");
             if (parent == null)
             {
@@ -264,11 +234,11 @@ namespace AI.MCTS {
             }
             else
             {
-                Console.WriteLine($" Parent: {parent.id}");
+                Console.WriteLine($" Parent: {parent.Id}");
             }
             Console.WriteLine($" Action: {action}");
             Console.WriteLine($" Children: {children.Count}");
-            Console.WriteLine($" Wins: {Wins}");
+            Console.WriteLine($" Wins: {wins}");
             Console.WriteLine($" Visits: {visits}");
             Console.WriteLine(" UntriedActions:\n {");
             foreach(Move m in untriedActions)
@@ -277,6 +247,7 @@ namespace AI.MCTS {
             }
         }
 
+        //Loads the Moves into from a list into a stack after shuffling them so they can be poped one by one.
         public Stack<Move> loadIntoStack(List<Move> moves)
         {
             var rng = Random.Shared;
@@ -321,7 +292,7 @@ namespace AI.MCTS {
                     node = node.expand();
                 }
 
-                int? winner = node.rollout(49);
+                int? winner = node.rollout();
                 node.backpropagate(winner);
             }
 

@@ -1,15 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 2012
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper", "Creeper.csproj", "{E5A1D452-8117-4425-B22B-89B0D3B73540}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper.Core", "Creeper.Core\Creeper.Core.csproj", "{91779E34-23BE-45A4-A7F0-A01C50E27F1B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper.Cli", "Creeper.Cli\Creeper.Cli.csproj", "{CBFBC06B-1C5F-4C77-A108-23809C577D9B}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Creeper.Godot", "Creeper.Godot", "{E2DD1530-EB83-270A-77D7-BEB9E13895AB}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper", "Creeper.Godot\Creeper.csproj", "{CE6FB940-11F5-4E9F-817E-C8A2B9565211}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper", "Creeper.Godot\Creeper.Godot.csproj", "{CE6FB940-11F5-4E9F-817E-C8A2B9565211}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
