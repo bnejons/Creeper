@@ -45,11 +45,12 @@ namespace AI.MCTS {
         /// <param name="state">The state of the game wihtin the <c>Node</c></param>
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
-        public Node(Game state, Node? parent = null, Action? action = null, int? player = null)
+        public Node(Game state, Node? parent = null, Action? action = null, int? player = null, int depth = 0)
         {
             this.id = getId();
             this.state = state;
             this.parent = parent;
+            this.depth = depth;
             this.action = action;
             this.player = player;
             this.children = [];
@@ -87,19 +88,10 @@ namespace AI.MCTS {
 
         public int? player;
 
-        private List<Node> children;
+        public List<Node> children;
+        public double visits;
 
-        public List<Node> Children
-        {
-            get {return children;}
-            private set {}
-        }
-        public void AddChild(Node n)
-        {
-            children.Add(n);
-        }
-
-        public int visits;
+        public int depth = 0;
 
         private double wins;
         public double Wins
@@ -125,7 +117,7 @@ namespace AI.MCTS {
 
         public Node bestChild(double c = 1.4)
         {
-            foreach (Node child in Children)
+            foreach (Node child in children)
             {
                 if (child.visits == 0)
                 {
@@ -135,7 +127,7 @@ namespace AI.MCTS {
             double bestScore = double.NegativeInfinity;
             Node? bestChild = null;
 
-            foreach (Node child in Children)
+            foreach (Node child in children)
             {
                 double exploit = child.wins / child.visits;
                 double explore = c * Math.Sqrt(Math.Log(visits) / child.visits);
@@ -161,9 +153,9 @@ namespace AI.MCTS {
 
             newState.Move(newAction.From, newAction.To); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
-            Node child = new Node(newState, parent: this, action: newAction, player: player); //look at newAction struct after it is passed
+            Node child = new Node(newState, parent: this, action: newAction, player: player, depth: depth +1); //look at newAction struct after it is passed
             
-            AddChild(child);
+            children.Add(child);
             return child;
         }
 
@@ -228,11 +220,11 @@ namespace AI.MCTS {
             }
             else if (winner is not null)
             {
-                wins += 0.25;
+                wins += -1.0;
             }
             else
             {
-                wins += 0.01;
+                wins += -0.8;
             }
 
             if (parent is not null)
@@ -275,7 +267,7 @@ namespace AI.MCTS {
                 Console.WriteLine($" Parent: {parent.id}");
             }
             Console.WriteLine($" Action: {action}");
-            Console.WriteLine($" Children: {Children.Count}");
+            Console.WriteLine($" Children: {children.Count}");
             Console.WriteLine($" Wins: {Wins}");
             Console.WriteLine($" Visits: {visits}");
             Console.WriteLine(" UntriedActions:\n {");
@@ -305,7 +297,7 @@ namespace AI.MCTS {
     {
         private static Dictionary<int, Node> visitedStates = new();
 
-        public static Action? mctsSearch(Game rootState, int iterations)
+        public static Action? mctsSearch(Game rootState, int iterations, int maxDepth)
         {
             Node root = new Node(rootState, player: rootState.State.ActivePlayer);
 
@@ -318,13 +310,13 @@ namespace AI.MCTS {
                 //     $"untried={node.untriedActions.Count}, children={node.Children.Count}"
                 // );
 
-                while (!node.isTerminal() && node.isFullyExpanded())
+                while (!node.isTerminal() && (node.isFullyExpanded() || (node.depth == maxDepth)))
                 {
                     Console.WriteLine("Finding Best Child");
                     node = node.bestChild(2);
                 }
 
-                if (!node.isTerminal() && !node.isFullyExpanded())
+                if (!node.isTerminal() && !node.isFullyExpanded() && node.depth < maxDepth)
                 {
                     node = node.expand();
                 }
@@ -333,7 +325,8 @@ namespace AI.MCTS {
                 node.backpropagate(winner);
             }
 
-            Node? best = bestAction(root.Children);
+            Node? best = bestAction(root.children);
+            Console.WriteLine(best.player);
             Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
             return best.action;
         }
@@ -371,7 +364,7 @@ namespace AI.MCTS {
 
             n.expand();
 
-            var c2 = n.Children[1];
+            var c2 = n.children[1];
 
             Console.WriteLine($"Move 2 -> ({c2.action.Value.From}, {c2.action.Value.To})");
 
