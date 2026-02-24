@@ -29,6 +29,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -16.0
+offset_right = -26.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -42,39 +46,89 @@ theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 40
 
-[node name="VBox" type="VBoxContainer" parent="Center/MenuPanel/Margins"]
+[node name="Pages" type="Control" parent="Center/MenuPanel/Margins"]
 layout_mode = 2
+
+[node name="ModePage" type="VBoxContainer" parent="Center/MenuPanel/Margins/Pages"]
+visible = false
+layout_mode = 0
+offset_left = -206.0
+offset_top = -316.0
+offset_right = 260.0
+offset_bottom = 359.0
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="Center/MenuPanel/Margins/VBox"]
+[node name="ModeTitle" type="Label" parent="Center/MenuPanel/Margins/Pages/ModePage"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
-text = "GRIDLOCK"
+theme_override_font_sizes/font_size = 42
+text = "Choose Mode"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Center/MenuPanel/Margins/VBox"]
+[node name="ModeSpacer" type="Control" parent="Center/MenuPanel/Margins/Pages/ModePage"]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="PlayButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+[node name="LocalButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+text = "LOCAL"
+
+[node name="MultiplayerButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+text = "MULTIPLAYER"
+
+[node name="AIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+text = "VS AI"
+
+[node name="ModeBackButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 35
+text = "BACK"
+
+[node name="MainPage" type="VBoxContainer" parent="Center/MenuPanel/Margins/Pages"]
+layout_mode = 0
+offset_left = -206.0
+offset_top = -316.0
+offset_right = 260.0
+offset_bottom = 359.0
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Center/MenuPanel/Margins/Pages/MainPage"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 55
+text = "GRIDLOCK"
+horizontal_alignment = 1
+
+[node name="MainSpacer" type="Control" parent="Center/MenuPanel/Margins/Pages/MainPage"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="Center/MenuPanel/Margins/Pages/MainPage"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "PLAY"
 
-[node name="SettingsButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+[node name="SettingsButton" type="Button" parent="Center/MenuPanel/Margins/Pages/MainPage"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "SETTINGS"
 
-[node name="HelpButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+[node name="HelpButton" type="Button" parent="Center/MenuPanel/Margins/Pages/MainPage"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "HELP"
 
-[node name="QuitButton" type="Button" parent="Center/MenuPanel/Margins/VBox"]
+[node name="QuitButton" type="Button" parent="Center/MenuPanel/Margins/Pages/MainPage"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40

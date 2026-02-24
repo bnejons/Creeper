@@ -1,12 +1,105 @@
 using Godot;
+using System.Collections.Generic;
 
 public partial class Help : Control
 {
-	private const string MAIN_MENU = "res://Scenes/Menu/MainMenu.tscn";
+	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+
+	private Button _prevButton;
+	private Button _nextButton;
+	private Button _backButton;
+
+	private Label _counterLabel;
+	private Label _titleLabel;
+
+	private TextureRect _slideImage;
+	private RichTextLabel _slideText;
+
+	private int _index = 0;
+
+	private class Slide
+	{
+		public string Title;
+		public string Body;
+		public Texture2D Image;
+	}
+
+	private List<Slide> _slides;
 
 	public override void _Ready()
 	{
-		var back = GetNode<Button>("BackButton");
-		back.Pressed += () => GetTree().ChangeSceneToFile(MAIN_MENU);
+		_prevButton = GetNode<Button>("Center/Panel/Margins/VBox/ContentRow/PrevButton");
+		_nextButton = GetNode<Button>("Center/Panel/Margins/VBox/ContentRow/NextButton");
+		_backButton = GetNode<Button>("Center/Panel/Margins/VBox/FooterRow/BackButton");
+
+		_counterLabel = GetNode<Label>("Center/Panel/Margins/VBox/HeaderRow/CounterLabel");
+		_titleLabel = GetNode<Label>("Center/Panel/Margins/VBox/HeaderRow/TitleLabel");
+
+		_slideImage = GetNode<TextureRect>("Center/Panel/Margins/VBox/ContentRow/SlideBox/SlideImage");
+		_slideText = GetNode<RichTextLabel>("Center/Panel/Margins/VBox/ContentRow/SlideBox/SlideText");
+
+		_prevButton.Pressed += PrevSlide;
+		_nextButton.Pressed += NextSlide;
+		_backButton.Pressed += () => GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+
+		_slides = new List<Slide>
+		{
+			new Slide {
+				Title = "Goal",
+				Body = "Connect your two bases with a continuous line of your tiles.\n\nThis is a placeholder slide.",
+				Image = null
+			},
+			new Slide {
+				Title = "Placing Tiles",
+				Body = "On your turn, place one tile on an empty space.\n\n(Placeholder instructions)",
+				Image = null
+			},
+			new Slide {
+				Title = "Using Pins",
+				Body = "Pins can jump opponent tiles and convert them.\nPins can also jump opponent pins to remove them.",
+				Image = null
+			},
+			new Slide {
+				Title = "Winning",
+				Body = "You win when your bases are connected by your tiles.\n\n(Placeholder instructions)",
+				Image = null
+			},
+		};
+
+		ShowSlide(0);
+	}
+
+	private void PrevSlide()
+	{
+		if (_index > 0)
+		{
+			ShowSlide(_index - 1);
+		}
+	}
+
+	private void NextSlide()
+	{
+		if (_index < _slides.Count - 1)
+		{
+			ShowSlide(_index + 1);
+		}
+	}
+
+	private void ShowSlide(int newIndex)
+	{
+		_index = newIndex;
+
+		var slide = _slides[_index];
+
+		_titleLabel.Text = slide.Title;
+		_counterLabel.Text = $"{_index + 1} / {_slides.Count}";
+
+		_slideText.Text = slide.Body;
+
+		_slideImage.Texture = slide.Image;
+
+
+		_prevButton.Disabled = (_index == 0);
+		_nextButton.Disabled = (_index == _slides.Count - 1);
 	}
 }
