@@ -48,7 +48,7 @@ tile_size = Vector2i(64, 64)
 sources/7 = SubResource("TileSetAtlasSource_7bmm7")
 tile_proxies/coords_level = [[1, Vector2i(0, 0)], [7, Vector2i(0, 0)], [2, Vector2i(0, 0)], [7, Vector2i(1, 0)], [3, Vector2i(0, 0)], [7, Vector2i(2, 0)], [4, Vector2i(0, 0)], [7, Vector2i(3, 0)], [5, Vector2i(0, 0)], [7, Vector2i(4, 0)], [6, Vector2i(0, 0)], [7, Vector2i(5, 0)]]
 
-[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton")]
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "MainMenuButton")]
 position = Vector2(43, 33)
 script = ExtResource("1_17k2q")
 HolesLayer = NodePath("Holes")
@@ -59,6 +59,7 @@ TilesLayer = NodePath("Tiles")
 Player1TileScene = ExtResource("5_5nife")
 Player2TileScene = ExtResource("6_7ugbw")
 UndoButton = NodePath("Undo")
+MainMenuButton = NodePath("MainMenu")
 
 [node name="HomeBases" type="TileMapLayer" parent="."]
 tile_map_data = PackedByteArray("AAAAAAUAAgACAAAAAAAFAAAAAgACAAAAAAAAAAAAAgABAAAAAAAFAAUAAgABAAAAAAA=")
@@ -79,3 +80,10 @@ offset_top = -18.0
 offset_right = 528.0
 offset_bottom = 24.0
 text = "Undo"
+
+[node name="MainMenu" type="Button" parent="."]
+offset_left = 309.0
+offset_top = -18.0
+offset_right = 425.0
+offset_bottom = 24.0
+text = "Main Menu"

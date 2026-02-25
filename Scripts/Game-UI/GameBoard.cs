@@ -4,6 +4,8 @@ using System.Collections.Generic;
 
 public partial class GameBoard : Node2D
 {
+    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+
     [Export] public TileMapLayer HolesLayer;
 
     // Assign in Inspector
@@ -16,6 +18,7 @@ public partial class GameBoard : Node2D
     [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
     [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
     [Export] public Button UndoButton;
+    [Export] public Button? MainMenuButton;
     [Export] public Vector2 PinWorldOffset = new(0, 32);
     [Export] public Vector2 TileWorldOffset = new(0, 32);
     [Export] public Vector2 ValidMoveWorldOffset = new(0, 32);
@@ -67,6 +70,9 @@ public partial class GameBoard : Node2D
         if (UndoButton != null)
             UndoButton.Pressed += OnUndoPressed;
 
+        if (MainMenuButton != null)
+            MainMenuButton.Pressed += OnMainMenuPressed;
+
         _game.MoveExecuted += MakeMove;
 
         UpdateGameOverState();
@@ -84,6 +90,11 @@ public partial class GameBoard : Node2D
         RefreshOctagonTilesFromGame();
         UpdateGameOverState();
         UpdateUndoButtonState();
+    }
+
+    private void OnMainMenuPressed()
+    {
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
     private void UpdateUndoButtonState()

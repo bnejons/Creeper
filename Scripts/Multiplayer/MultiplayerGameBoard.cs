@@ -5,7 +5,9 @@ using System.Collections.Generic;
 
 public partial class MultiplayerGameBoard : Node2D
 {
-	[Export] public TileMapLayer HolesLayer;
+    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+
+    [Export] public TileMapLayer HolesLayer;
 
     // Assign in Inspector
     [Export] public PackedScene Player1PinScene; // green
@@ -17,6 +19,7 @@ public partial class MultiplayerGameBoard : Node2D
     [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
     [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
     [Export] public Button UndoButton;
+    [Export] public Button? MainMenuButton;
 
     [Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
@@ -58,6 +61,9 @@ public partial class MultiplayerGameBoard : Node2D
         if (UndoButton != null)
             UndoButton.Pressed += OnUndoPressed;
 
+        if (MainMenuButton != null)
+            MainMenuButton.Pressed += OnMainMenuPressed;
+
         _game.MoveExecuted += MakeMove;
 
         UpdateGameOverState();
@@ -75,6 +81,11 @@ public partial class MultiplayerGameBoard : Node2D
         RefreshOctagonTilesFromGame();
         UpdateGameOverState();
         UpdateUndoButtonState();
+    }
+
+    private void OnMainMenuPressed()
+    {
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
     private void UpdateUndoButtonState()
@@ -213,15 +224,16 @@ public partial class MultiplayerGameBoard : Node2D
         UpdateGameOverState();
         UpdateUndoButtonState();
 
-//-----------------Multiplayer Additions----------------------//
-		Rpc("SendMove", fromHole, toHole);
+        //-----------------Multiplayer Additions----------------------//
+        Rpc("SendMove", fromHole, toHole);
     }
 
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-	private void SendMove(int from, int to) { // Called on the other machine, only ran on other machine
-		_game.Move(from, to); 
-	}
-//-------------------------------------------------------------//
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void SendMove(int from, int to)
+    { // Called on the other machine, only ran on other machine
+        _game.Move(from, to);
+    }
+    //-------------------------------------------------------------//
 
     private void UpdateGameOverState()
     {
