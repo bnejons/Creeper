@@ -1,4 +1,5 @@
 using Godot;
+using Creeper.Core;
 
 public partial class MainMenu : Control
 {
@@ -6,14 +7,14 @@ public partial class MainMenu : Control
 	private const string SETTINGS_SCENE = "res://Scenes/Menu/Settings.tscn";
 	private const string HELP_SCENE     = "res://Scenes/Menu/Help.tscn";
 
-	private VBoxContainer _mainPage;
-	private VBoxContainer _modePage;
+	private Control _mainPage;
+	private Control _modePage;
 
 	public override void _Ready()
 	{
 		// Pages
-		_mainPage = GetNode<VBoxContainer>("Center/MenuPanel/Margins/Pages/MainPage");
-		_modePage = GetNode<VBoxContainer>("Center/MenuPanel/Margins/Pages/ModePage");
+		_mainPage = GetNode<Control>("Center/MenuPanel/Margins/Pages/MainPage");
+		_modePage = GetNode<Control>("Center/MenuPanel/Margins/Pages/ModePage");
 
 		// Main menu buttons
 		var play = GetNode<Button>("Center/MenuPanel/Margins/Pages/MainPage/PlayButton");
