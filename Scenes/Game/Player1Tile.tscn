@@ -1,17 +1,17 @@
 [gd_scene load_steps=5 format=3 uid="uid://bawsmysqo75w8"]
 
-[ext_resource type="Script" path="res://Scripts/Game-UI/Tile.cs" id="1_nmyu6"]
-[ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_tcw31"]
+[ext_resource type="Script" uid="uid://dnlpqev848rtw" path="res://Scripts/Game-UI/Tile.cs" id="1_nmyu6"]
+[ext_resource type="Texture2D" uid="uid://btuyld1gy8e2x" path="res://Assets/Blocks/GreenTop.png" id="2_keyd6"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_nmyu6"]
-atlas = ExtResource("1_tcw31")
-region = Rect2(128, 0, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1njs"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_lkm2s"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_nmyu6")
+"texture": SubResource("AtlasTexture_n1njs")
 }],
 "loop": true,
 "name": &"Default",

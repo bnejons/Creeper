@@ -1,21 +1,22 @@
-[gd_scene load_steps=6 format=3 uid="uid://xtkksyfrx214"]
+[gd_scene load_steps=7 format=3 uid="uid://xtkksyfrx214"]
 
-[ext_resource type="Script" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
-[ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="2_xd3xh"]
+[ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
+[ext_resource type="Texture2D" uid="uid://cvbjur0877bi2" path="res://Assets/Blocks/GreenPin.png" id="2_6mpan"]
+[ext_resource type="Texture2D" uid="uid://bsus8rqoq5p2n" path="res://Assets/Blocks/GreenPinSelected.png" id="3_owbj0"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_jx4vk"]
-atlas = ExtResource("2_xd3xh")
-region = Rect2(128, 0, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_5wnyq"]
+atlas = ExtResource("2_6mpan")
+region = Rect2(0, 0, 128, 128)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_w1quw"]
-atlas = ExtResource("2_xd3xh")
-region = Rect2(256, 0, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_r6wws"]
+atlas = ExtResource("3_owbj0")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jvylb"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_jx4vk")
+"texture": SubResource("AtlasTexture_5wnyq")
 }],
 "loop": true,
 "name": &"Default",
@@ -23,7 +24,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_w1quw")
+"texture": SubResource("AtlasTexture_r6wws")
 }],
 "loop": true,
 "name": &"Selected",
@@ -36,4 +37,4 @@ Sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_jvylb")
-animation = &"Default"
+animation = &"Selected"

@@ -1,17 +1,17 @@
 [gd_scene load_steps=5 format=3 uid="uid://bedi04gtni7kr"]
 
-[ext_resource type="Script" path="res://Scripts/Game-UI/ValidMoveHighlight.cs" id="1_afpkv"]
-[ext_resource type="Texture2D" uid="uid://bjv427x7ifc5b" path="res://Assets/Holes.png" id="1_dw868"]
+[ext_resource type="Script" uid="uid://dxf70ku0jsfs7" path="res://Scripts/Game-UI/ValidMoveHighlight.cs" id="1_afpkv"]
+[ext_resource type="Texture2D" uid="uid://dcfyefk6jund6" path="res://Assets/Blocks/ValidMove.png" id="2_afpkv"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_u8ya1"]
-atlas = ExtResource("1_dw868")
-region = Rect2(192, 0, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_2jkkr"]
+atlas = ExtResource("2_afpkv")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_wwg7r"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_u8ya1")
+"texture": SubResource("AtlasTexture_2jkkr")
 }],
 "loop": true,
 "name": &"Default",
