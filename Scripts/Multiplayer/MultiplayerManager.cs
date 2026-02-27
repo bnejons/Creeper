@@ -1,15 +1,40 @@
 using Godot;
-using System;
 using System.Linq;
+
+//====ChatGPT FOR BROADCASTING=========
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+
+/*
+----------------------------------------------------------------------------------
+Nearly all of the BROADCASTING code was written with the assistance of ChatGPT. 
+I had asked ChatGPT for help developing a way for two computers to connect on
+the network without manually putting in the IP address. It told me to use UDP 
+packets and broadcast them and extract the IP address from the sender, that 
+way, I can then connect them using the regular MultiplayerPeer and they can 
+send RPC calls to one another. 
+----------------------------------------------------------------------------------*/
+
+//=====================================
+
+using System.Threading.Tasks; // For Tasks
 
 //	https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html*/
 
 
 public partial class MultiplayerManager : Node
 {
-	private const int Port = 31100; // Can be any* port
-	private string IPAddress; 
+	private const int Port = 3110; // Can be any* port
+	private string IPA; 
 	public static MultiplayerManager Instance;
+
+	//======================== SERVER/CLIENT BROADCAST
+	UdpClient udp;
+    IPEndPoint endPoint;
+    IPEndPoint remoteEP;
+	//========================
 
 
 	// Called when the node enters the scene tree for the first time.
@@ -19,27 +44,82 @@ public partial class MultiplayerManager : Node
 	}
 
 	// Create server 
-	public Error Hosting(out string ip) { 
+	public Error Hosting() {	// (out string ip) 
+
+		//======================== SERVER BROADCAST
+		udp = new UdpClient(3110);
+        remoteEP = new IPEndPoint(IPAddress.Any, 0);
+
+        GD.Print("Listening for broadcast...");
+        Task.Run(() => ListenLoop());
+		
+		udp.Close(); // Attempt to clean up
+		udp.Dispose(); // Attempt to clean up
+		//========================
+
 		var peer = new ENetMultiplayerPeer();
 		Error error = peer.CreateServer(Port, 1); // max num of connections = 1
 
 		if (error != Error.Ok) {
 			GD.Print(error);
-			ip = "";
+			//ip = ""; // No longer needed??
 			return error;
 		}
 
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("You are hosting");
-		ip = GetIP();
+
+		// ip = GetIP(); // No longer needed??
+
 		return Error.Ok;
 	}
 
+	//======================== SERVER BROADCAST
+	void ListenLoop() {
+        while (true) {
+            byte[] data = udp.Receive(ref remoteEP);
+            string message = Encoding.UTF8.GetString(data);
+
+            GD.Print($"Received: {message}");
+            GD.Print($"From: {remoteEP.Address}"); 
+            SendToClient();
+        }
+    }
+
+	void SendToClient() {
+
+        byte[] data = Encoding.UTF8.GetBytes("Hello from host!");
+        udp.Send(data, data.Length, remoteEP);
+        GD.Print("Sent Response");
+
+    }
+
+	//======================== 
+
 	// Create client
-	public Error Joining(string ip) {
+	public Error Joining() {
+
+		//======================== CLIENT BROADCAST
+		udp = new UdpClient();
+        udp.EnableBroadcast = true;
+
+        byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
+
+        endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
+
+        udp.Send(data, data.Length, endPoint);
+
+        GD.Print("Broadcast sent.");
+
+        Task.Run(() => Listen());
+		//========================
+
+		udp.Close(); // Attempt to clean up?
+		udp.Dispose(); // Attempt to clean up?
+
 		var peer = new ENetMultiplayerPeer();
 		//IPAddress = GetIP();
-		Error error = peer.CreateClient(ip, Port);
+		Error error = peer.CreateClient(IPA, Port);
 
 		if (error != Error.Ok) {
 			GD.Print(error);
@@ -51,7 +131,27 @@ public partial class MultiplayerManager : Node
 		return Error.Ok;
 	}
 
+	//======================== CLIENT BROADCAST
+	void Listen() {
+
+        GD.Print("Listening");
+        remoteEP = new IPEndPoint(IPAddress.Any, 0);
+
+        byte[] data = udp.Receive(ref remoteEP);
+        string message = Encoding.UTF8.GetString(data);
+
+        GD.Print($"Received: {message}");
+        GD.Print($"From: {remoteEP.Address}");
+
+		// This is where we extract the IP of the Host
+		IPA = remoteEP.Address.ToString();
+    
+    }
+	//========================
+
+
 	// softkitchen 08/2024 https://forum.godotengine.org/t/how-to-get-local-ip-address/10399/3
+	// Unsure if this function is needed anymore, keeping it here anyway for now
 	public string GetIP()
 	{
     	return IP.GetLocalAddresses().First(IsLocalIP);

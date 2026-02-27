@@ -3,6 +3,10 @@ using System;
 using System.Text; // for StringBuilder tests
 using Creeper.Core; // Game.cs namespace
 
+
+// THIS FILE WILL MOST LIKELY NOT BE USED IN THE FINAL GAME, WAS USED FOR TESTING
+//-------------------------------------------------------------------------------
+
 public partial class MultiplayerGame : Node
 {
 
