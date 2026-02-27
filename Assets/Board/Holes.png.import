@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsus8rqoq5p2n"
-path="res://.godot/imported/GreenPinSelected.png-147a24598294303ed01461af0222bab2.ctex"
+uid="uid://ck2j0rvoo4cng"
+path="res://.godot/imported/Holes.png-f56e364d33b0b80d6bb510accbadd311.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Board/GreenPinSelected.png"
-dest_files=["res://.godot/imported/GreenPinSelected.png-147a24598294303ed01461af0222bab2.ctex"]
+source_file="res://Assets/Board/Holes.png"
+dest_files=["res://.godot/imported/Holes.png-f56e364d33b0b80d6bb510accbadd311.ctex"]
 
 [params]
 

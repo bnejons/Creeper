@@ -6,55 +6,144 @@
 [ext_resource type="PackedScene" uid="uid://bedi04gtni7kr" path="res://Scenes/Game/ValidMoveHighlight.tscn" id="4_7bmm7"]
 [ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
 [ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
-[ext_resource type="Texture2D" uid="uid://c313uv0wxnlrb" path="res://Assets/Board/Board.png" id="7_2urhg"]
-[ext_resource type="Texture2D" uid="uid://btuyld1gy8e2x" path="res://Assets/Board/GreenTop.png" id="8_15aqr"]
-[ext_resource type="Texture2D" uid="uid://57iquu60acs4" path="res://Assets/Board/PurpleTop.png" id="9_a1jyt"]
-[ext_resource type="Texture2D" uid="uid://c1jqp3fok3ric" path="res://Assets/Board/Hole.png" id="10_0xuwn"]
+[ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
+[ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
+[ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_uiw5s"]
-texture = ExtResource("7_2urhg")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
+texture = ExtResource("7_a1jyt")
 texture_region_size = Vector2i(128, 128)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, -31)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, -31)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, -31)
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+6:0/0 = 0
+6:0/0/texture_origin = Vector2i(0, -31)
+7:0/0 = 0
+7:0/0/texture_origin = Vector2i(0, -31)
+
+[sub_resource type="TileSet" id="TileSet_4xoeu"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(128, 64)
+sources/8 = SubResource("TileSetAtlasSource_6lnnu")
+tile_proxies/coords_level = [[0, Vector2i(0, 0)], [8, Vector2i(0, 0)], [1, Vector2i(0, 0)], [8, Vector2i(1, 0)], [2, Vector2i(0, 0)], [8, Vector2i(2, 0)], [3, Vector2i(0, 0)], [8, Vector2i(3, 0)], [4, Vector2i(0, 0)], [8, Vector2i(4, 0)], [5, Vector2i(0, 0)], [8, Vector2i(5, 0)], [6, Vector2i(0, 0)], [8, Vector2i(6, 0)], [7, Vector2i(0, 0)], [8, Vector2i(7, 0)]]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xuwn"]
+texture = ExtResource("8_15aqr")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, -31)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, -31)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, -31)
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(0, -31)
+1:1/0 = 0
+1:1/0/texture_origin = Vector2i(0, -31)
+2:1/0 = 0
+2:1/0/texture_origin = Vector2i(0, -31)
+3:1/0 = 0
+3:1/0/texture_origin = Vector2i(0, -31)
+4:1/0 = 0
+4:1/0/texture_origin = Vector2i(0, -31)
+5:1/0 = 0
+5:1/0/texture_origin = Vector2i(0, -31)
+0:2/0 = 0
+0:2/0/texture_origin = Vector2i(0, -31)
+1:2/0 = 0
+1:2/0/texture_origin = Vector2i(0, -31)
+2:2/0 = 0
+2:2/0/texture_origin = Vector2i(0, -31)
+3:2/0 = 0
+3:2/0/texture_origin = Vector2i(0, -31)
+4:2/0 = 0
+4:2/0/texture_origin = Vector2i(0, -31)
+5:2/0 = 0
+5:2/0/texture_origin = Vector2i(0, -31)
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+0:4/0 = 0
+0:5/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_7bmm7"]
 tile_shape = 1
 tile_layout = 5
 tile_size = Vector2i(128, 64)
-sources/0 = SubResource("TileSetAtlasSource_uiw5s")
-tile_proxies/coords_level = [[0, Vector2i(0, 0)], [4, Vector2i(0, 0)], [2, Vector2i(0, 0)], [4, Vector2i(1, 0)], [3, Vector2i(0, 0)], [4, Vector2i(2, 0)]]
+sources/15 = SubResource("TileSetAtlasSource_0xuwn")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_15aqr"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vc83r"]
 texture = ExtResource("8_15aqr")
 texture_region_size = Vector2i(128, 128)
 0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, -31)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a1jyt"]
-texture = ExtResource("9_a1jyt")
-texture_region_size = Vector2i(128, 128)
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+5:1/0/texture_origin = Vector2i(0, -31)
+0:2/0 = 0
+0:2/0/texture_origin = Vector2i(0, -31)
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+0:4/0 = 0
+0:5/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_u7cjo"]
 tile_shape = 1
 tile_layout = 5
 tile_size = Vector2i(128, 64)
-sources/1 = SubResource("TileSetAtlasSource_15aqr")
-sources/2 = SubResource("TileSetAtlasSource_a1jyt")
+sources/0 = SubResource("TileSetAtlasSource_vc83r")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2urhg"]
-texture = ExtResource("10_0xuwn")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3j2wt"]
+texture = ExtResource("11_0xuwn")
 texture_region_size = Vector2i(128, 128)
 0:0/0 = 0
 0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
 
 [sub_resource type="TileSet" id="TileSet_p6xeg"]
 tile_shape = 1
 tile_layout = 5
 tile_size = Vector2i(128, 64)
-sources/5 = SubResource("TileSetAtlasSource_2urhg")
-tile_proxies/coords_level = [[1, Vector2i(0, 0)], [7, Vector2i(0, 0)], [2, Vector2i(0, 0)], [7, Vector2i(1, 0)], [3, Vector2i(0, 0)], [7, Vector2i(2, 0)], [4, Vector2i(0, 0)], [7, Vector2i(3, 0)], [5, Vector2i(0, 0)], [7, Vector2i(4, 0)], [6, Vector2i(0, 0)], [7, Vector2i(5, 0)]]
+sources/1 = SubResource("TileSetAtlasSource_3j2wt")
+tile_proxies/coords_level = [[0, Vector2i(0, 0)], [1, Vector2i(0, 0)], [5, Vector2i(0, 0)], [1, Vector2i(1, 0)]]
 
 [node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "MainMenuButton")]
 script = ExtResource("1_fkmb8")
@@ -68,19 +157,24 @@ Player2TileScene = ExtResource("6_u7cjo")
 UndoButton = NodePath("Undo")
 MainMenuButton = NodePath("MainMenu")
 
+[node name="Board" type="TileMapLayer" parent="."]
+position = Vector2(386, 100)
+tile_map_data = PackedByteArray("AAAAAAYACAABAAAAAAABAAYACAABAAAAAAACAAYACAABAAAAAAADAAYACAABAAAAAAAEAAYACAABAAAAAAAFAAYACAABAAAAAAAGAAYACAAAAAAAAAAGAAUACAACAAAAAAAGAAQACAACAAAAAAAGAAMACAACAAAAAAAGAAIACAACAAAAAAAGAAEACAACAAAAAAAGAAAACAACAAAAAAD//wYACAADAAAAAAD//wUACAAEAAAAAAD//wQACAAEAAAAAAD//wMACAAEAAAAAAD//wIACAAEAAAAAAD//wAACAAEAAAAAAD//wEACAAEAAAAAAAGAP//CAAFAAAAAAAFAP//CAAGAAAAAAAEAP//CAAGAAAAAAADAP//CAAGAAAAAAACAP//CAAGAAAAAAABAP//CAAGAAAAAAAAAP//CAAGAAAAAAD/////CAAHAAAAAAA=")
+tile_set = SubResource("TileSet_4xoeu")
+
 [node name="Tiles" type="TileMapLayer" parent="."]
 position = Vector2(386, 100)
-tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAUAAAAAAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAFAAQAAAAAAAAAAAAFAAMAAAAAAAAAAAAFAAIAAAAAAAAAAAAFAAEAAAAAAAAAAAAFAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAADAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAAAAAAAAAAABAAEAAAAAAAAAAAABAAIAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAEAAIAAAAAAAAAAAADAAIAAAAAAAAAAAADAAEAAAAAAAAAAAAEAAEAAAAAAAAAAAACAAEAAAAAAAAAAAACAAIAAAAAAAAAAAACAAMAAAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAABAAUADwAAAAIAAAABAAQADwAAAAIAAAAAAAQADwAAAAIAAAAAAAMADwAAAAIAAAAAAAIADwAAAAIAAAAAAAEADwAAAAIAAAABAAEADwAAAAIAAAABAAAADwAAAAIAAAACAAAADwAAAAIAAAADAAAADwAAAAIAAAAEAAAADwAAAAIAAAAEAAEADwAAAAIAAAAFAAEADwAAAAIAAAAFAAIADwAAAAIAAAAFAAMADwAAAAIAAAAFAAQADwAAAAIAAAAEAAQADwAAAAIAAAAEAAUADwAAAAIAAAADAAUADwAAAAIAAAACAAUADwAAAAIAAAACAAQADwAAAAIAAAADAAQADwAAAAIAAAABAAMADwAAAAIAAAABAAIADwAAAAIAAAACAAEADwAAAAIAAAADAAEADwAAAAIAAAAEAAIADwAAAAIAAAAEAAMADwAAAAIAAAADAAMADwAAAAIAAAACAAMADwAAAAIAAAACAAIADwAAAAIAAAADAAIADwAAAAIAAAA=")
 tile_set = SubResource("TileSet_7bmm7")
 
 [node name="HomeBases" type="TileMapLayer" parent="."]
 position = Vector2(386, 100)
-tile_map_data = PackedByteArray("AAAFAAUAAgAAAAAAAAAAAAAAAgAAAAAAAAAAAAUAAQAAAAAAAAAFAAAAAQAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAAAAAUAAAAFAAAAAAAFAAAAAAAFAAAAAAAFAAUAAAAFAAEAAAAAAAAAAAAFAAEAAAA=")
 tile_set = SubResource("TileSet_u7cjo")
 
 [node name="Holes" type="TileMapLayer" parent="."]
 position = Vector2(386, 68)
-tile_map_data = PackedByteArray("AAABAAUABQAAAAAAAAABAAQABQAAAAAAAAACAAQABQAAAAAAAAACAAUABQAAAAAAAAADAAUABQAAAAAAAAAEAAUABQAAAAAAAAAFAAUABQAAAAAAAAAGAAUABQAAAAAAAAAGAAQABQAAAAAAAAAFAAQABQAAAAAAAAAEAAQABQAAAAAAAAADAAQABQAAAAAAAAAAAAUABQAAAAAAAAABAAYABQAAAAAAAAACAAYABQAAAAAAAAADAAYABQAAAAAAAAAEAAYABQAAAAAAAAAFAAYABQAAAAAAAAAGAAMABQAAAAAAAAAGAAIABQAAAAAAAAAGAAEABQAAAAAAAAAFAAAABQAAAAAAAAAEAAAABQAAAAAAAAADAAAABQAAAAAAAAACAAAABQAAAAAAAAABAAAABQAAAAAAAAAAAAEABQAAAAAAAAAAAAIABQAAAAAAAAAAAAMABQAAAAAAAAAAAAQABQAAAAAAAAABAAMABQAAAAAAAAABAAIABQAAAAAAAAABAAEABQAAAAAAAAACAAEABQAAAAAAAAADAAEABQAAAAAAAAAEAAEABQAAAAAAAAAFAAEABQAAAAAAAAAFAAIABQAAAAAAAAAFAAMABQAAAAAAAAAEAAMABQAAAAAAAAADAAMABQAAAAAAAAACAAMABQAAAAAAAAACAAIABQAAAAAAAAADAAIABQAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAABAAUAAQABAAAAAAABAAQAAQABAAAAAAACAAQAAQABAAAAAAACAAUAAQABAAAAAAADAAUAAQABAAAAAAAEAAUAAQABAAAAAAAFAAUAAQABAAAAAAAGAAUAAQABAAAAAAAGAAQAAQABAAAAAAAFAAQAAQABAAAAAAAEAAQAAQABAAAAAAADAAQAAQABAAAAAAAAAAUAAQABAAAAAAABAAYAAQABAAAAAAACAAYAAQABAAAAAAADAAYAAQABAAAAAAAEAAYAAQABAAAAAAAFAAYAAQABAAAAAAAGAAMAAQABAAAAAAAGAAIAAQABAAAAAAAGAAEAAQABAAAAAAAFAAAAAQABAAAAAAAEAAAAAQABAAAAAAADAAAAAQABAAAAAAACAAAAAQABAAAAAAABAAAAAQABAAAAAAAAAAEAAQABAAAAAAAAAAIAAQABAAAAAAAAAAMAAQABAAAAAAAAAAQAAQABAAAAAAABAAMAAQABAAAAAAABAAIAAQABAAAAAAABAAEAAQABAAAAAAACAAEAAQABAAAAAAADAAEAAQABAAAAAAAEAAEAAQABAAAAAAAFAAEAAQABAAAAAAAFAAIAAQABAAAAAAAFAAMAAQABAAAAAAAEAAMAAQABAAAAAAADAAMAAQABAAAAAAACAAMAAQABAAAAAAACAAIAAQABAAAAAAADAAIAAQABAAAAAAAEAAIAAQABAAAAAAA=")
 tile_set = SubResource("TileSet_p6xeg")
 
 [node name="Undo" type="Button" parent="."]

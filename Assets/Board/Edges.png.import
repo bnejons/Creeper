@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c313uv0wxnlrb"
-path="res://.godot/imported/Board.png-792dde1c97e3e3a5228ba920e9c82b3f.ctex"
+uid="uid://peglw7kgkxh4"
+path="res://.godot/imported/Edges.png-eb89c000b637304ca6a8bca56aaf8f94.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Board/Board.png"
-dest_files=["res://.godot/imported/Board.png-792dde1c97e3e3a5228ba920e9c82b3f.ctex"]
+source_file="res://Assets/Board/Edges.png"
+dest_files=["res://.godot/imported/Edges.png-eb89c000b637304ca6a8bca56aaf8f94.ctex"]
 
 [params]
 

@@ -1,6 +1,7 @@
 using Creeper.Core;
 using Godot;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 public partial class GameBoard : Node2D
 {
@@ -125,20 +126,6 @@ public partial class GameBoard : Node2D
             if (c.Y < minY) minY = c.Y;
         }
 
-        int templateSourceId = -1;
-        Vector2I templateAtlasCoords = Vector2I.Zero;
-        int templateAlt = 0;
-        foreach (var c in usedCells)
-        {
-            int sid = HolesLayer.GetCellSourceId(c);
-            if (sid == -1) continue;
-
-            templateSourceId = sid;
-            templateAtlasCoords = HolesLayer.GetCellAtlasCoords(c);
-            templateAlt = HolesLayer.GetCellAlternativeTile(c);
-            break;
-        }
-
         int idx = 0;
         for (int y = 0; y < 7; y++)
         {
@@ -156,17 +143,7 @@ public partial class GameBoard : Node2D
                 }
                 else
                 {
-                    if (templateSourceId != -1)
-                    {
-                        HolesLayer.SetCell(cell, templateSourceId, templateAtlasCoords, templateAlt);
-                        _cellToHoleIndex[cell] = idx;
-                        usedCells.Add(cell);
-                        GD.Print($"Filled missing hole cell {cell} for hole index {idx}.");
-                    }
-                    else
-                    {
-                        GD.PrintErr($"HolesLayer missing painted cell {cell} for hole index {idx}, and no template tile was found.");
-                    }
+                    GD.PrintErr($"HolesLayer missing painted cell {cell} for hole index {idx}. Paint this hole in the TileMap.");
                 }
 
                 idx++;
@@ -292,10 +269,10 @@ public partial class GameBoard : Node2D
         return pin.OwnerPlayer;
     }
 
-    private void MakeMove(int fromHole, int toHole)
+    private async void MakeMove(int fromHole, int toHole)
     {
         // Animate the moved pin (based on new state)
-        AnimateMove(fromHole, toHole);
+        await AnimateMove(fromHole, toHole);
 
         // Clear selection
         _selectedFrom = null;
@@ -479,7 +456,7 @@ public partial class GameBoard : Node2D
     }
 
 
-    private void AnimateMove(int fromHole, int toHole)
+    private async Task AnimateMove(int fromHole, int toHole)
     {
         // After _game.Move succeeds, the moved pin occupies toHole
         var movedPinId = _game.State.HoleOccupantPinId[toHole];
@@ -495,7 +472,21 @@ public partial class GameBoard : Node2D
             return;
         }
 
-        pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole));
+        bool previousZAsRelative = pinNode.ZAsRelative;
+        int previousZIndex = pinNode.ZIndex;
+
+        pinNode.ZAsRelative = false;
+        pinNode.ZIndex = System.Math.Max(PinZIndex, System.Math.Max(HolesLayerZIndex, ValidMoveZIndex) + 10);
+
+        try
+        {
+            await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), 0.5f);
+        }
+        finally
+        {
+            pinNode.ZAsRelative = previousZAsRelative;
+            pinNode.ZIndex = previousZIndex;
+        }
     }
 
     private void RefreshBoardFromGame()
@@ -553,6 +544,7 @@ public partial class GameBoard : Node2D
         for (int oct = 0; oct < _game.State.OctagonTop.Length; oct++)
         {
             var owner = ShadeToOwner(_game.State.OctagonTop[oct]); // returns PlayerId? (null if none)
+            Node2D? oldNodeToRemove = null;
 
             // --- Should NOT have a tile ---
             if (owner == null)
@@ -582,8 +574,7 @@ public partial class GameBoard : Node2D
 
                 if (ownerMismatch)
                 {
-                    node.QueueFree();
-                    _octIndexToTileNode.Remove(oct);
+                    oldNodeToRemove = node;
                     node = null;
                 }
             }
@@ -602,12 +593,30 @@ public partial class GameBoard : Node2D
 
                 // Optional: play placed animation if your tile scene has it
                 var anim = node.GetNodeOrNull<AnimatedSprite2D>("Sprite");
-                if (anim?.SpriteFrames != null && anim.SpriteFrames.HasAnimation("placed"))
-                    anim.Play("placed");
+                if (anim != null && anim.SpriteFrames != null && anim.SpriteFrames.HasAnimation("Placed"))
+                {
+                    if (oldNodeToRemove != null)
+                    {
+                        var oldNode = oldNodeToRemove;
+                        anim.AnimationFinished += () =>
+                        {
+                            if (oldNode.IsInsideTree())
+                                oldNode.QueueFree();
+                        };
+                        oldNodeToRemove = null;
+                    }
+
+                    anim.Play("Placed");
+                }
             }
 
             // Always keep it positioned correctly
             node.GlobalPosition = GetTileWorldCenter(oct);
+
+            // Remove the old tile after the new one is spawned and positioned,
+            // so the new tile can visually take over.
+            if (oldNodeToRemove != null)
+                oldNodeToRemove.QueueFree();
         }
     }
 

@@ -1,4 +1,5 @@
 using Godot;
+using System.Threading.Tasks;
 
 public enum PlayerId
 {
@@ -24,8 +25,7 @@ public partial class Pin : Node2D
         OwnedBy = ownedBy;
         HoleIndex = startHole;
 
-        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("idle"))
-            Sprite.Play("idle");
+        PlayDefault();
     }
 
     public void TeleportToHole(int holeIndex, Vector2 worldPos)
@@ -34,23 +34,35 @@ public partial class Pin : Node2D
         GlobalPosition = worldPos;
     }
 
-    public void AnimateToHole(int holeIndex, Vector2 worldPos, float duration = 0.18f)
+    public async Task AnimateToHole(int holeIndex, Vector2 worldPos, float duration = 0.18f)
     {
         HoleIndex = holeIndex;
 
-        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("move"))
-            Sprite.Play("move");
+        await PlayOptionalOneShotAnimation("Rise");
 
         var tween = CreateTween();
         tween.SetTrans(Tween.TransitionType.Sine);
         tween.SetEase(Tween.EaseType.InOut);
         tween.TweenProperty(this, "global_position", worldPos, duration);
+        await ToSignal(tween, Tween.SignalName.Finished);
 
-        tween.Finished += () =>
-        {
-            if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("idle"))
-                Sprite.Play("idle");
-        };
+        await PlayOptionalOneShotAnimation("Lower");
+
+        PlayDefault();
+    }
+
+    private async Task PlayOptionalOneShotAnimation(string animationName)
+    {
+        if (Sprite?.SpriteFrames == null)
+            return;
+
+        if (!Sprite.SpriteFrames.HasAnimation(animationName))
+            return;
+
+        Sprite.Play(animationName);
+
+        if (!Sprite.SpriteFrames.GetAnimationLoop(animationName))
+            await ToSignal(Sprite, AnimatedSprite2D.SignalName.AnimationFinished);
     }
 
     public void PlaySelected()
@@ -61,8 +73,17 @@ public partial class Pin : Node2D
 
     public void PlayDefault()
     {
-        if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("Default"))
+        if (Sprite?.SpriteFrames == null)
+            return;
+
+        if (Sprite.SpriteFrames.HasAnimation("Default"))
+        {
             Sprite.Play("Default");
+            return;
+        }
+
+        if (Sprite.SpriteFrames.HasAnimation("idle"))
+            Sprite.Play("idle");
     }
 
 }
