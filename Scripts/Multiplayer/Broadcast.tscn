@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://dojdwxbevtew0"]
-
-[ext_resource type="Script" path="res://Scripts/Multiplayer/Broadcast.cs" id="1_3nu4r"]
-
-[node name="Broadcast" type="Node"]
-script = ExtResource("1_3nu4r")

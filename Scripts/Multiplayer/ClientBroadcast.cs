@@ -5,6 +5,10 @@ using System.Net.Sockets;
 using System.Text;
 //====================
 
+
+// THIS FILE WILL MOST LIKELY NOT BE USED IN THE FINAL GAME, WAS USED FOR TESTING
+//-------------------------------------------------------------------------------
+
 using System.Threading.Tasks; // For Tasks
 
 
