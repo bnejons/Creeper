@@ -7,19 +7,26 @@ public partial class GameBoard : Node2D
 {
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-    [Export] public TileMapLayer HolesLayer;
+    // --- Exports: Layers ---
 
-    // Assign in Inspector
-    [Export] public PackedScene Player1PinScene; // green
-    [Export] public PackedScene Player2PinScene; // Purple
+    [Export] public TileMapLayer HolesLayer = default!;
+    [Export] public TileMapLayer TilesLayer = default!;
 
-    [Export] public PackedScene ValidMoveHighlightScene;
+    // --- Exports: Scenes ---
 
-    [Export] public TileMapLayer TilesLayer;        // This is your octagon/tile positions layer
-    [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
-    [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
-    [Export] public Button UndoButton;
-    [Export] public Button? MainMenuButton;
+    [Export] public PackedScene Player1PinScene = default!;   // green
+    [Export] public PackedScene Player2PinScene = default!;   // purple
+    [Export] public PackedScene Player1TileScene = default!;
+    [Export] public PackedScene Player2TileScene = default!;
+    [Export] public PackedScene ValidMoveHighlightScene = default!;
+
+    // --- Exports: UI ---
+
+    [Export] public Button UndoButton = default!;
+    [Export] public Button? MainMenuButton = default!;
+
+    // --- Exports: Visual Tuning ---
+
     [Export] public Vector2 PinWorldOffset = new(0, 32);
     [Export] public Vector2 TileWorldOffset = new(0, 32);
     [Export] public Vector2 ValidMoveWorldOffset = new(0, 32);
@@ -30,24 +37,19 @@ public partial class GameBoard : Node2D
 
     [Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
-    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
-    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
+    // --- Fields ---
 
-
-    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
-
-    private Game _game;
-    private int? _selectedFrom = null;
-    private Pin _selectedPin = null;
-    private bool _gameOverAnnounced = false;
-
-
-    // holeIndex <-> cell
     private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
     private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
-
-    // pinId -> Pin node (PinId is your core stable ID 0..15)
+    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();
+    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
+    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
     private readonly Dictionary<int, Pin> _pinIdToNode = new();
+
+    private Game _game = default!;
+    private int? _selectedFrom = null;
+    private Pin? _selectedPin = null;
+    private bool _gameOverAnnounced = false;
 
     public override void _Ready()
     {
@@ -105,6 +107,8 @@ public partial class GameBoard : Node2D
 
         UndoButton.Disabled = _game.GameHistory.Count == 0;
     }
+
+    // --- Map Building ---
 
     private void BuildHoleMaps()
     {
@@ -197,6 +201,7 @@ public partial class GameBoard : Node2D
             GD.Print($"TilesLayer has {usedCells.Count} painted cells; using canonical 32 board cells and ignoring extras.");
     }
 
+    // --- Input ---
 
     public override void _UnhandledInput(InputEvent e)
     {
@@ -262,12 +267,10 @@ public partial class GameBoard : Node2D
     private int GetPinOwnerAtHole(int holeIndex)
     {
         var pinId = _game.State.HoleOccupantPinId[holeIndex];
-        if (pinId == null)
-            return -1;
-
-        var pin = _game.State.Pins[pinId.Value];
-        return pin.OwnerPlayer;
+        return pinId.HasValue ? _game.State.Pins[pinId.Value].OwnerPlayer : -1;
     }
+
+    // --- Game Flow ---
 
     private async void MakeMove(int fromHole, int toHole)
     {
@@ -321,6 +324,8 @@ public partial class GameBoard : Node2D
         GD.Print("Game Over");
     }
 
+    // --- World Coordinates ---
+
     public Vector2 GetHoleWorldCenter(int holeIndex)
     {
         if (!_holeIndexToCell.TryGetValue(holeIndex, out var cell))
@@ -361,6 +366,8 @@ public partial class GameBoard : Node2D
     }
 
 
+    // --- Board Visualization ---
+
     public bool PinAtHole(int holeIndex)
     {
         return _game.State.HoleOccupantPinId[holeIndex].HasValue;
@@ -384,7 +391,6 @@ public partial class GameBoard : Node2D
             var ps = _game.State.Pins[pinId];
             if (ps.Captured) continue;
 
-            // OwnerPlayer: 0 -> Player1, 1 -> Player2
             var owner = (ps.OwnerPlayer == 0) ? PlayerId.Player1 : PlayerId.Player2;
             var scene = (owner == PlayerId.Player1) ? Player1PinScene : Player2PinScene;
 
@@ -405,11 +411,9 @@ public partial class GameBoard : Node2D
     {
         ClearValidMoves();
 
-        // Need a pin on the selected hole
         var pinId = _game.State.HoleOccupantPinId[fromHole];
         if (pinId == null) return;
 
-        // Ask core for legal moves for the active player, then filter to this pin
         var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
         GD.Print($"Legal moves for player {_game.State.ActivePlayer}: {moves.Count}");
 
@@ -428,7 +432,6 @@ public partial class GameBoard : Node2D
             return;
         }
 
-        // no duplicates
         if (_validMoveFxByHole.ContainsKey(toHole)) return;
 
         var fx = (Node2D)ValidMoveHighlightScene.Instantiate();
@@ -439,7 +442,6 @@ public partial class GameBoard : Node2D
         fx.ZAsRelative = false;
         fx.ZIndex = ValidMoveZIndex;
 
-        // If it has AnimatedSprite2D child "Sprite", play "valid"
         var sprite = fx.GetNodeOrNull<AnimatedSprite2D>("Sprite");
         if (sprite != null && sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("valid"))
             sprite.Play("valid");
@@ -455,6 +457,7 @@ public partial class GameBoard : Node2D
         _validMoveFxByHole.Clear();
     }
 
+    // --- Animation & Board Sync ---
 
     private async Task AnimateMove(int fromHole, int toHole)
     {
@@ -508,7 +511,6 @@ public partial class GameBoard : Node2D
 
             if (_pinIdToNode.TryGetValue(pinId, out var pinNode))
             {
-                // Keep it simple: teleport to truth (you can refine to avoid snapping later)
                 pinNode.TeleportToHole(ps.HoleId, GetPinWorldCenter(ps.HoleId));
             }
         }
@@ -620,8 +622,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-
-
+    // --- Selection & Highlights ---
 
     private void HighlightFrom(int holeIndex)
     {

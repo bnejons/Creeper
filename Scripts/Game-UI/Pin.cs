@@ -9,7 +9,7 @@ public enum PlayerId
 
 public partial class Pin : Node2D
 {
-    [Export] public AnimatedSprite2D Sprite;
+    [Export] public AnimatedSprite2D Sprite = default!;
 
     public PlayerId OwnedBy { get; private set; }
     public int HoleIndex { get; private set; }
