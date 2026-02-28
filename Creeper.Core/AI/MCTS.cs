@@ -377,7 +377,7 @@ namespace AI.MCTS {
             }
 
             Node best = root.children.OrderByDescending(c => c.visits).First();
-            Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
+            //Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
             return best.action;
         }
 

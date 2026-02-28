@@ -66,7 +66,7 @@ public class SoftServeRunner
 
             Console.WriteLine($"state:\t{state}");
 
-            prettyPrint(state);
+            //prettyPrint(state);
 
             // GET /state/{state}/actions
             var actionsResp = await http.GetFromJsonAsync<ActionsResponse>($"/state/{state}/actions", JsonOpts);
@@ -75,8 +75,8 @@ public class SoftServeRunner
 
             string action = ai.getMoveFromAI(state);
 
-            // Simulate thinking time
-            await Task.Delay(TimeSpan.FromSeconds(2));
+            // // Simulate thinking time
+            // await Task.Delay(TimeSpan.FromSeconds(2));
 
             Console.WriteLine($"action:\t{action}");
 
@@ -96,7 +96,7 @@ public class SoftServeRunner
             if (submitData is null)
                 throw new Exception("Failed to parse /aivai/play-state response.");
 
-            Console.WriteLine(submitData.Winner);
+            Console.WriteLine($"result:\t{submitData.Winner}");
         }
     }
 
