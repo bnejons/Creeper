@@ -1,3 +1,5 @@
+using System.Runtime.ConstrainedExecution;
+using System.Xml.Serialization;
 using Creeper.Core;
 
 namespace AI.MCTS {
@@ -30,49 +32,23 @@ namespace AI.MCTS {
 
         /// <param name="parent">The parent of the current <c>Node</c></param>
         /// 
-        public Node(Game state, Node? parent = null, Action? action = null, int? player = null, int depth = 0)
+        public Node(GameState state, BoardDefinition board, Node? parent = null, Action? action = null, int? player = null, int depth = 0)
         {
-            Id = getNewId();
             this.state = state;
+            this.board = board;
             this.parent = parent;
-            this.depth = depth;
             this.action = action;
-            this.player = player;
             this.children = [];
             this.visits = 0;
             this.wins = 0.0;
-            this.untriedActions = loadIntoStack(state.GetLegalMoves(state.State.ActivePlayer));
+            this.untriedActions = loadIntoStack(Game.GetLegalMoves(state, board, state.ActivePlayer));
 
-        }
-
-        //Copy Concstructor - Uncessesary Look at removing
-        public Node(Node original)
-        {
-            Id = getNewId();
-            state = original.state;
-            parent = original.parent;
-            action = original.action;
-            player = original.player;
-            children = original.children;
-            visits = original.visits;
-            wins = original.wins;
-            untriedActions = original.untriedActions;
-        }
-        private static int _id = 0;
-
-        private static int getNewId()
-        {
-            return _id++;
-        }
-
-        public int Id
-        {
-            get { return _id; }
-            private set {_id = value; }
         }
 
         //The state of the game
-        public Game? state;
+        public GameState state;
+
+        public BoardDefinition board;
 
         // previous node
         public Node? parent;
@@ -80,12 +56,8 @@ namespace AI.MCTS {
         // move applied @parent to get here
         public Action? action;
 
-        public int? player;
-
         public List<Node> children;
         public double visits;
-
-        public int depth = 0;
 
         public double wins;
 
@@ -93,31 +65,22 @@ namespace AI.MCTS {
 
         public bool isTerminal()
         {
-                return state.State.EndReason is not null || untriedActions.Count == 0;
+            if (state.EndReason is not null) return true;
+            return Game.GetLegalMoves(state, board, state.ActivePlayer).Count == 0;
         }
 
-        public bool isFullyExpanded()
+        public Node bestChild(double c = 1.4) // Leaving untouched for now but need to come back and review
         {
-            return untriedActions.Count == 0;
-        }
+            double logParent = Math.Log(Math.Max(1.0, visits));
 
-        public Node bestChild(double c = 1.4)
-        {
-            foreach (Node child in children)
-            {
-                if (child.visits == 0)
-                {
-                    return child;
-                }
-            }
-            double bestScore = double.NegativeInfinity;
             Node? bestChild = null;
+            double bestScore = double.NegativeInfinity;
 
             foreach (Node child in children)
             {
-                double exploit = child.wins / child.visits;
-                double explore = c * Math.Sqrt(Math.Log(visits) / child.visits);
-
+                double v = Math.Max(1.0, child.visits);
+                double exploit = child.wins / v;
+                double explore = c * Math.Sqrt(logParent / v);
                 double score = exploit + explore;
 
                 if (score > bestScore) {
@@ -126,20 +89,21 @@ namespace AI.MCTS {
                 }
             }
 
-            return bestChild;
+            return bestChild ?? (children.Count > 0 ? children[0] : this);
         }
 
-        public Node expand()
+        public Node expand() // Leaving untouched for now 
         {
             var popedAction = untriedActions.Pop();
-            int fromHoleId = state.GetPinHole(popedAction.PinId);
+            int fromHoleId = Game.GetPinHole(state, popedAction.PinId);
             string moveType = getMoveType(popedAction.Kind);
             Action newAction = new Action(fromHoleId, popedAction.ToHoleId, moveType);
-            Game newState = new Game(state.State, state.BoardDef); //deep copy constructor
+            
+            GameState newState = Game.CloneState(state); //deep copy constructor
 
-            newState.Move(newAction.From, newAction.To); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
+            Game.ApplyAIMove(newState, board, popedAction); //Move Struct for anyone outside of the game only needs the from hole and to hole and pinId is a bit ambigous
 
-            Node child = new Node(newState, parent: this, action: newAction, player: player, depth: depth +1); //look at newAction struct after it is passed
+            Node child = new Node(newState, board, parent: this, action: newAction, player: state.ActivePlayer); //look at newAction struct after it is passed
             
             children.Add(child);
             return child;
@@ -161,89 +125,203 @@ namespace AI.MCTS {
 
             return "";
         }
-
-
-        public int? rollout()
+        
+        public double rollout(int rootPlayer, int maxDepth) // Need to rewrite this
         {
-            Game newState = new Game(this.state.State, this.state.BoardDef); //deep copy function would be nice
+            var seen = new HashSet<ulong>();
+
+            var s = Game.CloneState(this.state); //deep copy function would be nice
+            var b = this.board;
+
+            int depth = 0;
+            while (s.EndReason is null && depth < maxDepth)
+            //while(true)
+            {
+                //var copied = Game.shallowCloneState(newState.State);
+                
+                ulong h = Game.ComputeHash(s);
+                if  (!seen.Add(h))
+                {
+                   return -0.8;
+                }
+
+                List<Move> actions = Game.GetLegalMoves(s, b, s.ActivePlayer);
+                
+                if (actions.Count == 0)
+                {
+                    s.Phase = Phase.GameOver;
+                    s.WinnerPlayer = null;
+                    s.EndReason = "Draw_NoLegalMoves";
+                    break;
+                }
+
+                int current = s.ActivePlayer;
+                Move move = playoutMoveSmart(s, b, actions, current);
+                Game.ApplyAIMove(s, b, move);
+                
+                depth++;
+            }
+
+            if (s.EndReason is null)
+            {
+                int me = rootPlayer;
+                int opp = 1 - rootPlayer;
+
+                int myDist = ShortestConnectionCost(s, b, me);
+                int oppDist = ShortestConnectionCost(s, b, opp);
+
+                // Convert to bounded score (bigger is better)
+                double myScore = 1.0 / (1.0 + myDist);
+                double oppScore = 1.0 / (1.0 + oppDist);
+
+                return myScore - oppScore;
+            }
+
+            return getTerminalScore(s, rootPlayer);
+        }
+
+        public double getTerminalScore(GameState s, int rootPlayer)
+        {
+            double winner = 
+                s.WinnerPlayer == rootPlayer ? 1.0:
+                s.WinnerPlayer == (1 - rootPlayer) ? -1.0:
+                0.0;
+
+            return s.EndReason switch 
+            {
+                "WinConditionMet" => winner,
+                "Draw_ThreefoldRepetition" => -0.8,
+                "Draw_NoLegalMoves" => -0.4,
+                _ => -0.1
+            };
             
-            return player;
         }
 
-        Move randomMove(List<Move> moves)
+        static int ShortestConnectionCost(GameState sim, BoardDefinition b, int player)
         {
-            Random rnd = new Random();
-            int rndpick = rnd.Next(0, moves.Count);
+            var shade = sim.PlayerShade[player];
 
-            return moves[rndpick];
+            int homeA = b.PlayerHomeBases[player][0];
+            int homeB = b.PlayerHomeBases[player][1];
+
+            var startOcts = b.HomeBaseTouchesOctagons[homeA];
+            var goalOcts  = b.HomeBaseTouchesOctagons[homeB];
+
+            int n = b.OctagonCount;
+            const int INF = 1_000_000;
+
+            var dist = new int[n];
+            Array.Fill(dist, INF);
+
+            // fast goal check
+            var isGoal = new bool[n];
+            foreach (var go in goalOcts) isGoal[go] = true;
+
+            int OctCost(int octId)
+            {
+                var top = sim.OctagonTop[octId];
+                if (top == shade) return 0;
+                if (top is null) return 1;
+                return 8; // enemy-controlled
+            }
+
+            // Dijkstra: (node, priority=distance)
+            var pq = new PriorityQueue<int, int>();
+
+            // multi-source starts
+            foreach (var s in startOcts)
+            {
+                int d0 = OctCost(s);          // include cost of occupying/using the start oct
+                if (d0 < dist[s])
+                {
+                    dist[s] = d0;
+                    pq.Enqueue(s, d0);
+                }
+            }
+
+            while (pq.TryDequeue(out int v, out int dv))
+            {
+                if (dv != dist[v]) continue;  // stale entry
+
+                if (isGoal[v]) return dv;
+
+                foreach (int nb in b.OctAdj[v])
+                {
+                    int w = OctCost(nb);
+                    int nd = dv + w;
+
+                    if (nd < dist[nb])
+                    {
+                        dist[nb] = nd;
+                        pq.Enqueue(nb, nd);
+                    }
+                }
+            }
+
+            return INF;
         }
 
-        public void backpropagate(int? winner)
+        Move playoutMoveSmart(GameState sim, BoardDefinition b, List<Move> moves, int rootPlayer)
         {
-            visits += 1;
+            // keep some randomness
+            if (Random.Shared.NextDouble() < 0.15)
+                return moves[Random.Shared.Next(moves.Count)];
 
-            
-            if (winner == player)
+            int opp = 1 - rootPlayer;
+
+            // baseline from CURRENT state (not after move)
+            int baseMy  = ShortestConnectionCost(sim, b, rootPlayer);
+            int baseOpp = ShortestConnectionCost(sim, b, opp);
+
+            double bestScore = double.NegativeInfinity;
+            Move best = moves[0];
+
+            // evaluate more than 8 if you can afford it
+            int samples = Math.Min(8, moves.Count);
+
+            for (int i = 0; i < samples; i++)
             {
-                wins += 1.0;
-            }
-            else if (winner is not null)
-            {
-                wins += -1.0;
-            }
-            else
-            {
-                wins += -0.8;
+                var m = moves[Random.Shared.Next(moves.Count)];
+
+                var t = Game.CloneState(sim);
+
+                Game.ApplyAIMove(t, b, m);
+                //t.Move(t.GetPinHole(m.PinId), m.ToHoleId);
+
+                int my  = ShortestConnectionCost(t, b, rootPlayer);
+                int op  = ShortestConnectionCost(t, b, opp);
+
+                // improvement is good (lower distance)
+                int myDelta  = baseMy - my;    // positive is good
+                int oppDelta = op - baseOpp;   // positive is good (they got worse)
+
+                // light capture bias, but NOT dominant
+                double kindBonus =
+                    (m.Kind == MoveKind.DiagJumpOverOctagon || m.Kind == MoveKind.DiagJumpOverHomeBase) ? 0.60 :
+                    (m.Kind == MoveKind.CaptureJump) ? 0.05 :
+                    0.0;
+
+                // score: prioritize improving your connection, secondarily hurting theirs
+                double score = (2.0 * myDelta) + (1.0 * oppDelta) + kindBonus;
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = m;
+                }
             }
 
-            if (parent is not null)
-            {
-                parent.backpropagate(winner);
-            }
+            return best;
         }
 
-        // public int? checkWinState()
-        // {
-
-        //     if(state.CheckWin())
-        //     {
-        //         (state.State.ActivePlayer)
-        //         return 0;
-        //     } 
-        //     else if (state.CheckWin(1))
-        //     {
-        //         return 1;
-        //     }
-        //     else if (state.State.EndReason == "Draw_NoLegalMoves")
-        //     {
-        //         return -1;
-        //     }
-
-        //     return null;
-        // }
-
-        //Just prints info about nodes for debugging purposes.
-        public void info()
+        public void backpropagate(double result) //Rewrite
         {
-            Console.WriteLine("Node:\n{");
-            Console.WriteLine($" Id: {_id}");
-            Console.WriteLine($" State: {state}");
-            if (parent == null)
+            visits++;
+            wins += result;
+
+            if(parent != null) 
             {
-                Console.WriteLine($" Parent: none");
-            }
-            else
-            {
-                Console.WriteLine($" Parent: {parent.Id}");
-            }
-            Console.WriteLine($" Action: {action}");
-            Console.WriteLine($" Children: {children.Count}");
-            Console.WriteLine($" Wins: {wins}");
-            Console.WriteLine($" Visits: {visits}");
-            Console.WriteLine(" UntriedActions:\n {");
-            foreach(Move m in untriedActions)
-            {
-                Console.WriteLine($"  To: {state.GetPinHole(m.PinId)}, From: {m.ToHoleId}");  
+                parent.backpropagate(result);
             }
         }
 
@@ -266,83 +344,44 @@ namespace AI.MCTS {
 
     public static class MCTS
     {
-        private static Dictionary<int, Node> visitedStates = new();
-
-        public static Action? mctsSearch(Game rootState, int iterations, int maxDepth)
+        static Node TreePolicy(Node node)
         {
-            Node root = new Node(rootState, player: rootState.State.ActivePlayer);
-
-            for (int i = 0; i < iterations; i++)
+            while (!node.isTerminal())
             {
-                Node node = root;
-
-                // Console.WriteLine(
-                //     $"terminal={node.isTerminal()}, fullyExpanded={node.isFullyExpanded()}, " +
-                //     $"untried={node.untriedActions.Count}, children={node.Children.Count}"
-                // );
-
-                while (!node.isTerminal() && (node.isFullyExpanded() || (node.depth == maxDepth)))
+                if(node.untriedActions.Count > 0)
                 {
-                    Console.WriteLine("Finding Best Child");
-                    node = node.bestChild(2);
+                    //Console.WriteLine("expand");
+                    return node.expand();
                 }
+                
+                //Console.WriteLine("entered bestChild");
+                node = node.bestChild();
+            }
+            return node;
+        }
 
-                if (!node.isTerminal() && !node.isFullyExpanded() && node.depth < maxDepth)
-                {
-                    node = node.expand();
-                }
+        public static Action? mctsSearch(GameState rootState, BoardDefinition board, int timeLimitMs = 3800)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
 
-                int? winner = node.rollout();
-                node.backpropagate(winner);
+            Node root = new Node(rootState, board, player: rootState.ActivePlayer);
+
+            while (sw.ElapsedMilliseconds < timeLimitMs)
+            {
+                Node node = TreePolicy(root);
+
+                int rootPlayer = rootState.ActivePlayer;
+
+                double r = node.rollout(rootPlayer, 80);
+                node.backpropagate(r);
             }
 
-            Node? best = bestAction(root.children);
-            Console.WriteLine(best.player);
+            Node best = root.children.OrderByDescending(c => c.visits).First();
             Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
             return best.action;
         }
 
-        private static Node? bestAction(List<Node> children)
-        {
-            double maxv = double.NegativeInfinity;
-            Node? best = null;
-            foreach (Node child in children)
-            {
-                if (child.visits > maxv) 
-                {
-                    maxv = child.visits;
-                    best = child;
-                }
-            }
-            return best;
-        }
 
-        public static void Test(Game game)
-        {
-            Node n = new Node(game);
-
-            n.info();
-
-            Console.WriteLine($"{n.untriedActions.Count}");
-
-            Node c1 = n.expand();
-
-            n.info();
-
-            c1.info();
-            
-            Console.WriteLine($"Move 1 -> ({c1.action.Value.From}, {c1.action.Value.To})");
-
-            n.expand();
-
-            var c2 = n.children[1];
-
-            Console.WriteLine($"Move 2 -> ({c2.action.Value.From}, {c2.action.Value.To})");
-
-            Console.WriteLine($"{n.untriedActions.Count}");
-
-            
-        }
     }
 
     // Link to the Chat used for this function - https://chatgpt.com/s/t_698f4fa5eac88191a9e307a3a440e590 
@@ -357,4 +396,5 @@ namespace AI.MCTS {
             }
         }
     }
+
 }

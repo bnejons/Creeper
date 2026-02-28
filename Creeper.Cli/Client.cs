@@ -11,7 +11,7 @@ using Creeper.Core;
 public class SoftServeRunner
 {
     private const string SOFTSERVE_URL = "https://softserve.harding.edu/";
-    private const string PLAYER_NAME = "micah-heavin-test-ai-3";
+    private const string PLAYER_NAME = "micah-heavin-test-ai-9";
     private const string PLAYER_EMAIL = "wheavin@harding.edu";
     private const string EVENT_NAME = "mirror";
 

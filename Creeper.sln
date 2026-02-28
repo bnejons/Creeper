@@ -5,7 +5,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper.Core", "Creeper.Cor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper.Cli", "Creeper.Cli\Creeper.Cli.csproj", "{CBFBC06B-1C5F-4C77-A108-23809C577D9B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper", "Creeper.Godot\Creeper.Godot.csproj", "{CE6FB940-11F5-4E9F-817E-C8A2B9565211}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Creeper", "Creeper.Godot\Creeper.csproj", "{CE6FB940-11F5-4E9F-817E-C8A2B9565211}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
