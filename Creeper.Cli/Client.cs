@@ -8,6 +8,8 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Creeper.Core;
 
+//run client with this command: dotnet run --project .\Creeper.Cli\Creeper.Cli.csproj
+
 public class SoftServeRunner
 {
     private const string SOFTSERVE_URL = "https://softserve.harding.edu/";
