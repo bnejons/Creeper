@@ -13,9 +13,9 @@ using Creeper.Core;
 public class SoftServeRunner
 {
     private const string SOFTSERVE_URL = "https://softserve.harding.edu/";
-    private const string PLAYER_NAME = "micah-heavin-test-ai-9";
+    private const string PLAYER_NAME = "team6-ai";
     private const string PLAYER_EMAIL = "wheavin@harding.edu";
-    private const string EVENT_NAME = "mirror";
+    private const string EVENT_NAME = "midterm";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -37,66 +37,75 @@ public class SoftServeRunner
 
         while (true)
         {
-            // POST /aivai/play-state
-            var playReq = new PlayStateRequest
-            {
-                Event = EVENT_NAME,
-                Player = PLAYER_NAME,
-                Token = token
-            };
+            try {
+                // POST /aivai/play-state
+                var playReq = new PlayStateRequest
+                {
+                    Event = EVENT_NAME,
+                    Player = PLAYER_NAME,
+                    Token = token
+                };
 
-            using var playResp = await http.PostAsJsonAsync("/aivai/play-state", playReq, JsonOpts);
+                using var playResp = await http.PostAsJsonAsync("/aivai/play-state", playReq, JsonOpts);
 
-            // If 204: no move waiting
-            if (playResp.StatusCode == HttpStatusCode.NoContent)
+                // If 204: no move waiting
+                if (playResp.StatusCode == HttpStatusCode.NoContent)
+                {
+                    Console.WriteLine("Waiting for move");
+                    await Task.Delay(TimeSpan.FromSeconds(5));
+                    continue;
+                }
+
+                // Throw on other non-success responses
+                playResp.EnsureSuccessStatusCode();
+
+                var playData = await playResp.Content.ReadFromJsonAsync<PlayStateResponse>(JsonOpts);
+                if (playData is null)
+                    throw new Exception("Failed to parse /aivai/play-state response.");
+
+                string state = playData.State;
+                int actionId = playData.ActionId;
+
+                Console.WriteLine($"state:\t{state}");
+
+                //prettyPrint(state);
+
+                // GET /state/{state}/actions
+                var actionsResp = await http.GetFromJsonAsync<ActionsResponse>($"/state/{state}/actions", JsonOpts);
+                if (actionsResp?.Actions is null || actionsResp.Actions.Length == 0)
+                    throw new Exception("No actions returned from /state/{state}/actions.");
+
+                string action = ai.getMoveFromAI(state);
+
+                // // Simulate thinking time
+                // await Task.Delay(TimeSpan.FromSeconds(2));
+
+                Console.WriteLine($"action:\t{action}");
+
+                // POST /aivai/submit-action
+                var submitReq = new SubmitActionRequest
+                {
+                    Action = action,
+                    ActionId = actionId,
+                    Player = PLAYER_NAME,
+                    Token = token
+                };
+
+                using var submitResp = await http.PostAsJsonAsync("/aivai/submit-action", submitReq, JsonOpts);
+                submitResp.EnsureSuccessStatusCode();
+
+                var submitData = await submitResp.Content.ReadFromJsonAsync<SubmitActionResponse>(JsonOpts);
+                if (submitData is null)
+                    throw new Exception("Failed to parse /aivai/play-state response.");
+
+                Console.WriteLine($"result:\t{submitData.Winner}");
+            }
+            catch (Exception e)
             {
-                await Task.Delay(TimeSpan.FromSeconds(5));
+                Console.WriteLine(e.Message);
+                await Task.Delay(TimeSpan.FromSeconds(2));
                 continue;
             }
-
-            // Throw on other non-success responses
-            playResp.EnsureSuccessStatusCode();
-
-            var playData = await playResp.Content.ReadFromJsonAsync<PlayStateResponse>(JsonOpts);
-            if (playData is null)
-                throw new Exception("Failed to parse /aivai/play-state response.");
-
-            string state = playData.State;
-            int actionId = playData.ActionId;
-
-            Console.WriteLine($"state:\t{state}");
-
-            //prettyPrint(state);
-
-            // GET /state/{state}/actions
-            var actionsResp = await http.GetFromJsonAsync<ActionsResponse>($"/state/{state}/actions", JsonOpts);
-            if (actionsResp?.Actions is null || actionsResp.Actions.Length == 0)
-                throw new Exception("No actions returned from /state/{state}/actions.");
-
-            string action = ai.getMoveFromAI(state);
-
-            // // Simulate thinking time
-            // await Task.Delay(TimeSpan.FromSeconds(2));
-
-            Console.WriteLine($"action:\t{action}");
-
-            // POST /aivai/submit-action
-            var submitReq = new SubmitActionRequest
-            {
-                Action = action,
-                ActionId = actionId,
-                Player = PLAYER_NAME,
-                Token = token
-            };
-
-            using var submitResp = await http.PostAsJsonAsync("/aivai/submit-action", submitReq, JsonOpts);
-            submitResp.EnsureSuccessStatusCode();
-
-            var submitData = await submitResp.Content.ReadFromJsonAsync<SubmitActionResponse>(JsonOpts);
-            if (submitData is null)
-                throw new Exception("Failed to parse /aivai/play-state response.");
-
-            Console.WriteLine($"result:\t{submitData.Winner}");
         }
     }
 
