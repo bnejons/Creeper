@@ -1,46 +1,70 @@
-using Godot;
-//using System;
 using Creeper.Core;
+using Godot;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 public partial class MultiplayerGameBoard : Node2D
 {
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-    [Export] public TileMapLayer HolesLayer;
+    // --- Exports: Layers ---
 
-    // Assign in Inspector
-    [Export] public PackedScene Player1PinScene; // green
-    [Export] public PackedScene Player2PinScene; // Purple
+    [Export] public TileMapLayer HolesLayer = default!;
+    [Export] public TileMapLayer TilesLayer = default!;
 
-    [Export] public PackedScene ValidMoveHighlightScene;
+    // --- Exports: Scenes ---
 
-    [Export] public TileMapLayer TilesLayer;        // This is your octagon/tile positions layer
-    [Export] public PackedScene Player1TileScene;   // Player1Tile.tscn
-    [Export] public PackedScene Player2TileScene;   // Player2Tile.tscn
-    [Export] public Button UndoButton;
-    [Export] public Button? MainMenuButton;
+    [Export] public PackedScene Player1PinScene = default!;   // green
+    [Export] public PackedScene Player2PinScene = default!;   // purple
+    [Export] public PackedScene Player1TileScene = default!;
+    [Export] public PackedScene Player2TileScene = default!;
+    [Export] public PackedScene ValidMoveHighlightScene = default!;
+
+    // --- Exports: UI ---
+
+    [Export] public Button UndoButton = default!;
+    [Export] public Button? MainMenuButton = default!;
+
+    //-------------------MULTIPLAYER--------------------//
+
+    // Inspiration for Message log is from Gwizz - "Godot 4 Multiplayer Chat"  https://www.youtube.com/watch?v=kJ45IAcNLCg
+
+    [Export] public Button SendButton = default!;
+    [Export] public LineEdit Message = default!;
+    [Export] public TextEdit Messages = default!;
+    
+    //--------------------------------------------------//
+    
+
+    // --- Exports: Visual Tuning ---
+
+    [Export] public Vector2 PinWorldOffset = new(0, 32);
+    [Export] public Vector2 TileWorldOffset = new(0, 32);
+    [Export] public Vector2 ValidMoveWorldOffset = new(0, 32);
+    [Export] public int TileZIndex = 10;
+    [Export] public int HolesLayerZIndex = 20;
+    [Export] public int PinZIndex = 30;
+    [Export] public int ValidMoveZIndex = 40;
 
     [Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
-    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();          // octIndex -> cell
-    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();        // octIndex -> spawned node
+    // --- Fields ---
 
-
-    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
-
-    private Game _game;
-    private int? _selectedFrom = null;
-    private Pin _selectedPin = null;
-    private bool _gameOverAnnounced = false;
-
-
-    // holeIndex <-> cell
     private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
     private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
-
-    // pinId -> Pin node (PinId is your core stable ID 0..15)
+    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();
+    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
+    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
     private readonly Dictionary<int, Pin> _pinIdToNode = new();
+
+    private Game _game = default!;
+    private int? _selectedFrom = null;
+    private Pin? _selectedPin = null;
+    private bool _gameOverAnnounced = false;
+
+    //-------------------MULTIPLAYER--------------------//
+   	private bool myTurn = false;
+    //--------------------------------------------------//
 
     public override void _Ready()
     {
@@ -51,6 +75,9 @@ public partial class MultiplayerGameBoard : Node2D
 
         if (TilesLayer == null)
             TilesLayer = GetNode<TileMapLayer>("Tiles");
+
+        HolesLayer.ZAsRelative = false;
+        HolesLayer.ZIndex = HolesLayerZIndex;
 
         BuildOctagonMapsFromTilesLayer();
         RefreshOctagonTilesFromGame();
@@ -64,10 +91,23 @@ public partial class MultiplayerGameBoard : Node2D
         if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
 
+        //-------------------MULTIPLAYER--------------------//
+        if (SendButton != null)
+            SendButton.Pressed += OnSendButtonPressed;
+
+        //--------------------------------------------------//
+
         _game.MoveExecuted += MakeMove;
 
         UpdateGameOverState();
         UpdateUndoButtonState();
+
+        //-------------------MULTIPLAYER--------------------//
+        if (Multiplayer.IsServer()) { // Host goes first
+			myTurn = true;
+			GD.Print("Your turn");
+		}
+        //--------------------------------------------------//
     }
 
     private void OnUndoPressed()
@@ -96,40 +136,113 @@ public partial class MultiplayerGameBoard : Node2D
         UndoButton.Disabled = _game.GameHistory.Count == 0;
     }
 
+    //-------------------MULTIPLAYER--------------------//
+    private void OnSendButtonPressed() {
+        Rpc("SendMessage", Message.Text);
+        Messages.Text += $"{Message.Text} \n";
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void SendMessage(string msg)
+    { // Called on the other machine, only ran on other machine
+        Messages.Text += $"{msg} \n"; // TO BE --->  $"{username} : {msg} \n"
+    }
+    //--------------------------------------------------//
+
+    // --- Map Building ---
+
     private void BuildHoleMaps()
     {
         _holeIndexToCell.Clear();
         _cellToHoleIndex.Clear();
 
+        var usedCells = new HashSet<Vector2I>(HolesLayer.GetUsedCells());
+        if (usedCells.Count == 0)
+        {
+            GD.PrintErr("HolesLayer has no painted cells.");
+            return;
+        }
+
+        int minX = int.MaxValue;
+        int minY = int.MaxValue;
+        foreach (var c in usedCells)
+        {
+            if (c.X < minX) minX = c.X;
+            if (c.Y < minY) minY = c.Y;
+        }
+
         int idx = 0;
         for (int y = 0; y < 7; y++)
+        {
             for (int x = 0; x < 7; x++)
             {
                 bool isCorner = (x == 0 || x == 6) && (y == 0 || y == 6);
                 if (isCorner) continue;
 
-                var cell = new Vector2I(x, y);
+                var cell = new Vector2I(minX + x, minY + y);
                 _holeIndexToCell[idx] = cell;
-                _cellToHoleIndex[cell] = idx;
+
+                if (usedCells.Contains(cell))
+                {
+                    _cellToHoleIndex[cell] = idx;
+                }
+                else
+                {
+                    GD.PrintErr($"HolesLayer missing painted cell {cell} for hole index {idx}. Paint this hole in the TileMap.");
+                }
+
                 idx++;
             }
+        }
+
+        if (usedCells.Count != 45)
+            GD.Print($"HolesLayer has {usedCells.Count} painted cells; board expects 45.");
     }
 
     private void BuildOctagonMapsFromTilesLayer()
     {
         _octIndexToCell.Clear();
 
-        var cellsGodot = TilesLayer.GetUsedCells();
-        var cells = new List<Vector2I>(cellsGodot);
-        cells.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+        var usedCells = new HashSet<Vector2I>(TilesLayer.GetUsedCells());
+        if (usedCells.Count == 0)
+        {
+            GD.PrintErr("TilesLayer has no painted cells.");
+            return;
+        }
 
-        if (cells.Count != 32)
-            GD.PrintErr($"TilesLayer must have exactly 32 painted cells for octagons. Found {cells.Count}.");
+        int minX = int.MaxValue;
+        int minY = int.MaxValue;
+        foreach (var c in usedCells)
+        {
+            if (c.X < minX) minX = c.X;
+            if (c.Y < minY) minY = c.Y;
+        }
 
-        for (int i = 0; i < cells.Count && i < 32; i++)
-            _octIndexToCell[i] = cells[i];
+        int idx = 0;
+        for (int y = 0; y < 6; y++)
+        {
+            for (int x = 0; x < 6; x++)
+            {
+                bool isCorner = (x == 0 || x == 5) && (y == 0 || y == 5);
+                if (isCorner) continue;
+
+                var cell = new Vector2I(minX + x, minY + y);
+                _octIndexToCell[idx] = cell;
+
+                if (!usedCells.Contains(cell))
+                    GD.PrintErr($"TilesLayer missing painted cell {cell} for octagon index {idx}.");
+
+                idx++;
+            }
+        }
+
+        if (usedCells.Count < 32)
+            GD.PrintErr($"TilesLayer has only {usedCells.Count} painted cells; board expects at least 32 for octagons.");
+        else if (usedCells.Count > 32)
+            GD.Print($"TilesLayer has {usedCells.Count} painted cells; using canonical 32 board cells and ignoring extras.");
     }
 
+    // --- Input ---
 
     public override void _UnhandledInput(InputEvent e)
     {
@@ -138,6 +251,11 @@ public partial class MultiplayerGameBoard : Node2D
 
         if (e is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Left)
             return;
+
+        //-------------------MULTIPLAYER--------------------//
+        if (myTurn == false) // Unknown if this is necessary
+            return;
+        //--------------------------------------------------//
 
         var worldPos = GetGlobalMousePosition();
 
@@ -157,6 +275,12 @@ public partial class MultiplayerGameBoard : Node2D
 
     private void OnHoleClicked(int holeIndex)
     {
+        //-------------------MULTIPLAYER--------------------//
+        if (myTurn == false) {
+            return;
+        }
+        //--------------------------------------------------//
+
         // If no selection yet, only allow selecting a hole with a pin
         if (_selectedFrom == null)
         {
@@ -195,17 +319,15 @@ public partial class MultiplayerGameBoard : Node2D
     private int GetPinOwnerAtHole(int holeIndex)
     {
         var pinId = _game.State.HoleOccupantPinId[holeIndex];
-        if (pinId == null)
-            return -1;
-
-        var pin = _game.State.Pins[pinId.Value];
-        return pin.OwnerPlayer;
+        return pinId.HasValue ? _game.State.Pins[pinId.Value].OwnerPlayer : -1;
     }
 
-    private void MakeMove(int fromHole, int toHole)
+    // --- Game Flow ---
+
+    private async void MakeMove(int fromHole, int toHole)
     {
         // Animate the moved pin (based on new state)
-        AnimateMove(fromHole, toHole);
+        await AnimateMove(fromHole, toHole);
 
         // Clear selection
         _selectedFrom = null;
@@ -225,7 +347,13 @@ public partial class MultiplayerGameBoard : Node2D
         UpdateUndoButtonState();
 
         //-----------------Multiplayer Additions----------------------//
-        Rpc("SendMove", fromHole, toHole);
+        if (myTurn) {
+             Rpc("SendMove", fromHole, toHole);
+            myTurn = false;
+        }
+        else {
+            myTurn = true;
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
@@ -234,7 +362,7 @@ public partial class MultiplayerGameBoard : Node2D
         _game.Move(from, to);
     }
     //-------------------------------------------------------------//
-
+    
     private void UpdateGameOverState()
     {
         if (_game.State.Phase != Phase.GameOver)
@@ -264,20 +392,49 @@ public partial class MultiplayerGameBoard : Node2D
         GD.Print("Game Over");
     }
 
+    // --- World Coordinates ---
+
     public Vector2 GetHoleWorldCenter(int holeIndex)
     {
-        var cell = _holeIndexToCell[holeIndex];
+        if (!_holeIndexToCell.TryGetValue(holeIndex, out var cell))
+        {
+            GD.PrintErr($"No hole cell mapping for hole index {holeIndex}.");
+            return HolesLayer.ToGlobal(Vector2.Zero);
+        }
+
         var localPos = HolesLayer.MapToLocal(cell);
         return HolesLayer.ToGlobal(localPos);
     }
 
+    private Vector2 GetPinWorldCenter(int holeIndex)
+    {
+        return GetHoleWorldCenter(holeIndex) + PinWorldOffset;
+    }
+
+    private Vector2 GetValidMoveWorldCenter(int holeIndex)
+    {
+        return GetHoleWorldCenter(holeIndex) + ValidMoveWorldOffset;
+    }
+
     private Vector2 GetOctagonWorldCenter(int octIndex)
     {
-        var cell = _octIndexToCell[octIndex];
+        if (!_octIndexToCell.TryGetValue(octIndex, out var cell))
+        {
+            GD.PrintErr($"No octagon cell mapping for octagon index {octIndex}.");
+            return TilesLayer.ToGlobal(Vector2.Zero);
+        }
+
         var localPos = TilesLayer.MapToLocal(cell);
         return TilesLayer.ToGlobal(localPos);
     }
 
+    private Vector2 GetTileWorldCenter(int octIndex)
+    {
+        return GetOctagonWorldCenter(octIndex) + TileWorldOffset;
+    }
+
+
+    // --- Board Visualization ---
 
     public bool PinAtHole(int holeIndex)
     {
@@ -302,15 +459,17 @@ public partial class MultiplayerGameBoard : Node2D
             var ps = _game.State.Pins[pinId];
             if (ps.Captured) continue;
 
-            // OwnerPlayer: 0 -> Player1, 1 -> Player2
             var owner = (ps.OwnerPlayer == 0) ? PlayerId.Player1 : PlayerId.Player2;
             var scene = (owner == PlayerId.Player1) ? Player1PinScene : Player2PinScene;
 
             var pinNode = (Pin)scene.Instantiate();
             AddChild(pinNode);
 
+            pinNode.ZAsRelative = false;
+            pinNode.ZIndex = PinZIndex;
+
             pinNode.Init(owner, ps.HoleId);
-            pinNode.TeleportToHole(ps.HoleId, GetHoleWorldCenter(ps.HoleId));
+            pinNode.TeleportToHole(ps.HoleId, GetPinWorldCenter(ps.HoleId));
 
             _pinIdToNode[pinId] = pinNode;
         }
@@ -320,11 +479,9 @@ public partial class MultiplayerGameBoard : Node2D
     {
         ClearValidMoves();
 
-        // Need a pin on the selected hole
         var pinId = _game.State.HoleOccupantPinId[fromHole];
         if (pinId == null) return;
 
-        // Ask core for legal moves for the active player, then filter to this pin
         var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
         GD.Print($"Legal moves for player {_game.State.ActivePlayer}: {moves.Count}");
 
@@ -343,18 +500,16 @@ public partial class MultiplayerGameBoard : Node2D
             return;
         }
 
-        // no duplicates
         if (_validMoveFxByHole.ContainsKey(toHole)) return;
 
         var fx = (Node2D)ValidMoveHighlightScene.Instantiate();
         AddChild(fx);
 
-        fx.GlobalPosition = GetHoleWorldCenter(toHole);
+        fx.GlobalPosition = GetValidMoveWorldCenter(toHole);
 
-        // Ensure it draws above TileMaps (and usually above pins too if desired)
-        fx.ZIndex = 50;
+        fx.ZAsRelative = false;
+        fx.ZIndex = ValidMoveZIndex;
 
-        // If it has AnimatedSprite2D child "Sprite", play "valid"
         var sprite = fx.GetNodeOrNull<AnimatedSprite2D>("Sprite");
         if (sprite != null && sprite.SpriteFrames != null && sprite.SpriteFrames.HasAnimation("valid"))
             sprite.Play("valid");
@@ -370,8 +525,9 @@ public partial class MultiplayerGameBoard : Node2D
         _validMoveFxByHole.Clear();
     }
 
+    // --- Animation & Board Sync ---
 
-    private void AnimateMove(int fromHole, int toHole)
+    private async Task AnimateMove(int fromHole, int toHole)
     {
         // After _game.Move succeeds, the moved pin occupies toHole
         var movedPinId = _game.State.HoleOccupantPinId[toHole];
@@ -387,7 +543,21 @@ public partial class MultiplayerGameBoard : Node2D
             return;
         }
 
-        pinNode.AnimateToHole(toHole, GetHoleWorldCenter(toHole));
+        bool previousZAsRelative = pinNode.ZAsRelative;
+        int previousZIndex = pinNode.ZIndex;
+
+        pinNode.ZAsRelative = false;
+        pinNode.ZIndex = System.Math.Max(PinZIndex, System.Math.Max(HolesLayerZIndex, ValidMoveZIndex) + 10);
+
+        try
+        {
+            await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), 0.5f);
+        }
+        finally
+        {
+            pinNode.ZAsRelative = previousZAsRelative;
+            pinNode.ZIndex = previousZIndex;
+        }
     }
 
     private void RefreshBoardFromGame()
@@ -409,8 +579,7 @@ public partial class MultiplayerGameBoard : Node2D
 
             if (_pinIdToNode.TryGetValue(pinId, out var pinNode))
             {
-                // Keep it simple: teleport to truth (you can refine to avoid snapping later)
-                pinNode.TeleportToHole(ps.HoleId, GetHoleWorldCenter(ps.HoleId));
+                pinNode.TeleportToHole(ps.HoleId, GetPinWorldCenter(ps.HoleId));
             }
         }
     }
@@ -445,6 +614,7 @@ public partial class MultiplayerGameBoard : Node2D
         for (int oct = 0; oct < _game.State.OctagonTop.Length; oct++)
         {
             var owner = ShadeToOwner(_game.State.OctagonTop[oct]); // returns PlayerId? (null if none)
+            Node2D? oldNodeToRemove = null;
 
             // --- Should NOT have a tile ---
             if (owner == null)
@@ -474,8 +644,7 @@ public partial class MultiplayerGameBoard : Node2D
 
                 if (ownerMismatch)
                 {
-                    node.QueueFree();
-                    _octIndexToTileNode.Remove(oct);
+                    oldNodeToRemove = node;
                     node = null;
                 }
             }
@@ -488,23 +657,40 @@ public partial class MultiplayerGameBoard : Node2D
 
                 // Layering: below holes + pins
                 node.ZAsRelative = false;
-                node.ZIndex = -5;
+                node.ZIndex = TileZIndex;
 
                 _octIndexToTileNode[oct] = node;
 
                 // Optional: play placed animation if your tile scene has it
                 var anim = node.GetNodeOrNull<AnimatedSprite2D>("Sprite");
-                if (anim?.SpriteFrames != null && anim.SpriteFrames.HasAnimation("placed"))
-                    anim.Play("placed");
+                if (anim != null && anim.SpriteFrames != null && anim.SpriteFrames.HasAnimation("Placed"))
+                {
+                    if (oldNodeToRemove != null)
+                    {
+                        var oldNode = oldNodeToRemove;
+                        anim.AnimationFinished += () =>
+                        {
+                            if (oldNode.IsInsideTree())
+                                oldNode.QueueFree();
+                        };
+                        oldNodeToRemove = null;
+                    }
+
+                    anim.Play("Placed");
+                }
             }
 
             // Always keep it positioned correctly
-            node.GlobalPosition = GetOctagonWorldCenter(oct);
+            node.GlobalPosition = GetTileWorldCenter(oct);
+
+            // Remove the old tile after the new one is spawned and positioned,
+            // so the new tile can visually take over.
+            if (oldNodeToRemove != null)
+                oldNodeToRemove.QueueFree();
         }
     }
 
-
-
+    // --- Selection & Highlights ---
 
     private void HighlightFrom(int holeIndex)
     {

@@ -25,7 +25,7 @@ public partial class Connect : Node
 	string IPAddress; // Do I need this??
 
 	// Where to go after both machines connect and are ready to play
-	private const string GAMESCENE = "res://Scenes/Multiplayer/GameBoard.tscn";
+	private const string GAMESCENE = "res://Scenes/Multiplayer/MultiplayerGameBoard.tscn";
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
