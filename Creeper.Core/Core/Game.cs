@@ -5,7 +5,11 @@ namespace Creeper.Core;
 
 public sealed class Game
 {
-    public event Action<int, int> MoveExecuted;
+    // --- Events ---
+
+    public event Action<int, int> MoveExecuted = default!;
+
+    // --- State ---
 
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
@@ -14,6 +18,8 @@ public sealed class Game
     public ulong Hash { get; private set; }
 
     private readonly List<GameState> _positionHistory = new();
+
+    // --- Constructors ---
 
     public Game()
     {
@@ -41,7 +47,7 @@ public sealed class Game
             OctagonTop = new Shade?[32]
         };
 
-        // Player 0 (Player1): holes 3,4,11,18,20,33,40,41
+        // Player 0 (Player1): holes 3,4,11,18,26,33,40,41
         int[] p1Holes = { 3, 4, 11, 18, 26, 33, 40, 41 };
         for (int i = 0; i < 8; i++)
         {
@@ -60,12 +66,11 @@ public sealed class Game
         return state;
     }
 
+    // --- Public API ---
+
     public void SetMachinePlayer(Shade shade)
     {
-        if (shade == Shade.Light)
-            State.MachinePlayer = 0;
-        else if (shade == Shade.Dark)
-            State.MachinePlayer = 1;
+        State.MachinePlayer = shade == Shade.Light ? 0 : 1;
     }
 
     public MoveResult Move(int fromHole, int toHole)
@@ -74,7 +79,6 @@ public sealed class Game
         if (pinId == null)
             return Illegal($"No pin at hole {fromHole} to move.");
 
-        // Only allow moving the active player's pin (nice safety)
         var pin = State.Pins[pinId.Value];
         if (pin.OwnerPlayer != State.ActivePlayer)
             return Illegal($"That pin does not belong to the active player.");
@@ -105,18 +109,12 @@ public sealed class Game
 
     public List<Move> GetLegalMovesForPin(int player, int pinId)
     {
-        var allMoves = GetLegalMoves(State, BoardDef, player);
-        var pinMoves = allMoves.FindAll(m => m.PinId == pinId);
-        return pinMoves;
+        return GetLegalMoves(State, BoardDef, player).FindAll(m => m.PinId == pinId);
     }
 
     public int GetActivePlayer() => State.ActivePlayer;
 
-    public int GetPinHole(int pinId)
-    {
-        var pin = State.Pins[pinId];
-        return pin.HoleId;
-    }
+    public int GetPinHole(int pinId) => State.Pins[pinId].HoleId;
 
     public static int GetPinHole(GameState state, int pinId)
     {
@@ -139,7 +137,7 @@ public sealed class Game
         }
     }
 
-    // --- Rules helpers moved here as private methods ---
+    // --- Private Helpers ---
 
     private bool IsThreefoldRepetition(GameState current)
     {

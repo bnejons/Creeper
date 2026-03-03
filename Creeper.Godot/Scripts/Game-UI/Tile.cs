@@ -2,7 +2,7 @@ using Godot;
 
 public partial class Tile : Node2D
 {
-    [Export] public AnimatedSprite2D Sprite;
+    [Export] public AnimatedSprite2D Sprite = default!;
 
     public PlayerId OwnedBy { get; private set; }
     public int BoardIndex { get; private set; } // e.g. holeIndex or octagonIndex

@@ -1,0 +1,218 @@
+[gd_scene load_steps=18 format=4 uid="uid://xe6a1ehdkrm0"]
+
+[ext_resource type="Script" uid="uid://5l3tplf7ek2q" path="res://Scripts/Multiplayer/MultiplayerGameBoard.cs" id="1_sxh20"]
+[ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_bf4ud"]
+[ext_resource type="PackedScene" uid="uid://ckdgkbfqpvwgh" path="res://Scenes/Game/Player2Pin.tscn" id="3_nm1cc"]
+[ext_resource type="PackedScene" uid="uid://bedi04gtni7kr" path="res://Scenes/Game/ValidMoveHighlight.tscn" id="4_am5yp"]
+[ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_cmw8e"]
+[ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_0v7wx"]
+[ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_6vtac"]
+[ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_gv8io"]
+[ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="9_q0l6r"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
+texture = ExtResource("7_6vtac")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, -31)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, -31)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, -31)
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+6:0/0 = 0
+6:0/0/texture_origin = Vector2i(0, -31)
+7:0/0 = 0
+7:0/0/texture_origin = Vector2i(0, -31)
+
+[sub_resource type="TileSet" id="TileSet_4xoeu"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(128, 64)
+sources/8 = SubResource("TileSetAtlasSource_6lnnu")
+tile_proxies/coords_level = [[0, Vector2i(0, 0)], [8, Vector2i(0, 0)], [1, Vector2i(0, 0)], [8, Vector2i(1, 0)], [2, Vector2i(0, 0)], [8, Vector2i(2, 0)], [3, Vector2i(0, 0)], [8, Vector2i(3, 0)], [4, Vector2i(0, 0)], [8, Vector2i(4, 0)], [5, Vector2i(0, 0)], [8, Vector2i(5, 0)], [6, Vector2i(0, 0)], [8, Vector2i(6, 0)], [7, Vector2i(0, 0)], [8, Vector2i(7, 0)]]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0xuwn"]
+texture = ExtResource("8_gv8io")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
+2:0/0 = 0
+2:0/0/texture_origin = Vector2i(0, -31)
+3:0/0 = 0
+3:0/0/texture_origin = Vector2i(0, -31)
+4:0/0 = 0
+4:0/0/texture_origin = Vector2i(0, -31)
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+0:1/0 = 0
+0:1/0/texture_origin = Vector2i(0, -31)
+1:1/0 = 0
+1:1/0/texture_origin = Vector2i(0, -31)
+2:1/0 = 0
+2:1/0/texture_origin = Vector2i(0, -31)
+3:1/0 = 0
+3:1/0/texture_origin = Vector2i(0, -31)
+4:1/0 = 0
+4:1/0/texture_origin = Vector2i(0, -31)
+5:1/0 = 0
+5:1/0/texture_origin = Vector2i(0, -31)
+0:2/0 = 0
+0:2/0/texture_origin = Vector2i(0, -31)
+1:2/0 = 0
+1:2/0/texture_origin = Vector2i(0, -31)
+2:2/0 = 0
+2:2/0/texture_origin = Vector2i(0, -31)
+3:2/0 = 0
+3:2/0/texture_origin = Vector2i(0, -31)
+4:2/0 = 0
+4:2/0/texture_origin = Vector2i(0, -31)
+5:2/0 = 0
+5:2/0/texture_origin = Vector2i(0, -31)
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+0:4/0 = 0
+0:5/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_7bmm7"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(128, 64)
+sources/15 = SubResource("TileSetAtlasSource_0xuwn")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vc83r"]
+texture = ExtResource("8_gv8io")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+5:0/0/texture_origin = Vector2i(0, -31)
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+5:1/0/texture_origin = Vector2i(0, -31)
+0:2/0 = 0
+0:2/0/texture_origin = Vector2i(0, -31)
+1:2/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+0:4/0 = 0
+0:5/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_u7cjo"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(128, 64)
+sources/0 = SubResource("TileSetAtlasSource_vc83r")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3j2wt"]
+texture = ExtResource("9_q0l6r")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -31)
+1:0/0 = 0
+1:0/0/texture_origin = Vector2i(0, -31)
+
+[sub_resource type="TileSet" id="TileSet_p6xeg"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(128, 64)
+sources/1 = SubResource("TileSetAtlasSource_3j2wt")
+tile_proxies/coords_level = [[0, Vector2i(0, 0)], [1, Vector2i(0, 0)], [5, Vector2i(0, 0)], [1, Vector2i(1, 0)]]
+
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "MainMenuButton", "SendButton", "Message", "Messages")]
+script = ExtResource("1_sxh20")
+HolesLayer = NodePath("Holes")
+TilesLayer = NodePath("Tiles")
+Player1PinScene = ExtResource("2_bf4ud")
+Player2PinScene = ExtResource("3_nm1cc")
+Player1TileScene = ExtResource("5_cmw8e")
+Player2TileScene = ExtResource("6_0v7wx")
+ValidMoveHighlightScene = ExtResource("4_am5yp")
+UndoButton = NodePath("Undo")
+MainMenuButton = NodePath("MainMenu")
+SendButton = NodePath("Send")
+Message = NodePath("Message")
+Messages = NodePath("Messages")
+
+[node name="Board" type="TileMapLayer" parent="."]
+position = Vector2(386, 100)
+tile_map_data = PackedByteArray("AAAAAAYACAABAAAAAAABAAYACAABAAAAAAACAAYACAABAAAAAAADAAYACAABAAAAAAAEAAYACAABAAAAAAAFAAYACAABAAAAAAAGAAYACAAAAAAAAAAGAAUACAACAAAAAAAGAAQACAACAAAAAAAGAAMACAACAAAAAAAGAAIACAACAAAAAAAGAAEACAACAAAAAAAGAAAACAACAAAAAAD//wYACAADAAAAAAD//wUACAAEAAAAAAD//wQACAAEAAAAAAD//wMACAAEAAAAAAD//wIACAAEAAAAAAD//wAACAAEAAAAAAD//wEACAAEAAAAAAAGAP//CAAFAAAAAAAFAP//CAAGAAAAAAAEAP//CAAGAAAAAAADAP//CAAGAAAAAAACAP//CAAGAAAAAAABAP//CAAGAAAAAAAAAP//CAAGAAAAAAD/////CAAHAAAAAAA=")
+tile_set = SubResource("TileSet_4xoeu")
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+position = Vector2(386, 100)
+tile_map_data = PackedByteArray("AAABAAUADwAAAAIAAAABAAQADwAAAAIAAAAAAAQADwAAAAIAAAAAAAMADwAAAAIAAAAAAAIADwAAAAIAAAAAAAEADwAAAAIAAAABAAEADwAAAAIAAAABAAAADwAAAAIAAAACAAAADwAAAAIAAAADAAAADwAAAAIAAAAEAAAADwAAAAIAAAAEAAEADwAAAAIAAAAFAAEADwAAAAIAAAAFAAIADwAAAAIAAAAFAAMADwAAAAIAAAAFAAQADwAAAAIAAAAEAAQADwAAAAIAAAAEAAUADwAAAAIAAAADAAUADwAAAAIAAAACAAUADwAAAAIAAAACAAQADwAAAAIAAAADAAQADwAAAAIAAAABAAMADwAAAAIAAAABAAIADwAAAAIAAAACAAEADwAAAAIAAAADAAEADwAAAAIAAAAEAAIADwAAAAIAAAAEAAMADwAAAAIAAAADAAMADwAAAAIAAAACAAMADwAAAAIAAAACAAIADwAAAAIAAAADAAIADwAAAAIAAAA=")
+tile_set = SubResource("TileSet_7bmm7")
+
+[node name="HomeBases" type="TileMapLayer" parent="."]
+position = Vector2(386, 100)
+tile_map_data = PackedByteArray("AAAAAAUAAAAFAAAAAAAFAAAAAAAFAAAAAAAFAAUAAAAFAAEAAAAAAAAAAAAFAAEAAAA=")
+tile_set = SubResource("TileSet_u7cjo")
+
+[node name="Holes" type="TileMapLayer" parent="."]
+position = Vector2(386, 68)
+tile_map_data = PackedByteArray("AAABAAUAAQABAAAAAAABAAQAAQABAAAAAAACAAQAAQABAAAAAAACAAUAAQABAAAAAAADAAUAAQABAAAAAAAEAAUAAQABAAAAAAAFAAUAAQABAAAAAAAGAAUAAQABAAAAAAAGAAQAAQABAAAAAAAFAAQAAQABAAAAAAAEAAQAAQABAAAAAAADAAQAAQABAAAAAAAAAAUAAQABAAAAAAABAAYAAQABAAAAAAACAAYAAQABAAAAAAADAAYAAQABAAAAAAAEAAYAAQABAAAAAAAFAAYAAQABAAAAAAAGAAMAAQABAAAAAAAGAAIAAQABAAAAAAAGAAEAAQABAAAAAAAFAAAAAQABAAAAAAAEAAAAAQABAAAAAAADAAAAAQABAAAAAAACAAAAAQABAAAAAAABAAAAAQABAAAAAAAAAAEAAQABAAAAAAAAAAIAAQABAAAAAAAAAAMAAQABAAAAAAAAAAQAAQABAAAAAAABAAMAAQABAAAAAAABAAIAAQABAAAAAAABAAEAAQABAAAAAAACAAEAAQABAAAAAAADAAEAAQABAAAAAAAEAAEAAQABAAAAAAAFAAEAAQABAAAAAAAFAAIAAQABAAAAAAAFAAMAAQABAAAAAAAEAAMAAQABAAAAAAADAAMAAQABAAAAAAACAAMAAQABAAAAAAACAAIAAQABAAAAAAADAAIAAQABAAAAAAAEAAIAAQABAAAAAAA=")
+tile_set = SubResource("TileSet_p6xeg")
+
+[node name="Undo" type="Button" parent="."]
+offset_left = 893.0
+offset_top = 22.0
+offset_right = 982.0
+offset_bottom = 64.0
+text = "Undo"
+
+[node name="MainMenu" type="Button" parent="."]
+offset_left = 763.0
+offset_top = 22.0
+offset_right = 879.0
+offset_bottom = 64.0
+text = "Main Menu"
+
+[node name="Message" type="LineEdit" parent="."]
+offset_left = 896.0
+offset_top = 516.0
+offset_right = 1065.0
+offset_bottom = 550.0
+placeholder_text = "Message"
+
+[node name="Send" type="Button" parent="."]
+offset_left = 1065.0
+offset_top = 516.0
+offset_right = 1151.0
+offset_bottom = 550.0
+text = "SEND"
+
+[node name="Messages" type="TextEdit" parent="."]
+offset_left = 897.0
+offset_top = 160.0
+offset_right = 1151.0
+offset_bottom = 516.0
+editable = false
+
+[connection signal="Move" from="." to="." method="OnMove"]

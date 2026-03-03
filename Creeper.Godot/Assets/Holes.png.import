@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn3ty1nnyiycf"
-path="res://.godot/imported/Holes.png-c20eddacaa4f451109bde867f858839f.ctex"
+uid="uid://ck2j0rvoo4cng"
+path="res://.godot/imported/Holes.png-f56e364d33b0b80d6bb510accbadd311.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Holes.png"
-dest_files=["res://.godot/imported/Holes.png-c20eddacaa4f451109bde867f858839f.ctex"]
+source_file="res://Assets/Board/Holes.png"
+dest_files=["res://.godot/imported/Holes.png-f56e364d33b0b80d6bb510accbadd311.ctex"]
 
 [params]
 

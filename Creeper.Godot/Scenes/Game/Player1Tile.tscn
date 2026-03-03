@@ -1,21 +1,56 @@
-[gd_scene load_steps=5 format=3 uid="uid://bawsmysqo75w8"]
+[gd_scene load_steps=10 format=3 uid="uid://bawsmysqo75w8"]
 
-[ext_resource type="Script" path="res://Scripts/Game-UI/Tile.cs" id="1_nmyu6"]
-[ext_resource type="Texture2D" uid="uid://7dhkpoduwcrx" path="res://Assets/Tiles.png" id="1_tcw31"]
+[ext_resource type="Script" uid="uid://dnlpqev848rtw" path="res://Scripts/Game-UI/Tile.cs" id="1_nmyu6"]
+[ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="2_keyd6"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_nmyu6"]
-atlas = ExtResource("1_tcw31")
-region = Rect2(128, 0, 64, 64)
+[sub_resource type="AtlasTexture" id="AtlasTexture_n1njs"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7v14k"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(128, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o3yrk"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(256, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7s5oy"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(384, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6h008"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(512, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hgkmm"]
+atlas = ExtResource("2_keyd6")
+region = Rect2(640, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_lkm2s"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_nmyu6")
+"texture": SubResource("AtlasTexture_n1njs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7v14k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o3yrk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7s5oy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6h008")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hgkmm")
 }],
-"loop": true,
-"name": &"Default",
-"speed": 5.0
+"loop": false,
+"name": &"Placed",
+"speed": 10.0
 }]
 
 [node name="Player1Tile" type="Node2D"]
@@ -23,4 +58,6 @@ script = ExtResource("1_nmyu6")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_lkm2s")
-animation = &"Default"
+animation = &"Placed"
+frame = 5
+frame_progress = 1.0
