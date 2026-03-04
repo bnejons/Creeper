@@ -27,7 +27,7 @@ using System.Threading.Tasks; // For Tasks
 public partial class MultiplayerManager : Node
 {
 	private const int Port = 3110; // Can be any* port
-	private string IPA; 
+	public string IPA; 
 	public static MultiplayerManager Instance;
 
 	//======================== SERVER/CLIENT BROADCAST
@@ -43,18 +43,59 @@ public partial class MultiplayerManager : Node
 		Instance = this;
 	}
 
+	public void HostBroadcast() {
+		udp = new UdpClient(3110);
+
+        remoteEP = new IPEndPoint(IPAddress.Any, 0);
+
+        GD.Print("Listening for broadcast...");
+
+        Task.Run(() => ListenLoop());
+	}
+
+	public void ClientBroadcast() {
+		udp = new UdpClient();
+
+        udp.EnableBroadcast = true;
+
+        byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
+
+        endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
+
+        udp.Send(data, data.Length, endPoint);
+
+        GD.Print("Broadcast sent.");
+
+        Task.Run(() => Listen());
+	}
+
+	public void EndBroadcast() {
+		udp.Close(); // Attempt to clean up
+		udp.Dispose(); // Attempt to clean up
+	}
+
+	public void SendToHost(string HostIP) {
+		byte[] data = Encoding.UTF8.GetBytes("End Broadcast");
+
+		endPoint = new IPEndPoint(IPAddress.Parse(HostIP), Port);
+
+		udp.Send(data, data.Length, endPoint);
+
+		GD.Print("Sent host an end request");
+	}
+
 	// Create server 
 	public Error Hosting() {	// (out string ip) 
 
 		//======================== SERVER BROADCAST
-		udp = new UdpClient(3110);
-        remoteEP = new IPEndPoint(IPAddress.Any, 0);
+		// udp = new UdpClient(3110);
+        // remoteEP = new IPEndPoint(IPAddress.Any, 0);
 
-        GD.Print("Listening for broadcast...");
-        Task.Run(() => ListenLoop());
+        // GD.Print("Listening for broadcast...");
+        // Task.Run(() => ListenLoop());
 		
-		udp.Close(); // Attempt to clean up
-		udp.Dispose(); // Attempt to clean up
+		// udp.Close(); // Attempt to clean up
+		// udp.Dispose(); // Attempt to clean up
 		//========================
 
 		var peer = new ENetMultiplayerPeer();
@@ -82,6 +123,13 @@ public partial class MultiplayerManager : Node
 
             GD.Print($"Received: {message}");
             GD.Print($"From: {remoteEP.Address}"); 
+
+			if (message == "End Broadcast") {
+				udp.Close();
+				udp.Dispose();
+				return;
+			}
+
             SendToClient();
         }
     }
@@ -97,29 +145,29 @@ public partial class MultiplayerManager : Node
 	//======================== 
 
 	// Create client
-	public Error Joining() {
+	public Error Joining(string HostIP) {
 
 		//======================== CLIENT BROADCAST
-		udp = new UdpClient();
-        udp.EnableBroadcast = true;
+		// udp = new UdpClient();
+        // udp.EnableBroadcast = true;
 
-        byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
+        // byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
 
-        endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
+        // endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
 
-        udp.Send(data, data.Length, endPoint);
+        // udp.Send(data, data.Length, endPoint);
 
-        GD.Print("Broadcast sent.");
+        // GD.Print("Broadcast sent.");
 
-        Task.Run(() => Listen());
+        // Task.Run(() => Listen());
 		//========================
 
-		udp.Close(); // Attempt to clean up?
-		udp.Dispose(); // Attempt to clean up?
+		// udp.Close(); // Attempt to clean up?
+		// udp.Dispose(); // Attempt to clean up?
 
 		var peer = new ENetMultiplayerPeer();
 		//IPAddress = GetIP();
-		Error error = peer.CreateClient(IPA, Port);
+		Error error = peer.CreateClient(HostIP, Port);
 
 		if (error != Error.Ok) {
 			GD.Print(error);
@@ -132,7 +180,7 @@ public partial class MultiplayerManager : Node
 	}
 
 	//======================== CLIENT BROADCAST
-	void Listen() {
+	private void Listen() {
 
         GD.Print("Listening");
         remoteEP = new IPEndPoint(IPAddress.Any, 0);
@@ -147,6 +195,7 @@ public partial class MultiplayerManager : Node
 		IPA = remoteEP.Address.ToString();
     
     }
+	
 	//========================
 
 
