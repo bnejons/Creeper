@@ -46,8 +46,8 @@ public partial class GameBoard : Node2D
     private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
     private readonly Dictionary<int, Pin> _pinIdToNode = new();
 
-    private Game _game = default!;
-    private int? _selectedFrom = null;
+    protected Game _game = default!;
+    protected int? _selectedFrom = null;
     private Pin? _selectedPin = null;
     private bool _gameOverAnnounced = false;
 
@@ -82,7 +82,7 @@ public partial class GameBoard : Node2D
         UpdateUndoButtonState();
     }
 
-    private void OnUndoPressed()
+    protected void OnUndoPressed()
     {
         _game.Undo();
 
@@ -95,12 +95,12 @@ public partial class GameBoard : Node2D
         UpdateUndoButtonState();
     }
 
-    private void OnMainMenuPressed()
+    protected void OnMainMenuPressed()
     {
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
-    private void UpdateUndoButtonState()
+    protected void UpdateUndoButtonState()
     {
         if (UndoButton == null)
             return;
@@ -110,7 +110,7 @@ public partial class GameBoard : Node2D
 
     // --- Map Building ---
 
-    private void BuildHoleMaps()
+    protected void BuildHoleMaps()
     {
         _holeIndexToCell.Clear();
         _cellToHoleIndex.Clear();
@@ -158,7 +158,7 @@ public partial class GameBoard : Node2D
             GD.Print($"HolesLayer has {usedCells.Count} painted cells; board expects 45.");
     }
 
-    private void BuildOctagonMapsFromTilesLayer()
+    protected void BuildOctagonMapsFromTilesLayer()
     {
         _octIndexToCell.Clear();
 
@@ -227,7 +227,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private void OnHoleClicked(int holeIndex)
+    public virtual void OnHoleClicked(int holeIndex)
     {
         // If no selection yet, only allow selecting a hole with a pin
         if (_selectedFrom == null)
@@ -264,7 +264,7 @@ public partial class GameBoard : Node2D
         // MakeMove will be called automatically via _game.MoveExecuted event
     }
 
-    private int GetPinOwnerAtHole(int holeIndex)
+    protected int GetPinOwnerAtHole(int holeIndex)
     {
         var pinId = _game.State.HoleOccupantPinId[holeIndex];
         return pinId.HasValue ? _game.State.Pins[pinId.Value].OwnerPlayer : -1;
@@ -272,7 +272,7 @@ public partial class GameBoard : Node2D
 
     // --- Game Flow ---
 
-    private async void MakeMove(int fromHole, int toHole)
+    public virtual async void MakeMove(int fromHole, int toHole)
     {
         // Animate the moved pin (based on new state)
         await AnimateMove(fromHole, toHole);
@@ -295,7 +295,7 @@ public partial class GameBoard : Node2D
         UpdateUndoButtonState();
     }
 
-    private void UpdateGameOverState()
+    protected void UpdateGameOverState()
     {
         if (_game.State.Phase != Phase.GameOver)
         {
@@ -326,7 +326,7 @@ public partial class GameBoard : Node2D
 
     // --- World Coordinates ---
 
-    public Vector2 GetHoleWorldCenter(int holeIndex)
+    protected Vector2 GetHoleWorldCenter(int holeIndex)
     {
         if (!_holeIndexToCell.TryGetValue(holeIndex, out var cell))
         {
@@ -338,17 +338,17 @@ public partial class GameBoard : Node2D
         return HolesLayer.ToGlobal(localPos);
     }
 
-    private Vector2 GetPinWorldCenter(int holeIndex)
+    protected Vector2 GetPinWorldCenter(int holeIndex)
     {
         return GetHoleWorldCenter(holeIndex) + PinWorldOffset;
     }
 
-    private Vector2 GetValidMoveWorldCenter(int holeIndex)
+    protected Vector2 GetValidMoveWorldCenter(int holeIndex)
     {
         return GetHoleWorldCenter(holeIndex) + ValidMoveWorldOffset;
     }
 
-    private Vector2 GetOctagonWorldCenter(int octIndex)
+    protected Vector2 GetOctagonWorldCenter(int octIndex)
     {
         if (!_octIndexToCell.TryGetValue(octIndex, out var cell))
         {
@@ -360,7 +360,7 @@ public partial class GameBoard : Node2D
         return TilesLayer.ToGlobal(localPos);
     }
 
-    private Vector2 GetTileWorldCenter(int octIndex)
+    protected Vector2 GetTileWorldCenter(int octIndex)
     {
         return GetOctagonWorldCenter(octIndex) + TileWorldOffset;
     }
@@ -368,12 +368,12 @@ public partial class GameBoard : Node2D
 
     // --- Board Visualization ---
 
-    public bool PinAtHole(int holeIndex)
+    protected bool PinAtHole(int holeIndex)
     {
         return _game.State.HoleOccupantPinId[holeIndex].HasValue;
     }
 
-    private void SpawnPinsFromGameState()
+    protected void SpawnPinsFromGameState()
     {
         // Clear existing pin nodes
         foreach (var kv in _pinIdToNode)
@@ -407,7 +407,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private void ShowValidMovesFromSelected(int fromHole)
+    protected void ShowValidMovesFromSelected(int fromHole)
     {
         ClearValidMoves();
 
@@ -424,7 +424,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private void SpawnValidMoveFx(int toHole)
+    protected void SpawnValidMoveFx(int toHole)
     {
         if (ValidMoveHighlightScene == null)
         {
@@ -449,7 +449,7 @@ public partial class GameBoard : Node2D
         _validMoveFxByHole[toHole] = fx;
     }
 
-    private void ClearValidMoves()
+    protected void ClearValidMoves()
     {
         foreach (var kv in _validMoveFxByHole)
             kv.Value.QueueFree();
@@ -459,7 +459,7 @@ public partial class GameBoard : Node2D
 
     // --- Animation & Board Sync ---
 
-    private async Task AnimateMove(int fromHole, int toHole)
+    protected async Task AnimateMove(int fromHole, int toHole)
     {
         // After _game.Move succeeds, the moved pin occupies toHole
         var movedPinId = _game.State.HoleOccupantPinId[toHole];
@@ -492,7 +492,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private void RefreshBoardFromGame()
+    protected void RefreshBoardFromGame()
     {
         // Sync pin nodes to authoritative core state
         for (int pinId = 0; pinId < _game.State.Pins.Length; pinId++)
@@ -516,7 +516,7 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private PlayerId? ShadeToOwner(Shade? shade)
+    protected PlayerId? ShadeToOwner(Shade? shade)
     {
         if (shade == null) return null;
 
@@ -528,14 +528,14 @@ public partial class GameBoard : Node2D
         };
     }
 
-    private void ClearOctagonTiles()
+    protected void ClearOctagonTiles()
     {
         foreach (var kv in _octIndexToTileNode)
             kv.Value.QueueFree();
         _octIndexToTileNode.Clear();
     }
 
-    private void RefreshOctagonTilesFromGame()
+    protected void RefreshOctagonTilesFromGame()
     {
         if (Player1TileScene == null || Player2TileScene == null)
         {
@@ -624,7 +624,7 @@ public partial class GameBoard : Node2D
 
     // --- Selection & Highlights ---
 
-    private void HighlightFrom(int holeIndex)
+    protected void HighlightFrom(int holeIndex)
     {
         // Clear previous selection animation
         if (_selectedPin != null)
@@ -649,7 +649,7 @@ public partial class GameBoard : Node2D
         ShowValidMovesFromSelected(holeIndex);
     }
 
-    private void ClearHighlights()
+    protected void ClearHighlights()
     {
         if (_selectedPin != null)
         {
@@ -660,5 +660,5 @@ public partial class GameBoard : Node2D
         }
     }
 
-    private void HighlightIllegal(int holeIndex) { }
+    protected void HighlightIllegal(int holeIndex) { }
 }

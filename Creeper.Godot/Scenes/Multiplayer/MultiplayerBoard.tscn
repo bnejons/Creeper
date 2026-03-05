@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3 uid="uid://8mbrdlxcay1a"]
+
+[ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
+[ext_resource type="Script" uid="uid://doy1fvfcn43ct" path="res://Scripts/Multiplayer/MultiplayerBoard.cs" id="2_pgm7p"]
+
+[node name="MultiplayerBoard" type="Node2D"]
+
+[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages") instance=ExtResource("1_4nme5")]
+script = ExtResource("2_pgm7p")
+SendButton = NodePath("Send")
+Message = NodePath("Message")
+Messages = NodePath("Messages")
+
+[node name="Send" type="Button" parent="GameBoard"]
+offset_left = 1065.0
+offset_top = 516.0
+offset_right = 1151.0
+offset_bottom = 550.0
+text = "SEND"
+
+[node name="Messages" type="TextEdit" parent="GameBoard"]
+offset_left = 897.0
+offset_top = 160.0
+offset_right = 1151.0
+offset_bottom = 516.0
+editable = false
+
+[node name="Message" type="LineEdit" parent="GameBoard"]
+offset_left = 896.0
+offset_top = 516.0
+offset_right = 1065.0
+offset_bottom = 550.0
+placeholder_text = "Message"

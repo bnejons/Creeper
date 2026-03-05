@@ -1,8 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://dejvmuoudbo5h"]
+[gd_scene load_steps=6 format=3 uid="uid://dejvmuoudbo5h"]
 
 [ext_resource type="Script" uid="uid://c3tkem5w28vt3" path="res://Scripts/Menu/Help.cs" id="1_1suog"]
 [ext_resource type="Texture2D" uid="uid://blsceohwfr1k0" path="res://Assets/information-technology-minimalist-blue-xk9z8h5bore5jky6.jpg" id="2_hj257"]
 [ext_resource type="Texture2D" uid="uid://dh4nv0x5ybtog" path="res://Assets/affd16fd5264cab9197da4cd1a996f820e601ee4.png" id="3_3wew7"]
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_fol1b"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_yjxi5"]
+font = ExtResource("3_fol1b")
+font_size = 38
 
 [node name="HelpMenu" type="Control"]
 layout_mode = 3
@@ -56,6 +61,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 36
 text = "HOW TO PLAY"
+label_settings = SubResource("LabelSettings_yjxi5")
 
 [node name="Spacer" type="Control" parent="Center/Panel/Margins/VBox/HeaderRow"]
 custom_minimum_size = Vector2(100, 100)
@@ -63,6 +69,7 @@ layout_mode = 2
 
 [node name="CounterLabel" type="Label" parent="Center/Panel/Margins/VBox/HeaderRow"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fol1b")
 text = "1/1"
 
 [node name="ContentRow" type="HBoxContainer" parent="Center/Panel/Margins/VBox"]
@@ -87,6 +94,7 @@ stretch_mode = 5
 [node name="SlideText" type="RichTextLabel" parent="Center/Panel/Margins/VBox/ContentRow/SlideBox"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("3_fol1b")
 
 [node name="NextButton" type="Button" parent="Center/Panel/Margins/VBox/ContentRow"]
 custom_minimum_size = Vector2(48, 200)
@@ -103,4 +111,5 @@ layout_mode = 2
 [node name="BackButton" type="Button" parent="Center/Panel/Margins/VBox/FooterRow"]
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fol1b")
 text = "BACK"
