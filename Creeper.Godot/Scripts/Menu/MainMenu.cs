@@ -1,8 +1,11 @@
 using Godot;
+using Creeper.Core;
 
 public partial class MainMenu : Control
 {
 	private const string GAME_SCENE     = "res://Scenes/Game/GameBoard.tscn";
+
+	private const string AI_GAME_SCENE = "res://Scenes/AI/AIGameBoard.tscn";
 	private const string SETTINGS_SCENE = "res://Scenes/Menu/Settings.tscn";
 	private const string HELP_SCENE     = "res://Scenes/Menu/Help.tscn";
 
@@ -48,7 +51,9 @@ public partial class MainMenu : Control
 
 		ai.Pressed += () =>
 		{
-			GD.Print("AI selected (UI only for now)");
+			GD.Print("AI selected");
+			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
+
 		};
 
 		back.Pressed += ShowMainPage;

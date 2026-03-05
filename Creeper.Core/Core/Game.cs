@@ -14,6 +14,9 @@ public sealed class Game
     public GameState State { get; private set; } = CreateInitialGameState();
     public BoardDefinition BoardDef { get; private set; } = BoardDefinition_Manual.Create();
     public Stack<GameState> GameHistory { get; private set; } = new Stack<GameState>();
+
+    public ulong Hash { get; private set; }
+
     private readonly List<GameState> _positionHistory = new();
 
     // --- Constructors ---
@@ -21,6 +24,7 @@ public sealed class Game
     public Game()
     {
         _positionHistory.Add(CloneState(State));
+        Hash = ComputeHash(State);
     }
 
     public Game(GameState state, BoardDefinition boardDef)
@@ -28,6 +32,7 @@ public sealed class Game
         State = state ?? throw new ArgumentNullException(nameof(state));
         BoardDef = boardDef ?? throw new ArgumentNullException(nameof(boardDef));
         _positionHistory.Add(CloneState(State));
+        Hash = ComputeHash(State);
     }
 
     static GameState CreateInitialGameState()
@@ -92,6 +97,8 @@ public sealed class Game
             MoveExecuted?.Invoke(fromHole, toHole);
         }
 
+        Hash = ComputeHash(State);
+
         return result;
     }
 
@@ -108,6 +115,12 @@ public sealed class Game
     public int GetActivePlayer() => State.ActivePlayer;
 
     public int GetPinHole(int pinId) => State.Pins[pinId].HoleId;
+
+    public static int GetPinHole(GameState state, int pinId)
+    {
+        var pin = state.Pins[pinId];
+        return pin.HoleId;
+    }
 
     public bool CheckWin()
     {
@@ -173,7 +186,7 @@ public sealed class Game
         return true;
     }
 
-    private static GameState CloneState(GameState source)
+    public static GameState CloneState(GameState source)
     {
         var clone = new GameState
         {
@@ -206,12 +219,45 @@ public sealed class Game
         return clone;
     }
 
+    public static GameState shallowCloneState(GameState source)
+    {
+        var clone = new GameState
+        {
+            Phase = source.Phase,
+            ActivePlayer = source.ActivePlayer,
+            //MachinePlayer = source.MachinePlayer,
+            Pins = new PinState[source.Pins.Length],
+            HoleOccupantPinId = new int?[source.HoleOccupantPinId.Length],
+            OctagonTop = new Shade?[source.OctagonTop.Length],
+            //WinnerPlayer = source.WinnerPlayer,
+            //EndReason = source.EndReason,
+            //TurnNumber = source.TurnNumber
+        };
+
+        for (int i = 0; i < source.Pins.Length; i++)
+        {
+            var p = source.Pins[i];
+            clone.Pins[i] = new PinState
+            {
+                PinId = p.PinId,
+                OwnerPlayer = p.OwnerPlayer,
+                HoleId = p.HoleId,
+                Captured = p.Captured
+            };
+        }
+
+        Array.Copy(source.HoleOccupantPinId, clone.HoleOccupantPinId, source.HoleOccupantPinId.Length);
+        Array.Copy(source.OctagonTop, clone.OctagonTop, source.OctagonTop.Length);
+
+        return clone;
+    }
+
     private static MoveResult Illegal(string reason)
     {
         return new MoveResult(false, reason);
     }
 
-    private static List<Move> GetLegalMoves(GameState s, BoardDefinition b, int player)
+    public static List<Move> GetLegalMoves(GameState s, BoardDefinition b, int player)
     {
         var moves = new List<Move>();
 
@@ -345,6 +391,55 @@ public sealed class Game
         return MoveResult.Ok();
     }
 
+
+    //This assumes the move comes from leagle moves
+    public static void ApplyAIMove(GameState s, BoardDefinition b, Move m)
+    {
+        var pin = s.Pins[m.PinId];
+        if (pin.Captured) return;
+
+        s.TurnNumber++;
+
+        // Move the pin on the hole map
+        s.HoleOccupantPinId[pin.HoleId] = null;
+        pin.HoleId = m.ToHoleId;
+        s.HoleOccupantPinId[pin.HoleId] = pin.PinId;
+
+        // Effects:
+        if (m.Kind == MoveKind.DiagJumpOverOctagon)
+        {
+            var shade = s.PlayerShade[m.PlayerIndex];
+            int oct = m.OverOctagonId;
+
+            // place or flip: just set top shade to mover
+            s.OctagonTop[oct] = shade;
+        }
+        else if (m.Kind == MoveKind.CaptureJump)
+        {
+            // capture the jumped pin
+            int overHole = m.OverHoleId;
+            int? overPinId = s.HoleOccupantPinId[overHole];
+            if (overPinId is not null) 
+            {
+                var captured = s.Pins[overPinId.Value];
+                captured.Captured = true;
+                s.HoleOccupantPinId[overHole] = null;
+            }
+        }
+
+        // Check win
+        if (CheckWin(s, b))
+        {
+            s.Phase = Phase.GameOver;
+            s.WinnerPlayer = m.PlayerIndex;
+            s.EndReason = "WinConditionMet";
+            return;
+        }
+
+        // Next player 
+        s.ActivePlayer = (s.ActivePlayer + 1) % 2;
+    }
+
     private static bool CheckWin(GameState s, BoardDefinition b)
     {
         for (int player = 0; player < 2; player++)
@@ -423,5 +518,87 @@ public sealed class Game
         }
 
         return false;
+    }
+
+    public static ulong ComputeHash(GameState s)
+    {
+        ulong h = 0;
+
+        // Phase
+        h ^= Hashing.Z.PhaseKeys[(int)s.Phase];
+
+        // Side to move
+        if (s.ActivePlayer == 1)
+            h ^= Hashing.Z.SideToMoveKey;
+
+        // Pieces
+        for (int hole = 0; hole < s.HoleOccupantPinId.Length; hole++)
+        {
+            int? pinId = s.HoleOccupantPinId[hole];
+            if (pinId is null) continue;
+
+            int owner = s.Pins[pinId.Value].OwnerPlayer;
+            h ^= Hashing.Z.PieceKeys[owner, hole];
+        }
+
+        // Octagons
+        for (int o = 0; o < s.OctagonTop.Length; o++)
+        {
+            var top = s.OctagonTop[o];
+            if (top is null) continue;
+
+            int owner = (top == Shade.Light) ? 0 : 1;
+            h ^= Hashing.Z.OctKeys[owner, o];
+        }
+
+        return h;
+    }
+
+    public sealed class Zobrist
+    {
+        public readonly ulong[,] PieceKeys;   // [2, numHoles]
+        public readonly ulong[,] OctKeys;     // [2, numOctagons]
+        public readonly ulong SideToMoveKey;
+        public readonly ulong[] PhaseKeys;
+
+        public Zobrist(int numHoles, int numOctagons, int numPhases)
+        {
+            var rng = new Random(123456); // fixed seed = reproducible (good for debugging)
+
+            PieceKeys = new ulong[2, numHoles];
+            OctKeys = new ulong[2, numOctagons];
+            PhaseKeys = new ulong[numPhases];
+
+            for (int p = 0; p < 2; p++)
+            {
+                for (int h = 0; h < numHoles; h++)
+                    PieceKeys[p, h] = NextUlong(rng);
+
+                for (int o = 0; o < numOctagons; o++)
+                    OctKeys[p, o] = NextUlong(rng);
+            }
+
+            for (int i = 0; i < numPhases; i++)
+                PhaseKeys[i] = NextUlong(rng);
+
+            SideToMoveKey = NextUlong(rng);
+        }
+
+        private static ulong NextUlong(Random rng)
+        {
+            Span<byte> buffer = stackalloc byte[8];
+            rng.NextBytes(buffer);
+            return BitConverter.ToUInt64(buffer);
+        }
+    }
+
+    public static class Hashing
+    {
+        public static Zobrist Z =
+            new Zobrist(
+                numHoles: BoardDefinition_Manual.Create().HoleCount,
+                numOctagons: BoardDefinition_Manual.Create().OctagonCount,
+                numPhases: Enum.GetValues<Phase>().Length
+            );
     }
 }
