@@ -298,7 +298,7 @@ public partial class AIGameBoard : Node2D
         UpdateUndoButtonState();
     }
 
-    private void OnMoveCompleted()
+    private async void OnMoveCompleted()
     {
         if (isHuman && _game.State.Phase == Phase.Playing) {
             isHuman = false;
