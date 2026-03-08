@@ -6,6 +6,7 @@
 [node name="MultiplayerBoard" type="Node2D"]
 
 [node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages") instance=ExtResource("1_4nme5")]
+position = Vector2(-100, 0)
 script = ExtResource("2_pgm7p")
 SendButton = NodePath("Send")
 Message = NodePath("Message")
