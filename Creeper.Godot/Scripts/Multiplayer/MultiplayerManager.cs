@@ -27,7 +27,8 @@ using System.Threading.Tasks; // For Tasks
 public partial class MultiplayerManager : Node
 {
 	private const int Port = 3110; // Can be any* port
-	public string IPA; 
+	public string IPA = ""; 
+	public string USERNAME;
 	public static MultiplayerManager Instance;
 
 	//======================== SERVER/CLIENT BROADCAST
@@ -43,7 +44,10 @@ public partial class MultiplayerManager : Node
 		Instance = this;
 	}
 
-	public void HostBroadcast() {
+	public void HostBroadcast(string usr) {
+
+		USERNAME = usr;
+
 		udp = new UdpClient(3110);
 
         remoteEP = new IPEndPoint(IPAddress.Any, 0);
@@ -136,9 +140,9 @@ public partial class MultiplayerManager : Node
 
 	void SendToClient() {
 
-        byte[] data = Encoding.UTF8.GetBytes("Hello from host!");
+        byte[] data = Encoding.UTF8.GetBytes(USERNAME);
         udp.Send(data, data.Length, remoteEP);
-        GD.Print("Sent Response");
+        GD.Print("Sent Username");
 
     }
 
@@ -186,9 +190,9 @@ public partial class MultiplayerManager : Node
         remoteEP = new IPEndPoint(IPAddress.Any, 0);
 
         byte[] data = udp.Receive(ref remoteEP);
-        string message = Encoding.UTF8.GetString(data);
+        USERNAME = Encoding.UTF8.GetString(data);
 
-        GD.Print($"Received: {message}");
+        GD.Print($"Received: {USERNAME}");
         GD.Print($"From: {remoteEP.Address}");
 
 		// This is where we extract the IP of the Host

@@ -2,27 +2,32 @@
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("buttonContainer", "label", "HostList")]
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
 script = ExtResource("1_ioyhv")
-buttonContainer = NodePath("VBoxContainer")
-label = NodePath("VBoxContainer/Label")
-HostList = NodePath("HostList")
+buttonContainer = NodePath("ButtonContainer")
+UsernameContainer = NodePath("UsernameContainer")
+itemContainer = NodePath("HostListContainer")
+buttonLabel = NodePath("ButtonContainer/Label")
+listLabel = NodePath("HostListContainer/Label")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="ButtonContainer" type="VBoxContainer" parent="."]
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Label" type="Label" parent="ButtonContainer"]
 layout_mode = 2
 
-[node name="HostList" type="ItemList" parent="."]
-offset_top = 123.0
-offset_right = 288.0
-offset_bottom = 195.0
-allow_reselect = true
-allow_rmb_select = true
-auto_width = true
-auto_height = true
-item_count = 2
-item_0/text = "Test"
-item_1/text = "Test2"
+[node name="HostListContainer" type="VBoxContainer" parent="."]
+offset_left = 113.0
+offset_top = 197.0
+offset_right = 1088.0
+offset_bottom = 535.0
+
+[node name="Label" type="Label" parent="HostListContainer"]
+layout_mode = 2
+
+[node name="UsernameContainer" type="VBoxContainer" parent="."]
+offset_left = 343.0
+offset_top = 32.0
+offset_right = 558.0
+offset_bottom = 72.0
