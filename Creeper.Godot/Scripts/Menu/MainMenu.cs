@@ -8,6 +8,7 @@ public partial class MainMenu : Control
 	private const string AI_GAME_SCENE = "res://Scenes/AI/AIGameBoard.tscn";
 	private const string SETTINGS_SCENE = "res://Scenes/Menu/Settings.tscn";
 	private const string HELP_SCENE     = "res://Scenes/Menu/Help.tscn";
+	private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
 	private Control _mainPage;
 	private Control _modePage;
@@ -45,8 +46,8 @@ public partial class MainMenu : Control
 
 		multiplayer.Pressed += () =>
 		{
-			GD.Print("Multiplayer selected (UI only for now)");
-			// Later: go to networking screen / lobby
+			GD.Print("Multiplayer selected");
+			GetTree().ChangeSceneToFile(MULTIPLAYER_SCENE);
 		};
 
 		ai.Pressed += () =>
