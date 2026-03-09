@@ -158,6 +158,9 @@ public partial class Connect : Node
 			HostList.AddItem(hostLink, null, true);
 		}
 		if (hostReady && clientReady) {
+			if (!Multiplayer.IsServer()) {
+				Mult.USERNAME = usernameLine.Text; // Access usernames from here
+			}
 			GetTree().ChangeSceneToFile(GAMESCENE);
 		}
 	}

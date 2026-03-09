@@ -13,6 +13,7 @@ public partial class MultiplayerBoard : GameBoard
     [Export] public TextEdit Messages = default!;
     
 	private bool myTurn = false;
+    private string USERNAME = MultiplayerManager.Instance.USERNAME;
 
 	public override void _Ready()
     {
@@ -59,14 +60,14 @@ public partial class MultiplayerBoard : GameBoard
     }
 
 	private void OnSendButtonPressed() {
-        Rpc("SendMessage", Message.Text);
-        Messages.Text += $"{Message.Text} \n";
+        Rpc("SendMessage", Message.Text, USERNAME);
+        Messages.Text += $"{USERNAME}: {Message.Text} \n";
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-    private void SendMessage(string msg)
+    private void SendMessage(string msg, string user)
     { // Called on the other machine, only ran on other machine
-        Messages.Text += $"{msg} \n"; // TO BE --->  $"{username} : {msg} \n"
+        Messages.Text += $"{user}: {msg} \n"; 
     }
 
 	public override void OnHoleClicked(int holeIndex)
