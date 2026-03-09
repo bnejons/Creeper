@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
 namespace Creeper.Core;
 
@@ -8,6 +9,8 @@ public sealed class Game
     // --- Events ---
 
     public event Action<int, int> MoveExecuted = default!;
+
+    public event Action MoveComplete = default!;
 
     // --- State ---
 
@@ -95,6 +98,7 @@ public sealed class Game
             GameHistory.Push(previousState);
             _positionHistory.Add(CloneState(State));
             MoveExecuted?.Invoke(fromHole, toHole);
+            MoveComplete?.Invoke();
         }
 
         Hash = ComputeHash(State);
