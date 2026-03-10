@@ -9,27 +9,14 @@ public partial class AIGameBoard : GameBoard
 {
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-    // --- Fields ---
-
-    //private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
-    //private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
-    //private readonly Dictionary<int, Vector2I> _octIndexToCell = new();
-    //private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
-    //private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
-    //private readonly Dictionary<int, Pin> _pinIdToNode = new();
-
-    //private Game _game = default!;
-    //private int? _selectedFrom = null;
-    //private Pin? _selectedPin = null;
-    //private bool _gameOverAnnounced = false;
-
-    //private bool isHuman = true; 
-
-    //public event System.Action OnMoveComplete;
+    int AIPlayer;
 
     public override void _Ready()
     {
         _game = new Game();
+
+        AIPlayer = 1;
+
         if (HolesLayer == null)
             HolesLayer = GetNode<TileMapLayer>("Holes");
 
@@ -52,10 +39,55 @@ public partial class AIGameBoard : GameBoard
             MainMenuButton.Pressed += OnMainMenuPressed;
 
         _game.MoveExecuted += MakeMove;
-        //OnMoveComplete += OnMoveCompleted;
 
         UpdateGameOverState();
         UpdateUndoButtonState();
+
+        if(_game.State.ActivePlayer == AIPlayer)
+        {
+            MakeAIMove();
+        }
+    }
+
+    public override void OnHoleClicked(int holeIndex)
+    {
+
+        // If no selection yet, only allow selecting a hole with a pin
+        if (_selectedFrom == null)
+        {
+            if (!PinAtHole(holeIndex))
+                return;
+
+            if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
+                return;
+
+            if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
+                return;
+
+            _selectedFrom = holeIndex;
+            HighlightFrom(holeIndex);
+            return;
+        }
+
+        // Click same hole again -> cancel selection
+        if (_selectedFrom == holeIndex)
+        {
+            _selectedFrom = null;
+            ClearHighlights();
+            return;
+        }
+
+        // Attempt move
+        var result = _game.Move(_selectedFrom.Value, holeIndex);
+
+        if (!result.Success)
+        {
+            GD.Print($"Illegal move: {result.Reason}");
+            HighlightIllegal(holeIndex);
+            return; // keep FROM selected so user can try again
+        }
+
+        // MakeMove will be called automatically via _game.MoveExecuted event
     }
 
     public override async void MakeMove(int fromHole, int toHole)
@@ -80,16 +112,15 @@ public partial class AIGameBoard : GameBoard
         UpdateGameOverState();
         UpdateUndoButtonState();
 
-        if(_game.State.ActivePlayer == 1)
+        if(_game.State.ActivePlayer == AIPlayer)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            OnMoveCompleted();
+            MakeAIMove();
         }
     }
 
-    private async void OnMoveCompleted()
+    private async void MakeAIMove()
     {
-        GD.Print("OnMoveCompleted Entered");
         if (_game.State.Phase == Phase.Playing)
         {
             var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef));

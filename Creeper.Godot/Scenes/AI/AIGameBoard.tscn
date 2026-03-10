@@ -6,3 +6,5 @@
 [node name="AIGameBoard" instance=ExtResource("1_ut2tl")]
 script = ExtResource("1_u885u")
 
+[node name="Undo" parent="." index="4"]
+visible = false
