@@ -4,6 +4,12 @@ using Creeper.Core;
 
 namespace AI.MCTS {
 
+    public enum Difficulty
+    {
+        Easy,
+        Hard
+    }
+
     public struct Action
     {
         public Action(int from, int to, string type)
@@ -126,7 +132,7 @@ namespace AI.MCTS {
             return "";
         }
         
-        public double rollout(int rootPlayer, int maxDepth) // Need to rewrite this
+        public double rollout(int rootPlayer, int maxDepth, Difficulty difficulty) // Need to rewrite this
         {
             var seen = new HashSet<ulong>();
 
@@ -156,7 +162,14 @@ namespace AI.MCTS {
                 }
 
                 int current = s.ActivePlayer;
-                Move move = playoutMoveSmart(s, b, actions, current);
+                Move move;
+                if (difficulty == Difficulty.Easy)
+                    move = randomMove(actions);
+                else if (difficulty == Difficulty.Hard) 
+                    move = playoutMoveSmart(s, b, actions, current);
+                else 
+                    move = randomMove(actions);
+
                 Game.ApplyAIMove(s, b, move);
                 
                 depth++;
@@ -261,6 +274,7 @@ namespace AI.MCTS {
             return INF;
         }
 
+        //Hard Move Playout
         Move playoutMoveSmart(GameState sim, BoardDefinition b, List<Move> moves, int rootPlayer)
         {
             // keep some randomness
@@ -314,6 +328,12 @@ namespace AI.MCTS {
             return best;
         }
 
+        //Easy Move Playout
+        Move randomMove(List<Move> moves)
+        {
+            return moves[Random.Shared.Next(moves.Count)];
+        }
+
         public void backpropagate(double result) //Rewrite
         {
             visits++;
@@ -344,6 +364,16 @@ namespace AI.MCTS {
 
     public static class MCTS
     {
+        public static int GetTimeDifficulty(Difficulty d)
+    {
+        return d switch
+        {
+            Difficulty.Easy => 250,
+            Difficulty.Hard => 3800,
+            _ => 3800
+        };
+    }
+
         static Node TreePolicy(Node node)
         {
             while (!node.isTerminal())
@@ -360,19 +390,19 @@ namespace AI.MCTS {
             return node;
         }
 
-        public static Action? mctsSearch(GameState rootState, BoardDefinition board, int timeLimitMs = 3800)
+        public static Action? mctsSearch(GameState rootState, BoardDefinition board, Difficulty difficulty)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
 
             Node root = new Node(rootState, board, player: rootState.ActivePlayer);
 
-            while (sw.ElapsedMilliseconds < timeLimitMs)
+            while (sw.ElapsedMilliseconds < GetTimeDifficulty(difficulty))
             {
                 Node node = TreePolicy(root);
 
                 int rootPlayer = rootState.ActivePlayer;
 
-                double r = node.rollout(rootPlayer, 80);
+                double r = node.rollout(rootPlayer, 80, difficulty);
                 node.backpropagate(r);
             }
 

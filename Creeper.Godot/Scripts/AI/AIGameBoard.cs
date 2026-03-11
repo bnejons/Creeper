@@ -11,11 +11,16 @@ public partial class AIGameBoard : GameBoard
 
     int AIPlayer;
 
+    Label AILoadingLabel;
+
     public override void _Ready()
     {
         _game = new Game();
 
         AIPlayer = 1;
+
+        AILoadingLabel = GetNode<Label>("Label");
+        AILoadingLabel.Visible = false;
 
         if (HolesLayer == null)
             HolesLayer = GetNode<TileMapLayer>("Holes");
@@ -121,10 +126,14 @@ public partial class AIGameBoard : GameBoard
 
     private async void MakeAIMove()
     {
+        AILoadingLabel.Visible = true;
         if (_game.State.Phase == Phase.Playing)
         {
-            var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef));
+            var difficulty = GetNode<GameData>("../GameData").Difficulty;
+            var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
             _game.Move(move.Value.From,move.Value.To);
         }
+        AILoadingLabel.Visible = false;
+
     }
 }

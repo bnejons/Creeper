@@ -1,5 +1,6 @@
 using Godot;
 using Creeper.Core;
+using AI.MCTS;
 
 public partial class MainMenu : Control
 {
@@ -28,7 +29,10 @@ public partial class MainMenu : Control
 		// Mode select buttons
 		var local = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/LocalButton");
 		var multiplayer = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/MultiplayerButton");
-		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIButton");
+		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/AIButton");
+		var AIOptions = GetNode<HBoxContainer>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer");
+		var easyAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/EasyAIButton");
+		var hardAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/HardAIButton");
 		var back = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/ModeBackButton");
 
 		// Wire up main menu
@@ -52,7 +56,21 @@ public partial class MainMenu : Control
 
 		ai.Pressed += () =>
 		{
+			AIOptions.Visible = !AIOptions.Visible;
+		};
+
+		easyAI.Pressed += () =>
+		{
 			GD.Print("AI selected");
+			GetNode<GameData>("../GameData").Difficulty = Difficulty.Easy;
+			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
+
+		};
+
+		hardAI.Pressed += () =>
+		{
+			GD.Print("AI selected");
+			GetNode<GameData>("../GameData").Difficulty = Difficulty.Hard;
 			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
 
 		};
@@ -73,4 +91,5 @@ public partial class MainMenu : Control
 		_mainPage.Visible = false;
 		_modePage.Visible = true;
 	}
+
 }

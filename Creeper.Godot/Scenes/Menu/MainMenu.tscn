@@ -91,12 +91,29 @@ theme_override_fonts/font = ExtResource("3_35riq")
 theme_override_font_sizes/font_size = 35
 text = "MULTIPLAYER"
 
-[node name="AIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+[node name="AIModes" type="VBoxContainer" parent="Center/MenuPanel/Margins/Pages/ModePage"]
+layout_mode = 2
+
+[node name="AIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes"]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_35riq")
 theme_override_font_sizes/font_size = 35
 text = "VS AI"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes"]
+visible = false
+layout_mode = 2
+
+[node name="EasyAIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Easy"
+
+[node name="HardAIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hard"
 
 [node name="ModeBackButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage"]
 custom_minimum_size = Vector2(260, 48)
