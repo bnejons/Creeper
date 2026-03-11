@@ -1,34 +1,74 @@
-[gd_scene load_steps=3 format=3 uid="uid://8mbrdlxcay1a"]
+[gd_scene load_steps=6 format=3 uid="uid://8mbrdlxcay1a"]
 
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
+[ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="1_pgm7p"]
 [ext_resource type="Script" uid="uid://doy1fvfcn43ct" path="res://Scripts/Multiplayer/MultiplayerBoard.cs" id="2_pgm7p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4385f"]
 
 [node name="MultiplayerBoard" type="Node2D"]
 
-[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages") instance=ExtResource("1_4nme5")]
-position = Vector2(-100, 0)
-script = ExtResource("2_pgm7p")
-SendButton = NodePath("Send")
-Message = NodePath("Message")
-Messages = NodePath("Messages")
+[node name="Background" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1152.0
+offset_bottom = 648.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_pgm7p")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Send" type="Button" parent="GameBoard"]
-offset_left = 1065.0
-offset_top = 516.0
-offset_right = 1151.0
-offset_bottom = 550.0
+[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer") instance=ExtResource("1_4nme5")]
+position = Vector2(-111, 29)
+script = ExtResource("2_pgm7p")
+SendButton = NodePath("../Send")
+Message = NodePath("../Message")
+Messages = NodePath("../Messages")
+greenPlayer = NodePath("../GreenName")
+purplePlayer = NodePath("../PurpleName")
+
+[node name="Send" type="Button" parent="."]
+offset_left = 1066.0
+offset_top = 608.0
+offset_right = 1152.0
+offset_bottom = 642.0
 text = "SEND"
 
-[node name="Messages" type="TextEdit" parent="GameBoard"]
-offset_left = 897.0
-offset_top = 160.0
-offset_right = 1151.0
-offset_bottom = 516.0
+[node name="Messages" type="TextEdit" parent="."]
+offset_left = 898.0
+offset_top = 252.0
+offset_right = 1152.0
+offset_bottom = 608.0
+theme_override_colors/background_color = Color(0.105882354, 0.1882353, 0.27450982, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_pgm7p")
+theme_override_styles/focus = SubResource("StyleBoxFlat_4385f")
 editable = false
 
-[node name="Message" type="LineEdit" parent="GameBoard"]
-offset_left = 896.0
-offset_top = 516.0
-offset_right = 1065.0
-offset_bottom = 550.0
+[node name="Message" type="LineEdit" parent="."]
+offset_left = 897.0
+offset_top = 608.0
+offset_right = 1066.0
+offset_bottom = 642.0
 placeholder_text = "Message"
+
+[node name="GreenName" type="RichTextLabel" parent="."]
+offset_left = 27.0
+offset_top = 145.0
+offset_right = 234.0
+offset_bottom = 189.0
+theme_override_colors/default_color = Color(0.5647059, 0.94509804, 0.42352942, 1)
+bbcode_enabled = true
+horizontal_alignment = 2
+
+[node name="PurpleName" type="RichTextLabel" parent="."]
+offset_left = 686.0
+offset_top = 149.0
+offset_right = 893.0
+offset_bottom = 193.0
+theme_override_colors/default_color = Color(0.5372549, 0.4392157, 0.8666667, 1)
+bbcode_enabled = true
