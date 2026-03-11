@@ -1,14 +1,30 @@
-[gd_scene load_steps=2 format=3 uid="uid://3r7mvhabi1pq"]
+[gd_scene load_steps=3 format=3 uid="uid://3r7mvhabi1pq"]
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
+[ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_slmw5"]
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
 script = ExtResource("1_ioyhv")
+MainMenuButton = NodePath("MainMenu")
+CancelButton = NodePath("CancelButton")
 buttonContainer = NodePath("ButtonContainer")
 UsernameContainer = NodePath("UsernameContainer")
 itemContainer = NodePath("HostListContainer")
 buttonLabel = NodePath("ButtonContainer/Label")
 listLabel = NodePath("HostListContainer/Label")
+
+[node name="Background" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1152.0
+offset_bottom = 648.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_slmw5")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="ButtonContainer" type="VBoxContainer" parent="."]
 offset_right = 40.0
@@ -31,3 +47,16 @@ offset_left = 343.0
 offset_top = 32.0
 offset_right = 558.0
 offset_bottom = 72.0
+
+[node name="MainMenu" type="Button" parent="."]
+offset_left = 763.0
+offset_top = 22.0
+offset_right = 879.0
+offset_bottom = 64.0
+text = "Main Menu"
+
+[node name="CancelButton" type="Button" parent="."]
+offset_left = 768.0
+offset_top = 96.0
+offset_right = 887.0
+offset_bottom = 137.0

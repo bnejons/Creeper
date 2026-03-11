@@ -62,20 +62,62 @@ public partial class MultiplayerManager : Node
 
         udp.EnableBroadcast = true;
 
-        byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
+        CheckForHosts();
+
+        Task.Run(() => Listen());
+	}
+
+	public void CheckForHosts() {
+		byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
 
         endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
 
         udp.Send(data, data.Length, endPoint);
 
-        GD.Print("Broadcast sent.");
-
-        Task.Run(() => Listen());
+        GD.Print("Client sent new broadcast");
 	}
 
+	//======================== CLIENT BROADCAST
+	private void Listen() {
+
+		while (true) {
+			GD.Print("Listening");
+			remoteEP = new IPEndPoint(IPAddress.Any, 0);
+
+			byte[] data = udp.Receive(ref remoteEP);
+			USERNAME = Encoding.UTF8.GetString(data);
+
+			GD.Print($"Received: {USERNAME}");
+			GD.Print($"From: {remoteEP.Address}");
+
+			// This is where we extract the IP of the Host
+			IPA = remoteEP.Address.ToString();
+		}
+    }
+	
+	//========================
+
 	public void EndBroadcast() {
-		udp.Close(); // Attempt to clean up
-		udp.Dispose(); // Attempt to clean up
+		GD.Print("Ending Broadcast\n");
+		// Get out of the listen loops
+		udp.Close(); 
+		udp.Dispose(); 
+	}
+
+	public void CancelBroadcast() {
+		GD.Print("Canceling Broadcast\n");
+		udp.Close();
+		udp.Dispose();
+
+		if (Multiplayer.MultiplayerPeer != null)
+    	{
+        	Multiplayer.MultiplayerPeer.Close();
+        	Multiplayer.MultiplayerPeer = null;
+        	GD.Print("Multiplayer reset");
+    	}
+		IPA = "";
+		USERNAME = "";
+		
 	}
 
 	public void SendToHost(string HostIP) {
@@ -86,6 +128,8 @@ public partial class MultiplayerManager : Node
 		udp.Send(data, data.Length, endPoint);
 
 		GD.Print("Sent host an end request");
+
+		EndBroadcast();
 	}
 
 	// Create server 
@@ -129,8 +173,7 @@ public partial class MultiplayerManager : Node
             GD.Print($"From: {remoteEP.Address}"); 
 
 			if (message == "End Broadcast") {
-				udp.Close();
-				udp.Dispose();
+				EndBroadcast();
 				return;
 			}
 
@@ -182,25 +225,6 @@ public partial class MultiplayerManager : Node
 		GD.Print("You are joining");
 		return Error.Ok;
 	}
-
-	//======================== CLIENT BROADCAST
-	private void Listen() {
-
-        GD.Print("Listening");
-        remoteEP = new IPEndPoint(IPAddress.Any, 0);
-
-        byte[] data = udp.Receive(ref remoteEP);
-        USERNAME = Encoding.UTF8.GetString(data);
-
-        GD.Print($"Received: {USERNAME}");
-        GD.Print($"From: {remoteEP.Address}");
-
-		// This is where we extract the IP of the Host
-		IPA = remoteEP.Address.ToString();
-    
-    }
-	
-	//========================
 
 
 	// softkitchen 08/2024 https://forum.godotengine.org/t/how-to-get-local-ip-address/10399/3

@@ -11,6 +11,9 @@ public partial class MultiplayerBoard : GameBoard
     [Export] public Button SendButton = default!;
     [Export] public LineEdit Message = default!;
     [Export] public TextEdit Messages = default!;
+
+    [Export] public RichTextLabel greenPlayer = default!;
+    [Export] public RichTextLabel purplePlayer = default!;
     
 	private bool myTurn = false;
     private string USERNAME = MultiplayerManager.Instance.USERNAME;
@@ -55,8 +58,24 @@ public partial class MultiplayerBoard : GameBoard
         if (Multiplayer.IsServer()) { // Host goes first
 			myTurn = true;
 			GD.Print("Your turn");
+            // greenPlayer.Text = USERNAME;// Set Green name 
+            Rpc("SendUsernames", USERNAME);
+            
 		}
         //--------------------------------------------------//
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void SendUsernames(string usr) {
+        if (Multiplayer.IsServer()) {
+            purplePlayer.Text = usr; // client
+            greenPlayer.Text = USERNAME; // host
+        }
+        else {
+            greenPlayer.Text = usr; // host
+            purplePlayer.Text = USERNAME; // client
+            Rpc("SendUsernames", USERNAME);
+        }
     }
 
 	private void OnSendButtonPressed() {
