@@ -110,6 +110,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Easy"
 
+[node name="MediumAIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Medium"
+
 [node name="HardAIButton" type="Button" parent="Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
