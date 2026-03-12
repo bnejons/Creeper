@@ -7,6 +7,7 @@ namespace AI.MCTS {
     public enum Difficulty
     {
         Easy,
+        Medium,
         Hard
     }
 
@@ -165,6 +166,10 @@ namespace AI.MCTS {
                 Move move;
                 if (difficulty == Difficulty.Easy)
                     move = randomMove(actions);
+                else if (difficulty == Difficulty.Medium)
+                {
+                    move = playoutMoveFast(actions);
+                }
                 else if (difficulty == Difficulty.Hard) 
                     move = playoutMoveSmart(s, b, actions, current);
                 else 
@@ -274,6 +279,43 @@ namespace AI.MCTS {
             return INF;
         }
 
+        Move playoutMoveFast(List<Move> moves)
+        {
+            // mostly random but slightly biased toward good move types
+
+            Move best = moves[0];
+            double bestScore = double.NegativeInfinity;
+
+            int samples = Math.Min(6, moves.Count);
+
+            for (int i = 0; i < samples; i++)
+            {
+                var m = moves[Random.Shared.Next(moves.Count)];
+
+                double score = 0;
+
+                // prefer moves that build paths
+                if (m.Kind == MoveKind.DiagJumpOverOctagon ||
+                    m.Kind == MoveKind.DiagJumpOverHomeBase)
+                    score += 1.0;
+
+                // small capture bonus
+                if (m.Kind == MoveKind.CaptureJump)
+                    score += 0.2;
+
+                // small randomness to avoid deterministic behavior
+                score += Random.Shared.NextDouble() * 0.05;
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = m;
+                }
+            }
+
+            return best;
+        }
+
         //Hard Move Playout
         Move playoutMoveSmart(GameState sim, BoardDefinition b, List<Move> moves, int rootPlayer)
         {
@@ -291,7 +333,7 @@ namespace AI.MCTS {
             Move best = moves[0];
 
             // evaluate more than 8 if you can afford it
-            int samples = Math.Min(8, moves.Count);
+            int samples = Math.Min(12, moves.Count);
 
             for (int i = 0; i < samples; i++)
             {
@@ -369,6 +411,7 @@ namespace AI.MCTS {
         return d switch
         {
             Difficulty.Easy => 250,
+            Difficulty.Medium => 1200,
             Difficulty.Hard => 3800,
             _ => 3800
         };

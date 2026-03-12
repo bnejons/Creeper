@@ -32,6 +32,7 @@ public partial class MainMenu : Control
 		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/AIButton");
 		var AIOptions = GetNode<HBoxContainer>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer");
 		var easyAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/EasyAIButton");
+		var mediumAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/MediumAIButton");
 		var hardAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/HardAIButton");
 		var back = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/ModeBackButton");
 
@@ -63,6 +64,14 @@ public partial class MainMenu : Control
 		{
 			GD.Print("AI selected");
 			GetNode<GameData>("../GameData").Difficulty = Difficulty.Easy;
+			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
+
+		};
+
+		mediumAI.Pressed += () =>
+		{
+			GD.Print("AI selected");
+			GetNode<GameData>("../GameData").Difficulty = Difficulty.Medium;
 			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
 
 		};
