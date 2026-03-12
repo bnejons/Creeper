@@ -14,9 +14,15 @@ public partial class MultiplayerBoard : GameBoard
 
     [Export] public RichTextLabel greenPlayer = default!;
     [Export] public RichTextLabel purplePlayer = default!;
+
+    [Export] public ConfirmationDialog quitDialog = default!;
+
     
 	private bool myTurn = false;
     private string USERNAME = MultiplayerManager.Instance.USERNAME;
+    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+    private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
+
 
 	public override void _Ready()
     {
@@ -62,6 +68,9 @@ public partial class MultiplayerBoard : GameBoard
             Rpc("SendUsernames", USERNAME);
             
 		}
+
+        quitDialog.Confirmed += OnQuitConfirmed;
+
         //--------------------------------------------------//
     }
 
@@ -170,4 +179,23 @@ public partial class MultiplayerBoard : GameBoard
         _game.Move(from, to);
     }
     //-------------------------------------------------------------//
+
+    public override void OnMainMenuPressed()
+    {
+        quitDialog.PopupCentered();
+    }
+
+    private void OnQuitConfirmed() {
+        // Send forfeit rpc
+        Rpc("ForfeitReceived");
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE); // go to main menu
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void ForfeitReceived()
+    { // Called on the other machine, only ran on other machine
+        GD.Print("Opponent has forfeited, you win!");
+        // Display victory screen? Accept Dialog? 
+        GetTree().ChangeSceneToFile(CONNECT_SCENE); // Return back to Connect Scene
+    }
 }

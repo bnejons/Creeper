@@ -95,7 +95,7 @@ public partial class GameBoard : Node2D
         UpdateUndoButtonState();
     }
 
-    protected void OnMainMenuPressed()
+    public virtual void OnMainMenuPressed()
     {
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }

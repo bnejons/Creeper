@@ -23,7 +23,7 @@ texture = ExtResource("1_pgm7p")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer") instance=ExtResource("1_4nme5")]
+[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer", "quitDialog") instance=ExtResource("1_4nme5")]
 position = Vector2(-111, 29)
 script = ExtResource("2_pgm7p")
 SendButton = NodePath("../Send")
@@ -31,6 +31,7 @@ Message = NodePath("../Message")
 Messages = NodePath("../Messages")
 greenPlayer = NodePath("../GreenName")
 purplePlayer = NodePath("../PurpleName")
+quitDialog = NodePath("../ConfirmationDialog")
 
 [node name="Send" type="Button" parent="."]
 offset_left = 1066.0
@@ -72,3 +73,10 @@ offset_right = 893.0
 offset_bottom = 193.0
 theme_override_colors/default_color = Color(0.5372549, 0.4392157, 0.8666667, 1)
 bbcode_enabled = true
+
+[node name="ConfirmationDialog" type="ConfirmationDialog" parent="."]
+oversampling_override = 1.0
+title = "Quit and Return?"
+initial_position = 2
+size = Vector2i(300, 150)
+ok_button_text = "Return to Main Menu"
