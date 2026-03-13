@@ -20,6 +20,7 @@ public partial class MultiplayerBoard : GameBoard
     
 	private bool myTurn = false;
     private string USERNAME = MultiplayerManager.Instance.USERNAME;
+    // private string USERNAME = "test";
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
     private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 

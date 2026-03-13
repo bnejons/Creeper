@@ -22,6 +22,18 @@ public partial class Connect : Node
 
     [Export] public Button? MainMenuButton = default!;
 	[Export] public Button? CancelButton = default!;
+
+	//Testing
+	[Export] public Button buttonHost; 
+	[Export] public Button buttonJoin; 
+	// Testing Host Control
+	[Export] public Control hostControl; // Display if host button is pressed, invisible if cancel is pressed
+	[Export] public LineEdit hostUsername; // Sets username variable
+	[Export] public Button hostCreate; // Starts host broadcast --> will display loading screen and hostCancel button
+	[Export] public Button hostCancel; // Cancel broadcast, set hostControl to visible
+	// Testing Join Control
+	[Export] public Control joinControl;
+	[Export] public LineEdit joinUsername;
 	
 	[Export] private VBoxContainer buttonContainer;
 	[Export] private VBoxContainer UsernameContainer;
@@ -54,22 +66,33 @@ public partial class Connect : Node
         Multiplayer.PeerConnected += OnPlayerConnected; // Someone connects to me
         Multiplayer.ConnectedToServer += OnConnectOk; // I (client) connected to host
 
+		ButtonGroup hjGroup = new ButtonGroup(); // For toggling ability
+		buttonHost.ButtonGroup = hjGroup;
+		buttonJoin.ButtonGroup = hjGroup;
+    	buttonHost.Toggled += ToggleHostControl;
+		buttonJoin.Toggled += ToggleJoinControl;
+
+		hostCreate.Pressed += OnHostPressed;
+
 		// Button stuff came from https://docs.godotengine.org/en/stable/classes/class_button.html#class-button
-		var buttonHost = new Button();
-    	buttonHost.Text = "Host";
-    	buttonHost.Pressed += OnHostPressed;
-    	buttonContainer.AddChild(buttonHost);
+		// var buttonHost = new Button();
+    	// buttonHost.Text = "Host";
+    	// buttonHost.Toggled += ToggleHostControl;
+    	// buttonContainer.AddChild(buttonHost);
 		
-		var buttonJoin = new Button();
-		buttonJoin.Text = "Join";
-		buttonJoin.Pressed += OnJoinPressed;
-		buttonContainer.AddChild(buttonJoin);
+		// var buttonJoin = new Button();
+		// buttonJoin.Text = "Join";
+		// buttonJoin.Toggled += ToggleJoinControl;
+		// buttonContainer.AddChild(buttonJoin);
 
 		buttonLabel.Text = "Select Host or Join";
 
 		// Generating a random username for the game, got information from Guffa on Stack Overflow https://stackoverflow.com/a/2706537
 		Random rnd = new Random();
 		username = $"Guest{rnd.Next(100, 999)}";
+
+		hostUsername.Text = username;
+		joinUsername.Text = username;
 
 		usernameLine = new LineEdit();
 		usernameLine.Text = username;
@@ -100,13 +123,31 @@ public partial class Connect : Node
 		*/
 	}
 
-	private void OnMainMenuPressed()
-    {
+	private void ToggleHostControl(bool pressed) {
+		joinControl.Visible = false;
+		hostControl.Visible = pressed;
+	}
+
+	private void ToggleJoinControl(bool pressed) {
+		hostControl.Visible = false;
+		if (joinControl.Visible == false) {
+			OnJoinPressed(); // Start the Join broadcast
+		}
+		joinControl.Visible = pressed;
+
+		if (pressed == false) { // Toggled Host
+			GD.Print("ToggleHost->joinControl is visible");
+			OnCancelPressed();
+		}
+	}
+
+	private void OnMainMenuPressed(){
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
 	private void OnHostPressed() {
-		username = usernameLine.Text;
+		// username = usernameLine.Text;
+		username = hostUsername.Text;
 		MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
 		MultiplayerManager.Instance.Hosting(); // Set me as host machine
 		UpdateHostUI();
@@ -171,7 +212,7 @@ public partial class Connect : Node
 
 		listLabel.Text = "Select an available host to join";
 
-		buttonContainer.Visible = false;
+		//buttonContainer.Visible = false;
 		CancelButton.Visible = true;
 	}
 
@@ -215,7 +256,7 @@ public partial class Connect : Node
 			if (!Multiplayer.IsServer()) {
 				Rpc("StartHostGame");
 				broadcastTimer.Enabled = false;
-				MultiplayerManager.Instance.USERNAME = usernameLine.Text; // Access usernames from here
+				MultiplayerManager.Instance.USERNAME = joinUsername.Text; // Access usernames from here
 			}
     	    GetTree().ChangeSceneToFile(GAME_SCENE);
 		}

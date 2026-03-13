@@ -1,17 +1,35 @@
-[gd_scene load_steps=3 format=3 uid="uid://3r7mvhabi1pq"]
+[gd_scene load_steps=7 format=3 uid="uid://3r7mvhabi1pq"]
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
 [ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_slmw5"]
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_pew7i"]
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
+[sub_resource type="Gradient" id="Gradient_pew7i"]
+offsets = PackedFloat32Array(0, 0, 0.8220339, 1)
+colors = PackedColorArray(0.0627451, 0.59607846, 1, 1, 0, 0, 0.78039217, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sssd8"]
+gradient = SubResource("Gradient_pew7i")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4uy2q"]
+texture = SubResource("GradientTexture2D_sssd8")
+
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonHost", "buttonJoin", "hostControl", "hostUsername", "hostCreate", "joinControl", "joinUsername", "buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
 script = ExtResource("1_ioyhv")
 MainMenuButton = NodePath("MainMenu")
 CancelButton = NodePath("CancelButton")
+buttonHost = NodePath("ButtonContainer/HostButton")
+buttonJoin = NodePath("ButtonContainer/JoinButton")
+hostControl = NodePath("HostControl")
+hostUsername = NodePath("HostControl/hUsername")
+hostCreate = NodePath("HostControl/CreateHostButton")
+joinControl = NodePath("JoinControl")
+joinUsername = NodePath("JoinControl/cUsername")
 buttonContainer = NodePath("ButtonContainer")
 UsernameContainer = NodePath("UsernameContainer")
-itemContainer = NodePath("HostListContainer")
+itemContainer = NodePath("JoinControl/HostListContainer")
 buttonLabel = NodePath("ButtonContainer/Label")
-listLabel = NodePath("HostListContainer/Label")
+listLabel = NodePath("JoinControl/HostListContainer/Label")
 
 [node name="Background" type="TextureRect" parent="."]
 anchors_preset = 15
@@ -27,20 +45,34 @@ expand_mode = 1
 stretch_mode = 6
 
 [node name="ButtonContainer" type="VBoxContainer" parent="."]
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 5.0
+offset_top = 219.0
+offset_right = 190.0
+offset_bottom = 379.0
 
 [node name="Label" type="Label" parent="ButtonContainer"]
 layout_mode = 2
 
-[node name="HostListContainer" type="VBoxContainer" parent="."]
-offset_left = 113.0
-offset_top = 197.0
-offset_right = 1088.0
-offset_bottom = 535.0
-
-[node name="Label" type="Label" parent="HostListContainer"]
+[node name="HostButton" type="Button" parent="ButtonContainer"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_pew7i")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/pressed = SubResource("StyleBoxTexture_4uy2q")
+toggle_mode = true
+button_pressed = true
+action_mode = 0
+text = "Host Game
+"
+
+[node name="JoinButton" type="Button" parent="ButtonContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_pew7i")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/pressed = SubResource("StyleBoxTexture_4uy2q")
+toggle_mode = true
+action_mode = 0
+text = "Join Game
+"
 
 [node name="UsernameContainer" type="VBoxContainer" parent="."]
 offset_left = 343.0
@@ -60,3 +92,91 @@ offset_left = 768.0
 offset_top = 96.0
 offset_right = 887.0
 offset_bottom = 137.0
+
+[node name="HostControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 301.0
+offset_top = 130.0
+offset_right = 798.0
+offset_bottom = 537.0
+
+[node name="hostTitle" type="Label" parent="HostControl"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 12.0
+offset_right = 352.0
+offset_bottom = 51.0
+theme_override_fonts/font = ExtResource("3_pew7i")
+theme_override_font_sizes/font_size = 32
+text = "HOSTING GAME"
+
+[node name="usernameLabel" type="Label" parent="HostControl"]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 84.0
+offset_right = 168.0
+offset_bottom = 107.0
+text = "ENTER USERNAME"
+
+[node name="hUsername" type="LineEdit" parent="HostControl"]
+layout_mode = 0
+offset_left = 251.0
+offset_top = 81.0
+offset_right = 460.0
+offset_bottom = 112.0
+max_length = 15
+
+[node name="CreateHostButton" type="Button" parent="HostControl"]
+layout_mode = 0
+offset_left = 264.0
+offset_top = 201.0
+offset_right = 373.0
+offset_bottom = 232.0
+text = "Create Game"
+
+[node name="JoinControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 301.0
+offset_top = 130.0
+offset_right = 798.0
+offset_bottom = 537.0
+
+[node name="joinTitle" type="Label" parent="JoinControl"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 12.0
+offset_right = 352.0
+offset_bottom = 51.0
+theme_override_fonts/font = ExtResource("3_pew7i")
+theme_override_font_sizes/font_size = 32
+text = "JOINING GAME"
+
+[node name="usernameLabel" type="Label" parent="JoinControl"]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 84.0
+offset_right = 168.0
+offset_bottom = 107.0
+text = "ENTER USERNAME"
+
+[node name="cUsername" type="LineEdit" parent="JoinControl"]
+layout_mode = 0
+offset_left = 251.0
+offset_top = 81.0
+offset_right = 460.0
+offset_bottom = 112.0
+max_length = 15
+
+[node name="HostListContainer" type="VBoxContainer" parent="JoinControl"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 137.0
+offset_right = 479.0
+offset_bottom = 428.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="JoinControl/HostListContainer"]
+layout_mode = 2
