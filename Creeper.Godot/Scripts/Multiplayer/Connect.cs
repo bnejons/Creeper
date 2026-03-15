@@ -113,7 +113,7 @@ public partial class Connect : Node
             MainMenuButton.Pressed += OnMainMenuPressed;
 
 		if (CancelButton != null) {
-			CancelButton.Text = "Cancel";
+			CancelButton.Text = "Cancel"; //uneeded
 			CancelButton.Pressed += OnCancelPressed;
 			CancelButton.Visible = false;
 		}
@@ -144,7 +144,7 @@ public partial class Connect : Node
 		}
 		joinControl.Visible = pressed;
 
-		if (pressed == false) { // Toggled Host
+		if (pressed == false) { // Clicking on Host
 			GD.Print("ToggleHost->joinControl is visible");
 			OnCancelPressed();
 		}
