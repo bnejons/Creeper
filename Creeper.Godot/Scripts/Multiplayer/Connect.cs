@@ -21,25 +21,27 @@ public partial class Connect : Node
 	public delegate void PlayerConnectedEventHandler(int peerId); // Add player disconnect and server disconnect later
 
     [Export] public Button? MainMenuButton = default!;
-	[Export] public Button? CancelButton = default!;
 
 	//Testing
 	[Export] public Button buttonHost; 
 	[Export] public Button buttonJoin; 
-	// Testing Host Control
+	// Host Control
 	[Export] public Control hostControl; // Display if host button is pressed, invisible if cancel is pressed
 	[Export] public LineEdit hostUsername; // Sets username variable
 	[Export] public Button hostCreate; // Starts host broadcast --> will display loading screen and hostCancel button
 	[Export] public Button hostCancel; // Cancel broadcast, set hostControl to visible
-	// Testing Join Control
+	// Host Loading Control
+	[Export] public Control hostLoading;
+	[Export] public Button? CancelButton = default!;
+	// Join Control
 	[Export] public Control joinControl;
 	[Export] public LineEdit joinUsername;
 	
 	[Export] private VBoxContainer buttonContainer;
 	[Export] private VBoxContainer UsernameContainer;
 	private LineEdit usernameLine;
-	[Export] private VBoxContainer itemContainer;
-	private ItemList HostList; 
+	[Export] private VBoxContainer listContainer;
+	[Export] private ItemList HostList; 
 	
 	[Export] private Label buttonLabel;
 	[Export] private Label listLabel;
@@ -103,6 +105,10 @@ public partial class Connect : Node
 		usernameLabel.SetText("Enter a Username to Display");
 		UsernameContainer.AddChild(usernameLabel);
 
+		HostList.ItemActivated += OnHostListPressed;
+		HostList.AutoHeight = true;
+		HostList.SetFixedColumnWidth(1000);
+
 		if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
 
@@ -126,6 +132,9 @@ public partial class Connect : Node
 	private void ToggleHostControl(bool pressed) {
 		joinControl.Visible = false;
 		hostControl.Visible = pressed;
+		if (HostList.ItemCount > 0) {
+			HostList.Clear();	
+		}
 	}
 
 	private void ToggleJoinControl(bool pressed) {
@@ -180,15 +189,28 @@ public partial class Connect : Node
 	private void OnCancelPressed() {
 		var Mult = MultiplayerManager.Instance;
 		Mult.CancelBroadcast();
+		GD.Print("Test1");
 
 		buttonContainer.Visible = true;
 		UsernameContainer.Visible = true;
-		CancelButton.Visible = false;
-		itemContainer.Visible = false;
+		GD.Print("Test2");
 
-		HostList?.QueueFree();
+		CancelButton.Visible = false;
+		listContainer.Visible = false;
+		hostLoading.Visible = false;
+		GD.Print("Test3");
+
+		// HostList?.QueueFree(); // Removes HostList so we don't create duplicates
+		// if (HostList) {
+		// 	HostList.QueueFree();
+		// }
+
 		hostAds = new List<string>();
-		broadcastTimer.Enabled = false;
+		GD.Print("Test3.1");
+		if (broadcastTimer != null) {
+			broadcastTimer.Enabled = false;
+		}
+		GD.Print("Test4");
 
 
 		hostReady = false;
@@ -198,17 +220,14 @@ public partial class Connect : Node
 	private void UpdateHostUI() {
 		UsernameContainer.Visible = false; 
 		buttonContainer.Visible = false;
-		CancelButton.Visible = true;
+		CancelButton.Visible = true; // Remove this
+		hostControl.Visible = false;
+		hostLoading.Visible = true;
 	}
 
 	private void UpdateClientUI() {
 
-		HostList = new ItemList();
-		HostList.ItemActivated += OnHostListPressed;
-		HostList.AutoHeight = true;
-		HostList.SetFixedColumnWidth(1000);
-		itemContainer.Visible = true;
-		itemContainer.AddChild(HostList);
+		listContainer.Visible = true;
 
 		listLabel.Text = "Select an available host to join";
 

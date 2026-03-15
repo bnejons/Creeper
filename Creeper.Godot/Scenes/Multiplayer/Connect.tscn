@@ -1,12 +1,14 @@
-[gd_scene load_steps=7 format=3 uid="uid://3r7mvhabi1pq"]
+[gd_scene load_steps=9 format=3 uid="uid://3r7mvhabi1pq"]
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
 [ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_slmw5"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_pew7i"]
+[ext_resource type="Texture2D" uid="uid://ce7aj1y32bu2r" path="res://Assets/blueProgress.png" id="4_sssd8"]
+[ext_resource type="Script" uid="uid://dqfysp3nmemmh" path="res://Scenes/Multiplayer/loadingIcon.gd" id="5_4uy2q"]
 
 [sub_resource type="Gradient" id="Gradient_pew7i"]
-offsets = PackedFloat32Array(0, 0, 0.8220339, 1)
-colors = PackedColorArray(0.0627451, 0.59607846, 1, 1, 0, 0, 0.78039217, 1, 0, 0, 0, 1, 0, 0, 0, 1)
+offsets = PackedFloat32Array(0.3983051, 0.6694915, 0.7288136, 0.9576271, 1)
+colors = PackedColorArray(0.0627451, 0.59607846, 1, 1, 0.032323234, 0.3070707, 0.5151515, 1, 0.025668446, 0.24385023, 0.40909082, 1, 0, 0, 0, 1, 0, 0, 0, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sssd8"]
 gradient = SubResource("Gradient_pew7i")
@@ -14,20 +16,23 @@ gradient = SubResource("Gradient_pew7i")
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4uy2q"]
 texture = SubResource("GradientTexture2D_sssd8")
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonHost", "buttonJoin", "hostControl", "hostUsername", "hostCreate", "joinControl", "joinUsername", "buttonContainer", "UsernameContainer", "itemContainer", "buttonLabel", "listLabel")]
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonHost", "buttonJoin", "hostControl", "hostUsername", "hostCreate", "hostCancel", "hostLoading", "joinControl", "joinUsername", "buttonContainer", "UsernameContainer", "listContainer", "HostList", "buttonLabel", "listLabel")]
 script = ExtResource("1_ioyhv")
 MainMenuButton = NodePath("MainMenu")
-CancelButton = NodePath("CancelButton")
+CancelButton = NodePath("HostingLoad/HostCancel")
 buttonHost = NodePath("ButtonContainer/HostButton")
 buttonJoin = NodePath("ButtonContainer/JoinButton")
 hostControl = NodePath("HostControl")
 hostUsername = NodePath("HostControl/hUsername")
 hostCreate = NodePath("HostControl/CreateHostButton")
+hostCancel = NodePath("HostingLoad/HostCancel")
+hostLoading = NodePath("HostingLoad")
 joinControl = NodePath("JoinControl")
 joinUsername = NodePath("JoinControl/cUsername")
 buttonContainer = NodePath("ButtonContainer")
 UsernameContainer = NodePath("UsernameContainer")
-itemContainer = NodePath("JoinControl/HostListContainer")
+listContainer = NodePath("JoinControl/HostListContainer")
+HostList = NodePath("JoinControl/HostListContainer/ItemList")
 buttonLabel = NodePath("ButtonContainer/Label")
 listLabel = NodePath("JoinControl/HostListContainer/Label")
 
@@ -178,5 +183,46 @@ offset_right = 479.0
 offset_bottom = 428.0
 mouse_filter = 2
 
+[node name="ItemList" type="ItemList" parent="JoinControl/HostListContainer"]
+layout_mode = 2
+
 [node name="Label" type="Label" parent="JoinControl/HostListContainer"]
 layout_mode = 2
+
+[node name="HostingLoad" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 301.0
+offset_top = 130.0
+offset_right = 798.0
+offset_bottom = 537.0
+
+[node name="hostTitle" type="Label" parent="HostingLoad"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 12.0
+offset_right = 412.0
+offset_bottom = 51.0
+theme_override_fonts/font = ExtResource("3_pew7i")
+theme_override_font_sizes/font_size = 32
+text = "WAITING FOR PLAYERS"
+
+[node name="HostCancel" type="Button" parent="HostingLoad"]
+layout_mode = 0
+offset_left = 215.0
+offset_top = 198.0
+offset_right = 284.0
+offset_bottom = 229.0
+text = "CANCEL"
+
+[node name="TextureProgressBar" type="TextureProgressBar" parent="HostingLoad"]
+layout_mode = 0
+offset_left = 207.0
+offset_top = 80.0
+offset_right = 307.0
+offset_bottom = 180.0
+value = 35.0
+fill_mode = 4
+texture_progress = ExtResource("4_sssd8")
+script = ExtResource("5_4uy2q")
