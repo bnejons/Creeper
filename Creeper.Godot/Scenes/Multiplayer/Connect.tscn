@@ -16,25 +16,24 @@ gradient = SubResource("Gradient_pew7i")
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4uy2q"]
 texture = SubResource("GradientTexture2D_sssd8")
 
-[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "CancelButton", "buttonHost", "buttonJoin", "hostControl", "hostUsername", "hostCreate", "hostCancel", "hostLoading", "joinControl", "joinUsername", "buttonContainer", "UsernameContainer", "listContainer", "HostList", "buttonLabel", "listLabel")]
+[node name="Connect" type="Node2D" node_paths=PackedStringArray("MainMenuButton", "buttonHost", "buttonJoin", "hostControl", "hostUsername", "hostCreate", "hostLoading", "hostCancel", "joinControl", "joinUsername", "listContainer", "HostList", "listLabel", "JoinHostButton", "buttonContainer", "buttonLabel")]
 script = ExtResource("1_ioyhv")
 MainMenuButton = NodePath("MainMenu")
-CancelButton = NodePath("HostingLoad/HostCancel")
 buttonHost = NodePath("ButtonContainer/HostButton")
 buttonJoin = NodePath("ButtonContainer/JoinButton")
 hostControl = NodePath("HostControl")
 hostUsername = NodePath("HostControl/hUsername")
 hostCreate = NodePath("HostControl/CreateHostButton")
-hostCancel = NodePath("HostingLoad/HostCancel")
 hostLoading = NodePath("HostingLoad")
+hostCancel = NodePath("HostingLoad/HostCancel")
 joinControl = NodePath("JoinControl")
 joinUsername = NodePath("JoinControl/cUsername")
-buttonContainer = NodePath("ButtonContainer")
-UsernameContainer = NodePath("UsernameContainer")
 listContainer = NodePath("JoinControl/HostListContainer")
 HostList = NodePath("JoinControl/HostListContainer/ItemList")
-buttonLabel = NodePath("ButtonContainer/Label")
 listLabel = NodePath("JoinControl/HostListContainer/Label")
+JoinHostButton = NodePath("JoinControl/JoinHostButton")
+buttonContainer = NodePath("ButtonContainer")
+buttonLabel = NodePath("ButtonContainer/Label")
 
 [node name="Background" type="TextureRect" parent="."]
 anchors_preset = 15
@@ -79,24 +78,12 @@ action_mode = 0
 text = "Join Game
 "
 
-[node name="UsernameContainer" type="VBoxContainer" parent="."]
-offset_left = 343.0
-offset_top = 32.0
-offset_right = 558.0
-offset_bottom = 72.0
-
 [node name="MainMenu" type="Button" parent="."]
 offset_left = 763.0
 offset_top = 22.0
 offset_right = 879.0
 offset_bottom = 64.0
 text = "Main Menu"
-
-[node name="CancelButton" type="Button" parent="."]
-offset_left = 768.0
-offset_top = 96.0
-offset_right = 887.0
-offset_bottom = 137.0
 
 [node name="HostControl" type="Control" parent="."]
 layout_mode = 3
@@ -185,9 +172,19 @@ mouse_filter = 2
 
 [node name="ItemList" type="ItemList" parent="JoinControl/HostListContainer"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="Label" type="Label" parent="JoinControl/HostListContainer"]
 layout_mode = 2
+
+[node name="JoinHostButton" type="Button" parent="JoinControl"]
+layout_mode = 0
+offset_left = 379.0
+offset_top = 411.0
+offset_right = 469.0
+offset_bottom = 442.0
+text = "JOIN
+"
 
 [node name="HostingLoad" type="Control" parent="."]
 visible = false
@@ -206,7 +203,7 @@ offset_right = 412.0
 offset_bottom = 51.0
 theme_override_fonts/font = ExtResource("3_pew7i")
 theme_override_font_sizes/font_size = 32
-text = "WAITING FOR PLAYERS"
+text = "WAITING FOR PLAYER"
 
 [node name="HostCancel" type="Button" parent="HostingLoad"]
 layout_mode = 0
