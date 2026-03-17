@@ -39,17 +39,20 @@ public partial class GameBoard : Node2D
 
     // --- Fields ---
 
-    private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
-    private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
-    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();
-    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
-    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
-    private readonly Dictionary<int, Pin> _pinIdToNode = new();
+    protected readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
+    protected readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
+    protected readonly Dictionary<int, Vector2I> _octIndexToCell = new();
+    protected readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
+    protected readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
+    protected readonly Dictionary<int, Pin> _pinIdToNode = new();
 
     protected Game _game = default!;
     protected int? _selectedFrom = null;
     private Pin? _selectedPin = null;
     private bool _gameOverAnnounced = false;
+
+    protected Control _pauseMenu;
+    protected bool _isPaused = false;
 
     public override void _Ready()
     {
@@ -80,6 +83,14 @@ public partial class GameBoard : Node2D
 
         UpdateGameOverState();
         UpdateUndoButtonState();
+
+        _pauseMenu = GetNode<Control>("UI/PauseMenu");
+
+        var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+        var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+        resume.Pressed += OnResumePressed;
+        mainMenuPause.Pressed += OnMainMenuPausePressed;
     }
 
     protected void OnUndoPressed()
@@ -97,6 +108,19 @@ public partial class GameBoard : Node2D
 
     public virtual void OnMainMenuPressed()
     {
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+    }
+
+    protected void OnResumePressed()
+    {
+        TogglePause();
+    }
+
+    protected void OnMainMenuPausePressed()
+    {
+        GetTree().Paused = false;
+        _isPaused = false;
+
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
@@ -205,7 +229,13 @@ public partial class GameBoard : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_game.State.Phase != Phase.Playing)
+        if (e.IsActionPressed("ui_cancel"))
+        {
+            TogglePause();
+            return;
+        }
+
+        if (_game.State.Phase != Phase.Playing || _isPaused)
             return;
 
         if (e is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Left)
@@ -373,11 +403,11 @@ public partial class GameBoard : Node2D
         return _game.State.HoleOccupantPinId[holeIndex].HasValue;
     }
 
-    protected void SpawnPinsFromGameState()
+    protected virtual void SpawnPinsFromGameState()
     {
         // Clear existing pin nodes
-        foreach (var kv in _pinIdToNode)
-            kv.Value.QueueFree();
+        foreach (var pin in _pinIdToNode)
+            pin.Value.QueueFree();
         _pinIdToNode.Clear();
 
         if (Player1PinScene == null || Player2PinScene == null)
@@ -661,4 +691,14 @@ public partial class GameBoard : Node2D
     }
 
     protected void HighlightIllegal(int holeIndex) { }
+
+    private void TogglePause()
+    {
+        _isPaused = !_isPaused;
+
+        GetTree().Paused = _isPaused;
+
+        if (_pauseMenu != null)
+            _pauseMenu.Visible = _isPaused;
+    }
 }

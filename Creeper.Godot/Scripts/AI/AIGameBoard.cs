@@ -8,20 +8,20 @@ using System.Threading.Tasks;
 
 public partial class AIGameBoard : GameBoard
 {
-    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-    int AIPlayer;
+	int AIPlayer;
 
     Label AILoadingLabel;
     Button Hint;
     Label HintText;
 
 
-    public override void _Ready()
-    {
-        _game = new Game();
+	public override void _Ready()
+	{
+		_game = new Game();
 
-        AIPlayer = 1;
+		AIPlayer = 1;
 
         AILoadingLabel = GetNode<Label>("Loading");
         AILoadingLabel.Visible = false;
@@ -35,72 +35,73 @@ public partial class AIGameBoard : GameBoard
         if (HolesLayer == null)
             HolesLayer = GetNode<TileMapLayer>("Holes");
 
-        if (TilesLayer == null)
-            TilesLayer = GetNode<TileMapLayer>("Tiles");
+		if (TilesLayer == null)
+			TilesLayer = GetNode<TileMapLayer>("Tiles");
 
-        HolesLayer.ZAsRelative = false;
-        HolesLayer.ZIndex = HolesLayerZIndex;
+		HolesLayer.ZAsRelative = false;
+		HolesLayer.ZIndex = HolesLayerZIndex;
 
-        BuildOctagonMapsFromTilesLayer();
-        RefreshOctagonTilesFromGame();
+		BuildOctagonMapsFromTilesLayer();
+		RefreshOctagonTilesFromGame();
 
-        BuildHoleMaps();
-        SpawnPinsFromGameState();
+		BuildHoleMaps();
+		SpawnPinsFromGameState();
 
-        if (UndoButton != null)
-            UndoButton.Pressed += OnUndoPressed;
+		if (UndoButton != null)
+			UndoButton.Pressed += OnUndoPressed;
 
-        if (MainMenuButton != null)
-            MainMenuButton.Pressed += OnMainMenuPressed;
+		if (MainMenuButton != null)
+			MainMenuButton.Pressed += OnMainMenuPressed;
 
-        _game.MoveExecuted += MakeMove;
+		_game.MoveExecuted += MakeMove;
 
-        UpdateGameOverState();
-        UpdateUndoButtonState();
+		UpdateGameOverState();
+		UpdateUndoButtonState();
 
-        if(_game.State.ActivePlayer == AIPlayer)
-        {
-            MakeAIMove();
-        }
-    }
+		if(_game.State.ActivePlayer == AIPlayer)
+		{
+			MakeAIMove();
+		}
+		
+		_pauseMenu = GetNode<Control>("UI/PauseMenu");
+		
+		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
 
-    public override void OnHoleClicked(int holeIndex)
-    {
+		resume.Pressed += OnResumePressed;
+		mainMenuPause.Pressed += OnMainMenuPausePressed;
+	}
 
-        // If no selection yet, only allow selecting a hole with a pin
-        if (_selectedFrom == null)
-        {
-            if (!PinAtHole(holeIndex))
-                return;
+	public override void OnHoleClicked(int holeIndex)
+	{
 
-            if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
-                return;
+		// If no selection yet, only allow selecting a hole with a pin
+		if (_selectedFrom == null)
+		{
+			if (!PinAtHole(holeIndex))
+				return;
 
-            if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
-                return;
+			if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
+				return;
 
-            _selectedFrom = holeIndex;
-            HighlightFrom(holeIndex);
-            return;
-        }
+			if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
+				return;
 
-        // Click same hole again -> cancel selection
-        if (_selectedFrom == holeIndex)
-        {
-            _selectedFrom = null;
-            ClearHighlights();
-            return;
-        }
+			_selectedFrom = holeIndex;
+			HighlightFrom(holeIndex);
+			return;
+		}
 
-        // Attempt move
-        var result = _game.Move(_selectedFrom.Value, holeIndex);
+		// Click same hole again -> cancel selection
+		if (_selectedFrom == holeIndex)
+		{
+			_selectedFrom = null;
+			ClearHighlights();
+			return;
+		}
 
-        if (!result.Success)
-        {
-            GD.Print($"Illegal move: {result.Reason}");
-            HighlightIllegal(holeIndex);
-            return; // keep FROM selected so user can try again
-        }
+		// Attempt move
+		var result = _game.Move(_selectedFrom.Value, holeIndex);
 
         HintText.Visible = false;
 
@@ -120,14 +121,15 @@ public partial class AIGameBoard : GameBoard
         RefreshBoardFromGame();
         RefreshOctagonTilesFromGame();
 
-        if (_game.State.Phase == Phase.Playing && _game.CheckWin())
-        {
-            _game.State.Phase = Phase.GameOver;
-            _game.State.EndReason = "WinConditionMet";
-        }
+		// Ensure view matches truth (captures, etc.)
+		RefreshBoardFromGame();
+		RefreshOctagonTilesFromGame();
 
-        UpdateGameOverState();
-        UpdateUndoButtonState();
+		if (_game.State.Phase == Phase.Playing && _game.CheckWin())
+		{
+			_game.State.Phase = Phase.GameOver;
+			_game.State.EndReason = "WinConditionMet";
+		}
 
 
         if(_game.State.ActivePlayer == AIPlayer)

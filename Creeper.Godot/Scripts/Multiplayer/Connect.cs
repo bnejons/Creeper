@@ -25,26 +25,29 @@ public partial class Connect : Node
 	//Testing
 	[Export] public Button buttonHost; 
 	[Export] public Button buttonJoin; 
+
 	// Host Control
 	[Export] public Control hostControl; // Display if host button is pressed, invisible if cancel is pressed
 	[Export] public LineEdit hostUsername; // Sets username variable
 	[Export] public Button hostCreate; // Starts host broadcast --> will display loading screen and hostCancel button
-	[Export] public Button hostCancel; // Cancel broadcast, set hostControl to visible
+
 	// Host Loading Control
 	[Export] public Control hostLoading;
-	[Export] public Button? CancelButton = default!;
+	[Export] public Button hostCancel; // Cancel broadcast, set hostControl to visible
+
 	// Join Control
 	[Export] public Control joinControl;
 	[Export] public LineEdit joinUsername;
-	
-	[Export] private VBoxContainer buttonContainer;
-	[Export] private VBoxContainer UsernameContainer;
-	private LineEdit usernameLine;
 	[Export] private VBoxContainer listContainer;
 	[Export] private ItemList HostList; 
-	
-	[Export] private Label buttonLabel;
 	[Export] private Label listLabel;
+	[Export] private Button JoinHostButton;
+	
+	// Host/Join Game Buttons
+	[Export] private VBoxContainer buttonContainer;
+	[Export] private Label buttonLabel;
+
+	
  	// [Export] private ItemList HostList; // ItemList wiki https://docs.godotengine.org/en/stable/classes/class_itemlist.html
 	
 	// Set true once host and client machine are connected -> sends to GAME_SCENE
@@ -76,6 +79,8 @@ public partial class Connect : Node
 
 		hostCreate.Pressed += OnHostPressed;
 
+		JoinHostButton.Pressed += JoinHostButtonPressed;
+
 		// Button stuff came from https://docs.godotengine.org/en/stable/classes/class_button.html#class-button
 		// var buttonHost = new Button();
     	// buttonHost.Text = "Host";
@@ -96,14 +101,10 @@ public partial class Connect : Node
 		hostUsername.Text = username;
 		joinUsername.Text = username;
 
-		usernameLine = new LineEdit();
-		usernameLine.Text = username;
-		usernameLine.MaxLength = 15;
-		UsernameContainer.AddChild(usernameLine);
+		
 		
 		var usernameLabel = new Label();
 		usernameLabel.SetText("Enter a Username to Display");
-		UsernameContainer.AddChild(usernameLabel);
 
 		HostList.ItemActivated += OnHostListPressed;
 		HostList.AutoHeight = true;
@@ -112,10 +113,8 @@ public partial class Connect : Node
 		if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
 
-		if (CancelButton != null) {
-			CancelButton.Text = "Cancel"; //uneeded
-			CancelButton.Pressed += OnCancelPressed;
-			CancelButton.Visible = false;
+		if (hostCancel != null) {
+			hostCancel.Pressed += HostCancel; 
 		}
 
 		// REMOVE THIS COMMENT
@@ -146,7 +145,7 @@ public partial class Connect : Node
 
 		if (pressed == false) { // Clicking on Host
 			GD.Print("ToggleHost->joinControl is visible");
-			OnCancelPressed();
+			JoinCancel();
 		}
 	}
 
@@ -186,18 +185,41 @@ public partial class Connect : Node
 		MultiplayerManager.Instance.CheckForHosts(); // Sends another broadcast out -- will receive any new hosts
 	}
 
+	private void JoinHostButtonPressed() {
+		if (hostAds.Count > 0 && HostList.IsAnythingSelected()) {
+			var a = HostList.GetSelectedItems();
+			int index = a[0];
+			OnHostListPressed(index);
+		}
+	}
+
+	private void HostCancel() {
+		MultiplayerManager.Instance.CancelBroadcast();
+		GD.Print("Host broadcast Cancel");
+		buttonContainer.Visible = true;
+		hostLoading.Visible = false;
+		hostControl.Visible = true;
+		hostReady = false;
+		clientReady = false;
+	}
+
+	private void JoinCancel() {
+		MultiplayerManager.Instance.CancelBroadcast();
+		hostAds = new List<string>(); 
+		broadcastTimer.Enabled = false; 
+		hostReady = false;
+		clientReady = false;
+	}
+
 	private void OnCancelPressed() {
 		var Mult = MultiplayerManager.Instance;
-		Mult.CancelBroadcast();
+		Mult.CancelBroadcast(); // Both
 		GD.Print("Test1");
 
-		buttonContainer.Visible = true;
-		UsernameContainer.Visible = true;
+		buttonContainer.Visible = true; // Host
 		GD.Print("Test2");
 
-		CancelButton.Visible = false;
-		listContainer.Visible = false;
-		hostLoading.Visible = false;
+		hostLoading.Visible = false; // Host
 		GD.Print("Test3");
 
 		// HostList?.QueueFree(); // Removes HostList so we don't create duplicates
@@ -205,34 +227,30 @@ public partial class Connect : Node
 		// 	HostList.QueueFree();
 		// }
 
-		hostAds = new List<string>();
+		hostAds = new List<string>(); // Join
 		GD.Print("Test3.1");
 		if (broadcastTimer != null) {
-			broadcastTimer.Enabled = false;
+			broadcastTimer.Enabled = false; // Join
 		}
 		GD.Print("Test4");
 
 
-		hostReady = false;
-		clientReady = false;
+		hostReady = false; // Both
+		clientReady = false; // Both
 	}
 
 	private void UpdateHostUI() {
-		UsernameContainer.Visible = false; 
 		buttonContainer.Visible = false;
-		CancelButton.Visible = true; // Remove this
 		hostControl.Visible = false;
 		hostLoading.Visible = true;
 	}
 
 	private void UpdateClientUI() {
 
-		listContainer.Visible = true;
 
 		listLabel.Text = "Select an available host to join";
 
 		//buttonContainer.Visible = false;
-		CancelButton.Visible = true;
 	}
 
 	private void OnPlayerConnected(long id) { // When someone connected to me

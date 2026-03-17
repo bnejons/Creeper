@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://bv3n47cx2qmr8"]
+
+[ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_kat7c"]
+[ext_resource type="Script" uid="uid://cs4p8gl2fqs9" path="res://Scripts/Menu/Tutorials/TutorialScene2.cs" id="2_p85yv"]
+
+[node name="TutorialScene2" instance=ExtResource("1_kat7c")]
+script = ExtResource("2_p85yv")
+
+[node name="Undo" parent="." index="4"]
+visible = false
+
+[node name="Label" type="Label" parent="." index="6"]
+offset_left = 361.0
+offset_top = 583.0
+offset_right = 791.0
+offset_bottom = 606.0
