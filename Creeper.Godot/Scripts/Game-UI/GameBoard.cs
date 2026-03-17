@@ -39,12 +39,12 @@ public partial class GameBoard : Node2D
 
     // --- Fields ---
 
-    private readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
-    private readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
-    private readonly Dictionary<int, Vector2I> _octIndexToCell = new();
-    private readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
-    private readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
-    private readonly Dictionary<int, Pin> _pinIdToNode = new();
+    protected readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
+    protected readonly Dictionary<Vector2I, int> _cellToHoleIndex = new();
+    protected readonly Dictionary<int, Vector2I> _octIndexToCell = new();
+    protected readonly Dictionary<int, Node2D> _octIndexToTileNode = new();
+    protected readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
+    protected readonly Dictionary<int, Pin> _pinIdToNode = new();
 
     protected Game _game = default!;
     protected int? _selectedFrom = null;
@@ -373,11 +373,11 @@ public partial class GameBoard : Node2D
         return _game.State.HoleOccupantPinId[holeIndex].HasValue;
     }
 
-    protected void SpawnPinsFromGameState()
+    protected virtual void SpawnPinsFromGameState()
     {
         // Clear existing pin nodes
-        foreach (var kv in _pinIdToNode)
-            kv.Value.QueueFree();
+        foreach (var pin in _pinIdToNode)
+            pin.Value.QueueFree();
         _pinIdToNode.Clear();
 
         if (Player1PinScene == null || Player2PinScene == null)
