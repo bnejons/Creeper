@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://k86ygrtb2bte"]
 
-[ext_resource type="Script" uid="uid://bxnj6avtvxdeg" path="res://Scripts/AI/AIGameBoard.cs" id="1_u885u"]
+[ext_resource type="Script" uid="uid://bamvymjd6x8mm" path="res://Scripts/AI/AIGameBoard.cs" id="1_u885u"]
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_ut2tl"]
 
 [node name="AIGameBoard" instance=ExtResource("1_ut2tl")]
@@ -9,9 +9,24 @@ script = ExtResource("1_u885u")
 [node name="Undo" parent="." index="4"]
 visible = false
 
-[node name="Label" type="Label" parent="." index="6"]
+[node name="Loading" type="Label" parent="." index="6"]
 offset_left = 477.0
 offset_top = 559.0
 offset_right = 654.0
 offset_bottom = 582.0
 text = "AI is making its move..."
+
+[node name="Hint" type="Button" parent="." index="7"]
+offset_left = 894.0
+offset_top = 23.0
+offset_right = 967.0
+offset_bottom = 64.0
+text = "Hint"
+
+[node name="HintText" type="Label" parent="." index="8"]
+offset_left = 912.0
+offset_top = 72.0
+offset_right = 952.0
+offset_bottom = 95.0
+
+[connection signal="pressed" from="Hint" to="." method="HintMove"]

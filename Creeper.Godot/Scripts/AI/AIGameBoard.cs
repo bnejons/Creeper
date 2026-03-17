@@ -3,6 +3,7 @@ using Creeper.Core;
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading.Tasks;
 
 public partial class AIGameBoard : GameBoard
@@ -12,6 +13,9 @@ public partial class AIGameBoard : GameBoard
     int AIPlayer;
 
     Label AILoadingLabel;
+    Button Hint;
+    Label HintText;
+
 
     public override void _Ready()
     {
@@ -19,8 +23,14 @@ public partial class AIGameBoard : GameBoard
 
         AIPlayer = 1;
 
-        AILoadingLabel = GetNode<Label>("Label");
+        AILoadingLabel = GetNode<Label>("Loading");
         AILoadingLabel.Visible = false;
+
+        Hint = GetNode<Button>("Hint");
+
+        HintText = GetNode<Label>("HintText");
+        HintText.Visible = false;
+
 
         if (HolesLayer == null)
             HolesLayer = GetNode<TileMapLayer>("Holes");
@@ -92,17 +102,19 @@ public partial class AIGameBoard : GameBoard
             return; // keep FROM selected so user can try again
         }
 
+        HintText.Visible = false;
+
         // MakeMove will be called automatically via _game.MoveExecuted event
     }
 
     public override async void MakeMove(int fromHole, int toHole)
     {
-        // Animate the moved pin (based on new state)
-        await AnimateMove(fromHole, toHole);
-
         // Clear selection
         _selectedFrom = null;
         ClearHighlights();
+
+        // Animate the moved pin (based on new state)
+        await AnimateMove(fromHole, toHole);
 
         // Ensure view matches truth (captures, etc.)
         RefreshBoardFromGame();
@@ -116,6 +128,7 @@ public partial class AIGameBoard : GameBoard
 
         UpdateGameOverState();
         UpdateUndoButtonState();
+
 
         if(_game.State.ActivePlayer == AIPlayer)
         {
@@ -134,6 +147,16 @@ public partial class AIGameBoard : GameBoard
             _game.Move(move.Value.From,move.Value.To);
         }
         AILoadingLabel.Visible = false;
+    }
 
+    private async void HintMove()
+    {
+        //var difficulty = GetNode<GameData>("../GameData").Difficulty;
+        var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+        if (move.HasValue) {
+            HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
+            HintText.Visible = true;
+        }
+        //_game.Move(move.Value.From,move.Value.To);
     }
 }
