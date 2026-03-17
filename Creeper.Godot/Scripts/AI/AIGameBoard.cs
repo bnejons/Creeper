@@ -7,133 +7,141 @@ using System.Threading.Tasks;
 
 public partial class AIGameBoard : GameBoard
 {
-    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-    int AIPlayer;
+	int AIPlayer;
 
-    Label AILoadingLabel;
+	Label AILoadingLabel;
 
-    public override void _Ready()
-    {
-        _game = new Game();
+	public override void _Ready()
+	{
+		_game = new Game();
 
-        AIPlayer = 1;
+		AIPlayer = 1;
 
-        AILoadingLabel = GetNode<Label>("Label");
-        AILoadingLabel.Visible = false;
+		AILoadingLabel = GetNode<Label>("Label");
+		AILoadingLabel.Visible = false;
 
-        if (HolesLayer == null)
-            HolesLayer = GetNode<TileMapLayer>("Holes");
+		if (HolesLayer == null)
+			HolesLayer = GetNode<TileMapLayer>("Holes");
 
-        if (TilesLayer == null)
-            TilesLayer = GetNode<TileMapLayer>("Tiles");
+		if (TilesLayer == null)
+			TilesLayer = GetNode<TileMapLayer>("Tiles");
 
-        HolesLayer.ZAsRelative = false;
-        HolesLayer.ZIndex = HolesLayerZIndex;
+		HolesLayer.ZAsRelative = false;
+		HolesLayer.ZIndex = HolesLayerZIndex;
 
-        BuildOctagonMapsFromTilesLayer();
-        RefreshOctagonTilesFromGame();
+		BuildOctagonMapsFromTilesLayer();
+		RefreshOctagonTilesFromGame();
 
-        BuildHoleMaps();
-        SpawnPinsFromGameState();
+		BuildHoleMaps();
+		SpawnPinsFromGameState();
 
-        if (UndoButton != null)
-            UndoButton.Pressed += OnUndoPressed;
+		if (UndoButton != null)
+			UndoButton.Pressed += OnUndoPressed;
 
-        if (MainMenuButton != null)
-            MainMenuButton.Pressed += OnMainMenuPressed;
+		if (MainMenuButton != null)
+			MainMenuButton.Pressed += OnMainMenuPressed;
 
-        _game.MoveExecuted += MakeMove;
+		_game.MoveExecuted += MakeMove;
 
-        UpdateGameOverState();
-        UpdateUndoButtonState();
+		UpdateGameOverState();
+		UpdateUndoButtonState();
 
-        if(_game.State.ActivePlayer == AIPlayer)
-        {
-            MakeAIMove();
-        }
-    }
+		if(_game.State.ActivePlayer == AIPlayer)
+		{
+			MakeAIMove();
+		}
+		
+		_pauseMenu = GetNode<Control>("UI/PauseMenu");
+		
+		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
 
-    public override void OnHoleClicked(int holeIndex)
-    {
+		resume.Pressed += OnResumePressed;
+		mainMenuPause.Pressed += OnMainMenuPausePressed;
+	}
 
-        // If no selection yet, only allow selecting a hole with a pin
-        if (_selectedFrom == null)
-        {
-            if (!PinAtHole(holeIndex))
-                return;
+	public override void OnHoleClicked(int holeIndex)
+	{
 
-            if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
-                return;
+		// If no selection yet, only allow selecting a hole with a pin
+		if (_selectedFrom == null)
+		{
+			if (!PinAtHole(holeIndex))
+				return;
 
-            if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
-                return;
+			if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
+				return;
 
-            _selectedFrom = holeIndex;
-            HighlightFrom(holeIndex);
-            return;
-        }
+			if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
+				return;
 
-        // Click same hole again -> cancel selection
-        if (_selectedFrom == holeIndex)
-        {
-            _selectedFrom = null;
-            ClearHighlights();
-            return;
-        }
+			_selectedFrom = holeIndex;
+			HighlightFrom(holeIndex);
+			return;
+		}
 
-        // Attempt move
-        var result = _game.Move(_selectedFrom.Value, holeIndex);
+		// Click same hole again -> cancel selection
+		if (_selectedFrom == holeIndex)
+		{
+			_selectedFrom = null;
+			ClearHighlights();
+			return;
+		}
 
-        if (!result.Success)
-        {
-            GD.Print($"Illegal move: {result.Reason}");
-            HighlightIllegal(holeIndex);
-            return; // keep FROM selected so user can try again
-        }
+		// Attempt move
+		var result = _game.Move(_selectedFrom.Value, holeIndex);
 
-        // MakeMove will be called automatically via _game.MoveExecuted event
-    }
+		if (!result.Success)
+		{
+			GD.Print($"Illegal move: {result.Reason}");
+			HighlightIllegal(holeIndex);
+			return; // keep FROM selected so user can try again
+		}
 
-    public override async void MakeMove(int fromHole, int toHole)
-    {
-        // Animate the moved pin (based on new state)
-        await AnimateMove(fromHole, toHole);
+		// MakeMove will be called automatically via _game.MoveExecuted event
+	}
 
-        // Clear selection
-        _selectedFrom = null;
-        ClearHighlights();
+	public override async void MakeMove(int fromHole, int toHole)
+	{
+		// Animate the moved pin (based on new state)
+		await AnimateMove(fromHole, toHole);
 
-        // Ensure view matches truth (captures, etc.)
-        RefreshBoardFromGame();
-        RefreshOctagonTilesFromGame();
+		// Clear selection
+		_selectedFrom = null;
+		ClearHighlights();
 
-        if (_game.State.Phase == Phase.Playing && _game.CheckWin())
-        {
-            _game.State.Phase = Phase.GameOver;
-            _game.State.EndReason = "WinConditionMet";
-        }
+		// Ensure view matches truth (captures, etc.)
+		RefreshBoardFromGame();
+		RefreshOctagonTilesFromGame();
 
-        UpdateGameOverState();
-        UpdateUndoButtonState();
+		if (_game.State.Phase == Phase.Playing && _game.CheckWin())
+		{
+			_game.State.Phase = Phase.GameOver;
+			_game.State.EndReason = "WinConditionMet";
+		}
 
-        if(_game.State.ActivePlayer == AIPlayer)
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            MakeAIMove();
-        }
-    }
+		UpdateGameOverState();
+		UpdateUndoButtonState();
 
-    private async void MakeAIMove()
-    {
-        AILoadingLabel.Visible = true;
-        if (_game.State.Phase == Phase.Playing)
-        {
-            var difficulty = GetNode<GameData>("../GameData").Difficulty;
-            var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
-            _game.Move(move.Value.From,move.Value.To);
-        }
-        AILoadingLabel.Visible = false;
+		if(_game.State.ActivePlayer == AIPlayer)
+		{
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			MakeAIMove();
+		}
+	}
 
-    }
+	private async void MakeAIMove()
+	{
+		AILoadingLabel.Visible = true;
+		if (_game.State.Phase == Phase.Playing)
+		{
+			var difficulty = GetNode<GameData>("../GameData").Difficulty;
+			var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
+			_game.Move(move.Value.From,move.Value.To);
+		}
+		AILoadingLabel.Visible = false;
+
+	}
 }

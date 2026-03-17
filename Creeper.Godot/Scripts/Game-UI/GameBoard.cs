@@ -51,6 +51,9 @@ public partial class GameBoard : Node2D
     private Pin? _selectedPin = null;
     private bool _gameOverAnnounced = false;
 
+    protected Control _pauseMenu;
+    protected bool _isPaused = false;
+
     public override void _Ready()
     {
         _game = new Game();
@@ -80,6 +83,14 @@ public partial class GameBoard : Node2D
 
         UpdateGameOverState();
         UpdateUndoButtonState();
+
+        _pauseMenu = GetNode<Control>("UI/PauseMenu");
+
+        var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+        var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+        resume.Pressed += OnResumePressed;
+        mainMenuPause.Pressed += OnMainMenuPausePressed;
     }
 
     protected void OnUndoPressed()
@@ -97,6 +108,19 @@ public partial class GameBoard : Node2D
 
     public virtual void OnMainMenuPressed()
     {
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+    }
+
+    protected void OnResumePressed()
+    {
+        TogglePause();
+    }
+
+    protected void OnMainMenuPausePressed()
+    {
+        GetTree().Paused = false;
+        _isPaused = false;
+
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
@@ -205,7 +229,13 @@ public partial class GameBoard : Node2D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (_game.State.Phase != Phase.Playing)
+        if (e.IsActionPressed("ui_cancel"))
+        {
+            TogglePause();
+            return;
+        }
+
+        if (_game.State.Phase != Phase.Playing || _isPaused)
             return;
 
         if (e is not InputEventMouseButton mb || !mb.Pressed || mb.ButtonIndex != MouseButton.Left)
@@ -661,4 +691,14 @@ public partial class GameBoard : Node2D
     }
 
     protected void HighlightIllegal(int holeIndex) { }
+
+    private void TogglePause()
+    {
+        _isPaused = !_isPaused;
+
+        GetTree().Paused = _isPaused;
+
+        if (_pauseMenu != null)
+            _pauseMenu.Visible = _isPaused;
+    }
 }
