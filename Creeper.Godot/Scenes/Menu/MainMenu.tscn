@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://b07bs3ptdb3mb"]
+[gd_scene load_steps=7 format=3 uid="uid://b07bs3ptdb3mb"]
 
 [ext_resource type="Script" uid="uid://bn8y2vft3up6c" path="res://Scripts/Menu/MainMenu.cs" id="1_mj0i0"]
 [ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_35riq"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_35riq"]
+[ext_resource type="FontFile" uid="uid://drexl6ksbs1tr" path="res://Assets/Halo.ttf" id="4_p4pvn"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_p4pvn"]
 font = ExtResource("3_35riq")
@@ -135,6 +136,7 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Center/MenuPanel/Margins/Pages/MainPage"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_p4pvn")
 theme_override_font_sizes/font_size = 55
 text = "GRIDLOCK"
 label_settings = SubResource("LabelSettings_s3ie0")
