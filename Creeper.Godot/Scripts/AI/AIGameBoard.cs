@@ -4,6 +4,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Threading;
 using System.Threading.Tasks;
 
 public partial class AIGameBoard : GameBoard
@@ -70,6 +71,8 @@ public partial class AIGameBoard : GameBoard
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
+
+		ShowHint();
 	}
 
 	public override void OnHoleClicked(int holeIndex)
@@ -103,8 +106,6 @@ public partial class AIGameBoard : GameBoard
 		// Attempt move
 		var result = _game.Move(_selectedFrom.Value, holeIndex);
 
-        HintText.Visible = false;
-
         // MakeMove will be called automatically via _game.MoveExecuted event
     }
 
@@ -124,6 +125,8 @@ public partial class AIGameBoard : GameBoard
 		// Ensure view matches truth (captures, etc.)
 		RefreshBoardFromGame();
 		RefreshOctagonTilesFromGame();
+
+		ShowHint();
 
 		if (_game.State.Phase == Phase.Playing && _game.CheckWin())
 		{
@@ -154,11 +157,19 @@ public partial class AIGameBoard : GameBoard
     private async void HintMove()
     {
         //var difficulty = GetNode<GameData>("../GameData").Difficulty;
-        var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
-        if (move.HasValue) {
-            HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
-            HintText.Visible = true;
-        }
+        HintText.Visible = true;
         //_game.Move(move.Value.From,move.Value.To);
     }
+
+	public async void ShowHint()
+	{
+		Hint.Visible = false;
+        HintText.Visible = false;
+        var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+		if (move.HasValue) {
+			await Task.Run(()=> Thread.Sleep(10000));
+            HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
+        }
+		Hint.Visible = true;
+	}
 }
