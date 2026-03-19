@@ -19,14 +19,19 @@ public partial class MultiplayerBoard : GameBoard
 
     
 	private bool myTurn = false;
-    private string USERNAME = MultiplayerManager.Instance.USERNAME;
-    // private string USERNAME = "test";
+    private bool firstPlayer = false; // To determine who is who, first player will be Host default
+    // private string USERNAME = MultiplayerManager.Instance.USERNAME;
+    private string USERNAME = "Guesttest"; // For testing purposes obviously
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
     private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
 
 	public override void _Ready()
     {
+        // REmove thissss
+        greenPlayer.Text = USERNAME;
+        purplePlayer.Text = USERNAME;
+
         _game = new Game();
 
         if (HolesLayer == null)
@@ -44,8 +49,9 @@ public partial class MultiplayerBoard : GameBoard
         BuildHoleMaps();
         SpawnPinsFromGameState();
 
-        if (UndoButton != null)
-            UndoButton.Pressed += OnUndoPressed;
+        //-------------------MULTIPLAYER--------------------//
+        UndoButton.QueueFree();
+        //--------------------------------------------------//
 
         if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
@@ -61,9 +67,21 @@ public partial class MultiplayerBoard : GameBoard
         UpdateGameOverState();
         UpdateUndoButtonState();
 
+        //----------------------------UI----------------------------------//
+        // _pauseMenu = GetNode<Control>("UI/PauseMenu");
+
+        // var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+        // var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+        // resume.Pressed += OnResumePressed;
+        // mainMenuPause.Pressed += OnMainMenuPressed; // OnMainMenuPausePressed;
+        //----------------------------------------------------------------//
+
+
         //-------------------MULTIPLAYER--------------------//
         if (Multiplayer.IsServer()) { // Host goes first
 			myTurn = true;
+            firstPlayer = true;
 			GD.Print("Your turn");
             // greenPlayer.Text = USERNAME;// Set Green name 
             Rpc("SendUsernames", USERNAME);
@@ -71,6 +89,8 @@ public partial class MultiplayerBoard : GameBoard
 		}
 
         quitDialog.Confirmed += OnQuitConfirmed;
+
+        UpdateUsernameUI(); 
 
         //--------------------------------------------------//
     }
@@ -86,6 +106,53 @@ public partial class MultiplayerBoard : GameBoard
             purplePlayer.Text = USERNAME; // client
             Rpc("SendUsernames", USERNAME);
         }
+    }
+
+    // ChatGpt helped me come up with the overrides to be able to dynamically change the RichTextLabel
+    // The outline is not working, but the size is and it looks good enough for now I feel. 
+    private void UpdateUsernameUI() { 
+        GD.Print("Updated usernames");
+        if (firstPlayer) { // If true, we're green
+            GD.Print("We're Green");
+            if (myTurn) {
+                GD.Print("Our turn");
+                purplePlayer.AddThemeFontSizeOverride("normal_font_size", 20);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 1); 
+                // purplePlayer.PushOutlineSize(0);
+                greenPlayer.AddThemeFontSizeOverride("normal_font_size", 25);
+                // greenPlayer.AddThemeConstantOverride("font_outline_size", 5);
+                // greenPlayer.PushOutlineSize(5);
+            }
+            else {
+                GD.Print("Not our turn");
+                purplePlayer.AddThemeFontSizeOverride("normal_font_size", 25);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 5); 
+                // purplePlayer.PushOutlineSize(5);
+                greenPlayer.AddThemeFontSizeOverride("normal_font_size", 20);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 1); 
+                // greenPlayer.PushOutlineSize(0);
+            }
+        }
+        else { // We are purple
+            if (myTurn) {
+                purplePlayer.AddThemeFontSizeOverride("normal_font_size", 25);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 5); 
+                // purplePlayer.PushOutlineSize(5);
+                greenPlayer.AddThemeFontSizeOverride("normal_font_size", 20);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 1); 
+                // greenPlayer.PushOutlineSize(0);
+            }
+            else {
+                purplePlayer.AddThemeFontSizeOverride("normal_font_size", 20);
+                // purplePlayer.AddThemeConstantOverride("font_outline_size", 1); 
+                // purplePlayer.PushOutlineSize(0);
+                greenPlayer.AddThemeFontSizeOverride("normal_font_size", 25);
+                // greenPlayer.AddThemeConstantOverride("font_outline_size", 5);
+                // greenPlayer.PushOutlineSize(5);
+            }
+        }
+        purplePlayer.AddThemeColorOverride("font_outline_color", Colors.White);
+        greenPlayer.AddThemeColorOverride("font_outline_color", Colors.White);
     }
 
 	private void OnSendButtonPressed() {
@@ -162,16 +229,18 @@ public partial class MultiplayerBoard : GameBoard
         }
 
         UpdateGameOverState();
-        UpdateUndoButtonState();
+        // UpdateUndoButtonState();
 
-        //-----------------Multiplayer Additions----------------------//
+    //-----------------Multiplayer Additions----------------------//
         if (myTurn) {
-             Rpc("SendMove", fromHole, toHole);
+            Rpc("SendMove", fromHole, toHole);
             myTurn = false;
         }
         else {
             myTurn = true;
         }
+        GD.Print("About to call UpdateUsernameUI");
+        UpdateUsernameUI();
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer)]

@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3 uid="uid://8mbrdlxcay1a"]
+[gd_scene load_steps=7 format=3 uid="uid://8mbrdlxcay1a"]
 
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
 [ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="1_pgm7p"]
@@ -7,6 +7,9 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4385f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ot3q4"]
+bg_color = Color(0.105882354, 0.1882353, 0.27450982, 1)
 
 [node name="MultiplayerBoard" type="Node2D"]
 
@@ -23,7 +26,7 @@ texture = ExtResource("1_pgm7p")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer", "quitDialog") instance=ExtResource("1_4nme5")]
+[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer", "quitDialog", "MainMenuButton") instance=ExtResource("1_4nme5")]
 position = Vector2(-111, 29)
 script = ExtResource("2_pgm7p")
 SendButton = NodePath("../Send")
@@ -32,6 +35,7 @@ Messages = NodePath("../Messages")
 greenPlayer = NodePath("../GreenName")
 purplePlayer = NodePath("../PurpleName")
 quitDialog = NodePath("../ConfirmationDialog")
+MainMenuButton = NodePath("../QuitToMainMenu")
 
 [node name="Send" type="Button" parent="."]
 offset_left = 1066.0
@@ -63,7 +67,11 @@ offset_top = 145.0
 offset_right = 234.0
 offset_bottom = 189.0
 theme_override_colors/default_color = Color(0.5647059, 0.94509804, 0.42352942, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
+text = "test"
 horizontal_alignment = 2
 
 [node name="PurpleName" type="RichTextLabel" parent="."]
@@ -71,8 +79,12 @@ offset_left = 686.0
 offset_top = 149.0
 offset_right = 893.0
 offset_bottom = 193.0
-theme_override_colors/default_color = Color(0.5372549, 0.4392157, 0.8666667, 1)
+theme_override_colors/default_color = Color(0.52156866, 0.42352942, 0.84313726, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
+text = "test"
 
 [node name="ConfirmationDialog" type="ConfirmationDialog" parent="."]
 oversampling_override = 1.0
@@ -80,3 +92,11 @@ title = "Quit and Return?"
 initial_position = 2
 size = Vector2i(300, 150)
 ok_button_text = "Return to Main Menu"
+
+[node name="QuitToMainMenu" type="Button" parent="."]
+offset_left = 997.0
+offset_top = 1.0
+offset_right = 1152.0
+offset_bottom = 45.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_ot3q4")
+text = "EXIT MATCH"
