@@ -55,6 +55,7 @@ public partial class AIGameBoard : GameBoard
 			MainMenuButton.Pressed += OnMainMenuPressed;
 
 		_game.MoveExecuted += MakeMove;
+        _game.MoveComplete += ShowHint;
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
@@ -167,7 +168,7 @@ public partial class AIGameBoard : GameBoard
         HintText.Visible = false;
         var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
 		if (move.HasValue) {
-			await Task.Run(()=> Thread.Sleep(10000));
+			await Task.Run(()=> Thread.Sleep(10000)); //Need to cancel this when a move is made
             HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
         }
 		Hint.Visible = true;
