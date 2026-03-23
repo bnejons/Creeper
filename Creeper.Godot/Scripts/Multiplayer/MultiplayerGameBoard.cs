@@ -134,6 +134,9 @@ public partial class MultiplayerGameBoard : Node2D
 			_isPaused = false;
 			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
 		};
+		
+		var pauseButton = GetNode<Button>("PauseButton");
+		pauseButton.Pressed += TogglePause;
 	}
 	
 private void TogglePause()

@@ -93,6 +93,9 @@ public partial class AIGameBoard : GameBoard
 		};
 
 		ShowHint();
+		
+		var pauseButton = GetNode<Button>("PauseButton");
+		pauseButton.Pressed += TogglePause;
 	}
 
 	public override void OnHoleClicked(int holeIndex)

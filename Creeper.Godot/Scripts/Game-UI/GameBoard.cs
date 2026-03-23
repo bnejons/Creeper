@@ -108,6 +108,9 @@ public partial class GameBoard : Node2D
 			_isPaused = false;
 			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
 		};
+		
+		var pauseButton = GetNode<Button>("PauseButton");
+		pauseButton.Pressed += TogglePause;
 	}
 
 	protected void OnUndoPressed()
@@ -711,7 +714,7 @@ public partial class GameBoard : Node2D
 
 	protected void HighlightIllegal(int holeIndex) { }
 
-	private void TogglePause()
+	protected void TogglePause()
 	{
 		_isPaused = !_isPaused;
 
