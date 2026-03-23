@@ -13,28 +13,30 @@ public partial class AIGameBoard : GameBoard
 
 	int AIPlayer;
 
-    Label AILoadingLabel;
-    Button Hint;
-    Label HintText;
+	Label AILoadingLabel;
+	Button Hint;
+	Label HintText;
 
 
 	public override void _Ready()
 	{
+		base._Ready();
+		
 		_game = new Game();
 
 		AIPlayer = 1;
 
-        AILoadingLabel = GetNode<Label>("Loading");
-        AILoadingLabel.Visible = false;
+		AILoadingLabel = GetNode<Label>("Loading");
+		AILoadingLabel.Visible = false;
 
-        Hint = GetNode<Button>("Hint");
+		Hint = GetNode<Button>("Hint");
 
-        HintText = GetNode<Label>("HintText");
-        HintText.Visible = false;
+		HintText = GetNode<Label>("HintText");
+		HintText.Visible = false;
 
 
-        if (HolesLayer == null)
-            HolesLayer = GetNode<TileMapLayer>("Holes");
+		if (HolesLayer == null)
+			HolesLayer = GetNode<TileMapLayer>("Holes");
 
 		if (TilesLayer == null)
 			TilesLayer = GetNode<TileMapLayer>("Tiles");
@@ -55,7 +57,7 @@ public partial class AIGameBoard : GameBoard
 			MainMenuButton.Pressed += OnMainMenuPressed;
 
 		_game.MoveExecuted += MakeMove;
-        _game.MoveComplete += ShowHint;
+		_game.MoveComplete += ShowHint;
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
@@ -72,6 +74,23 @@ public partial class AIGameBoard : GameBoard
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
+		
+		var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
+		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+		restartGameOver.Pressed += () =>
+		{
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ReloadCurrentScene();
+		};
+
+		mainMenuGameOver.Pressed += () =>
+		{
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+		};
 
 		ShowHint();
 	}
@@ -107,70 +126,65 @@ public partial class AIGameBoard : GameBoard
 		// Attempt move
 		var result = _game.Move(_selectedFrom.Value, holeIndex);
 
-        // MakeMove will be called automatically via _game.MoveExecuted event
-    }
+		// MakeMove will be called automatically via _game.MoveExecuted event
+	}
 
-    public override async void MakeMove(int fromHole, int toHole)
-    {
-        // Clear selection
-        _selectedFrom = null;
-        ClearHighlights();
+	public override async void MakeMove(int fromHole, int toHole)
+	{
+		// Clear selection
+		_selectedFrom = null;
+		ClearHighlights();
 
-        // Animate the moved pin (based on new state)
-        await AnimateMove(fromHole, toHole);
+		// Animate the moved pin (based on new state)
+		await AnimateMove(fromHole, toHole);
 
-        // Ensure view matches truth (captures, etc.)
-        RefreshBoardFromGame();
-        RefreshOctagonTilesFromGame();
+		// Ensure view matches truth (captures, etc.)
+		RefreshBoardFromGame();
+		RefreshOctagonTilesFromGame();
 
 		// Ensure view matches truth (captures, etc.)
 		RefreshBoardFromGame();
 		RefreshOctagonTilesFromGame();
 
 		ShowHint();
+		
+		UpdateGameOverState();
 
-		if (_game.State.Phase == Phase.Playing && _game.CheckWin())
+		if (_game.State.Phase == Phase.Playing && _game.State.ActivePlayer == AIPlayer)
 		{
-			_game.State.Phase = Phase.GameOver;
-			_game.State.EndReason = "WinConditionMet";
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			MakeAIMove();
 		}
+	}
 
+	private async void MakeAIMove()
+	{
+		AILoadingLabel.Visible = true;
+		if (_game.State.Phase == Phase.Playing)
+		{
+			var difficulty = GetNode<GameData>("../GameData").Difficulty;
+			var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
+			_game.Move(move.Value.From,move.Value.To);
+		}
+		AILoadingLabel.Visible = false;
+	}
 
-        if(_game.State.ActivePlayer == AIPlayer)
-        {
-            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            MakeAIMove();
-        }
-    }
-
-    private async void MakeAIMove()
-    {
-        AILoadingLabel.Visible = true;
-        if (_game.State.Phase == Phase.Playing)
-        {
-            var difficulty = GetNode<GameData>("../GameData").Difficulty;
-            var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
-            _game.Move(move.Value.From,move.Value.To);
-        }
-        AILoadingLabel.Visible = false;
-    }
-
-    private async void HintMove()
-    {
-        //var difficulty = GetNode<GameData>("../GameData").Difficulty;
-        HintText.Visible = true;
-        //_game.Move(move.Value.From,move.Value.To);
-    }
+	private async void HintMove()
+	{
+		//var difficulty = GetNode<GameData>("../GameData").Difficulty;
+		HintText.Visible = true;
+		//_game.Move(move.Value.From,move.Value.To);
+	}
 
 	public async void ShowHint()
 	{
 		Hint.Visible = false;
-        HintText.Visible = false;
-        var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+		HintText.Visible = false;
+		var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
 		if (move.HasValue) {
 			await Task.Run(()=> Thread.Sleep(10000)); //Need to cancel this when a move is made
-            HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
-        }
+			HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
+		}
 		Hint.Visible = true;
 	}
 }

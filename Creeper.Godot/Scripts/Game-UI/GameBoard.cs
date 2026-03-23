@@ -91,6 +91,23 @@ public partial class GameBoard : Node2D
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
+		
+		var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
+		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+		restartGameOver.Pressed += () =>
+		{
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ReloadCurrentScene();
+		};
+
+		mainMenuGameOver.Pressed += () =>
+		{
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+		};
 	}
 
 	protected void OnUndoPressed()
@@ -337,6 +354,8 @@ public partial class GameBoard : Node2D
 			return;
 
 		_gameOverAnnounced = true;
+		
+		ShowGameOverMenu();
 
 		if (_game.State.EndReason == "WinConditionMet" && _game.State.WinnerPlayer.HasValue)
 		{
@@ -700,5 +719,26 @@ public partial class GameBoard : Node2D
 
 		if (_pauseMenu != null)
 			_pauseMenu.Visible = _isPaused;
+	}
+	
+		private void ShowGameOverMenu()
+	{
+		var menu = GetNode<Control>("UI/GameOverMenu");
+		var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");
+
+		if (_game.State.WinnerPlayer.HasValue)
+		{
+			string winner = _game.State.WinnerPlayer.Value == 0 ? "Player 1" : "Player 2";
+			label.Text = $"{winner} Wins!";
+		}
+		else
+		{
+			label.Text = "Draw!";
+		}
+
+
+		menu.Visible = true;
+		GetTree().Paused = true;
+		_isPaused = true;
 	}
 }
