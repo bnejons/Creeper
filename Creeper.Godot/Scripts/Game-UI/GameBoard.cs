@@ -724,7 +724,7 @@ public partial class GameBoard : Node2D
 			_pauseMenu.Visible = _isPaused;
 	}
 	
-		private void ShowGameOverMenu()
+		public virtual void ShowGameOverMenu()
 	{
 		var menu = GetNode<Control>("UI/GameOverMenu");
 		var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");

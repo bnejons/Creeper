@@ -19,18 +19,23 @@ public partial class MultiplayerBoard : GameBoard
 
 	
 	private bool myTurn = false;
-	private bool firstPlayer = false; // To determine who is who, first player will be Host default
-	// private string USERNAME = MultiplayerManager.Instance.USERNAME;
-	private string USERNAME = "Guesttest"; // For testing purposes obviously
+	private static bool firstPlayer = false; // To determine who is who, first player will be Host default
+    private static string boogey = "no winner yet";
+    private static bool firstGame = true; // Determine if host goes first, or we change it dynamically
+
+	private string USERNAME = MultiplayerManager.Instance.USERNAME;
+	// private string USERNAME = "Guesttest"; // For testing purposes obviously
+
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 	private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
+    private bool ThisPlayerReady = false; // Set to true if we select rematch
+    private bool OtherPlayerReady = false; // Set to true if other player want's to rematch
 
 	public override void _Ready()
 	{
-		// REmove thissss
-		greenPlayer.Text = USERNAME;
-		purplePlayer.Text = USERNAME;
+        GetTree().Paused = false; // So restarting the game works
+        GD.Print($"{boogey} won the previous game");
 
 		_game = new Game();
 
@@ -75,18 +80,36 @@ public partial class MultiplayerBoard : GameBoard
 
 		// resume.Pressed += OnResumePressed;
 		// mainMenuPause.Pressed += OnMainMenuPressed; // OnMainMenuPausePressed;
+
+        var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
+		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
+
 		//----------------------------------------------------------------//
 
 
 		//-------------------MULTIPLAYER--------------------//
-		if (Multiplayer.IsServer()) { // Host goes first
-			myTurn = true;
-			firstPlayer = true;
-			GD.Print("Your turn");
-			// greenPlayer.Text = USERNAME;// Set Green name 
-			Rpc("SendUsernames", USERNAME);
-			
-		}
+
+        restartGameOver.Pressed += RestartGame; 
+        mainMenuGameOver.Pressed += LeaveGameOver;
+
+        if (firstGame) { // Only called on the very first match, on rematch this is false
+            if (Multiplayer.IsServer()) { // Host goes first
+                myTurn = true;
+                firstPlayer = true;
+                GD.Print("Your turn");
+                // greenPlayer.Text = USERNAME;// Set Green name 
+                Rpc("SendUsernames", USERNAME);
+            }
+        }
+        else {
+            firstPlayer = !firstPlayer; 
+            GD.Print("Switching first player, this is a rematch");
+            if (firstPlayer) {
+                myTurn = true;
+                Rpc("SendUsernames", USERNAME);
+            }
+        }
+		
 
 		quitDialog.Confirmed += OnQuitConfirmed;
 
@@ -97,16 +120,64 @@ public partial class MultiplayerBoard : GameBoard
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
 	private void SendUsernames(string usr) {
-		if (Multiplayer.IsServer()) {
-			purplePlayer.Text = usr; // client
-			greenPlayer.Text = USERNAME; // host
+		if (firstPlayer) { // Green is first
+			purplePlayer.Text = usr; 
+			greenPlayer.Text = USERNAME; 
 		}
 		else {
-			greenPlayer.Text = usr; // host
-			purplePlayer.Text = USERNAME; // client
+			greenPlayer.Text = usr; 
+			purplePlayer.Text = USERNAME; 
 			Rpc("SendUsernames", USERNAME);
 		}
 	}
+
+    private void LeaveGameOver() {
+        // Disconnect
+        // Go to main menu
+        OnQuitConfirmed();
+    }
+
+    private void RestartGame() {
+        GD.Print("Restarting Game");
+
+        // Set us ready on our machine and peer's machine
+        ThisPlayerReady = true;
+        // RPC call
+        Rpc("ReadyForRematch");
+
+        // Remove from UI
+		var menu = GetNode<Control>("UI/GameOverMenu");
+        menu.Visible = false;
+
+        // Confirm both players want to rematch
+        if (OtherPlayerReady && ThisPlayerReady) {
+            // Reload the scene?
+            GetTree().Paused = false;
+            firstGame = false;
+			GetTree().ReloadCurrentScene();
+
+        }
+        else {
+            // Update display to say waiting for other player
+
+        }
+        
+        // Host becomes purple player, Client becomes green
+        // Set Client to be the one who goes first
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void ReadyForRematch() {
+        GD.Print("Other player wants a rematch");
+        OtherPlayerReady = true;
+        if (ThisPlayerReady && OtherPlayerReady) {
+            // Reload the scene?
+            GetTree().Paused = false;
+            firstGame = false;
+			GetTree().ReloadCurrentScene();
+
+        }
+    }
 
 	// ChatGpt helped me come up with the overrides to be able to dynamically change the RichTextLabel
 	// The outline is not working, but the size is and it looks good enough for now I feel. 
@@ -223,7 +294,7 @@ public partial class MultiplayerBoard : GameBoard
 		RefreshOctagonTilesFromGame();
 
 		if (_game.State.Phase == Phase.Playing && _game.CheckWin())
-		{
+		{    
 			_game.State.Phase = Phase.GameOver;
 			_game.State.EndReason = "WinConditionMet";
 		}
@@ -267,5 +338,27 @@ public partial class MultiplayerBoard : GameBoard
 		GD.Print("Opponent has forfeited, you win!");
 		// Display victory screen? Accept Dialog? 
 		GetTree().ChangeSceneToFile(CONNECT_SCENE); // Return back to Connect Scene
+	}
+
+    public override void ShowGameOverMenu()
+	{
+		var menu = GetNode<Control>("UI/GameOverMenu");
+		var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");
+
+		if (_game.State.WinnerPlayer.HasValue)
+		{
+			string winner = _game.State.WinnerPlayer.Value == 0 ? $"{greenPlayer.Text}" : $"{purplePlayer.Text}"; // 0 is P1 (green), 1 is P2 (purple)
+			label.Text = $"{winner} Wins!";
+            boogey = winner;
+		}
+		else
+		{
+			label.Text = "Draw!";
+		}
+
+
+		menu.Visible = true;
+		GetTree().Paused = true;
+		_isPaused = true;
 	}
 }
