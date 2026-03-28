@@ -66,8 +66,7 @@ public partial class Connect : Node
 
 
 	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
+	public override void _Ready() {
         Multiplayer.PeerConnected += OnPlayerConnected; // Someone connects to me
         Multiplayer.ConnectedToServer += OnConnectOk; // I (client) connected to host
 

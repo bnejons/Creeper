@@ -17,14 +17,21 @@ public partial class MultiplayerBoard : GameBoard
 
 	[Export] public ConfirmationDialog quitDialog = default!;
 
+    [Export] public WhosTurnLabel turnLabel; 
+
+    [Export] public Label notificationLabel;
+    [Export] public Control notificationControl; 
+    [Export] public Button notificationButton;
+    [Export] public Control fullScreenControl;
+
 	
 	private bool myTurn = false;
 	private static bool firstPlayer = false; // To determine who is who, first player will be Host default
     private static string boogey = "no winner yet";
     private static bool firstGame = true; // Determine if host goes first, or we change it dynamically
 
-	private string USERNAME = MultiplayerManager.Instance.USERNAME;
-	// private string USERNAME = "Guesttest"; // For testing purposes obviously
+	// private string USERNAME = MultiplayerManager.Instance.USERNAME;
+	private string USERNAME = "Guesttest"; // For testing purposes obviously
 
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 	private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
@@ -97,6 +104,7 @@ public partial class MultiplayerBoard : GameBoard
                 myTurn = true;
                 firstPlayer = true;
                 GD.Print("Your turn");
+                PlayTurnAnimation();
                 // greenPlayer.Text = USERNAME;// Set Green name 
                 Rpc("SendUsernames", USERNAME);
             }
@@ -112,6 +120,9 @@ public partial class MultiplayerBoard : GameBoard
 		
 
 		quitDialog.Confirmed += OnQuitConfirmed;
+        Multiplayer.PeerDisconnected += OnPlayerDisconnected; // Handle disconnects 
+        notificationButton.Pressed += OnNotiicationButtonPressed; // Return to menu after notifications
+
 
 		UpdateUsernameUI(); 
 
@@ -130,6 +141,63 @@ public partial class MultiplayerBoard : GameBoard
 			Rpc("SendUsernames", USERNAME);
 		}
 	}
+
+    private void OnPlayerDisconnected(long id) {
+        GD.Print("Player disconnected from me");
+        if (Multiplayer.MultiplayerPeer != null) {
+            Disconnect();
+        }   
+
+        var name = "opponent"; 
+
+        if (firstPlayer) {
+            name = purplePlayer.Text;
+        }
+        else {
+            name = greenPlayer.Text;
+        }
+
+        DisplayNotification($"{name} has disconnected");
+    }
+
+    private void Disconnect() {
+        GD.Print("I'm disconnecting");
+        if (Multiplayer.MultiplayerPeer != null) {
+            Multiplayer.MultiplayerPeer.Close();
+            Multiplayer.MultiplayerPeer = null;
+        }
+    }
+
+    public void DisplayNotification(string note) {
+        fullScreenControl.Visible = true;
+        fullScreenControl.MouseFilter = Control.MouseFilterEnum.Stop;
+        notificationControl.Visible = true;
+        notificationLabel.Text = note;
+    }
+
+    private void OnNotiicationButtonPressed() {
+		GetTree().ChangeSceneToFile(CONNECT_SCENE); 
+    }
+    
+	// Learned how tween works from this wiki -- https://docs.godotengine.org/en/stable/classes/class_tween.html#class-tween-method-bind-node
+	// ChatGPT also helped create this function to move a label across the screen
+    public void PlayTurnAnimation()
+    {
+        // Reset starting position (off-screen left for example)
+        turnLabel.Position = new Vector2(-300, Position.Y);
+
+        var tween = GetTree().CreateTween();
+
+        turnLabel.Modulate = new Color(1, 1, 1, 1);
+
+        // Move across the screen
+        tween.TweenProperty(turnLabel, "position", new Vector2(300, turnLabel.Position.Y), 0.5f);
+        tween.TweenProperty(turnLabel, "position", new Vector2(325, turnLabel.Position.Y), 2.0f);
+        tween.TweenProperty(turnLabel, "position", new Vector2(950, turnLabel.Position.Y), 0.5f);
+
+        // Optional: fade out at the end
+        tween.TweenProperty(turnLabel, "modulate:a", 0.0f, 0.5f);
+    }
 
     private void LeaveGameOver() {
         // Disconnect
@@ -309,6 +377,7 @@ public partial class MultiplayerBoard : GameBoard
 		}
 		else {
 			myTurn = true;
+            PlayTurnAnimation();
 		}
 		GD.Print("About to call UpdateUsernameUI");
 		UpdateUsernameUI();
@@ -327,8 +396,9 @@ public partial class MultiplayerBoard : GameBoard
 	}
 
 	private void OnQuitConfirmed() {
+        Disconnect();
 		// Send forfeit rpc
-		Rpc("ForfeitReceived");
+		// Rpc("ForfeitReceived");
 		GetTree().ChangeSceneToFile(MAIN_MENU_SCENE); // go to main menu
 	}
 
