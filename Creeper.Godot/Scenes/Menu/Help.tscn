@@ -1,9 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://dejvmuoudbo5h"]
+[gd_scene load_steps=7 format=3 uid="uid://dejvmuoudbo5h"]
 
 [ext_resource type="Script" uid="uid://c3tkem5w28vt3" path="res://Scripts/Menu/Help.cs" id="1_1suog"]
-[ext_resource type="Texture2D" uid="uid://blsceohwfr1k0" path="res://Assets/information-technology-minimalist-blue-xk9z8h5bore5jky6.jpg" id="2_hj257"]
+[ext_resource type="Texture2D" uid="uid://dd2ib7t7qnmwg" path="res://Assets/Menus/Menu(1).png" id="2_3wew7"]
 [ext_resource type="Texture2D" uid="uid://dh4nv0x5ybtog" path="res://Assets/affd16fd5264cab9197da4cd1a996f820e601ee4.png" id="3_3wew7"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_fol1b"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3wew7"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
 
 [sub_resource type="LabelSettings" id="LabelSettings_yjxi5"]
 font = ExtResource("3_fol1b")
@@ -26,7 +29,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_hj257")
+texture = ExtResource("2_3wew7")
 expand_mode = 1
 stretch_mode = 6
 
@@ -39,8 +42,9 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(800, 500)
+custom_minimum_size = Vector2(700, 200)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_3wew7")
 
 [node name="Margins" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2

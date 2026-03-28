@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://cvpiihally6a3"]
 
 [ext_resource type="Script" uid="uid://3p3epvk8wuu2" path="res://Scripts/Menu/Settings.cs" id="1_bhyuu"]
-[ext_resource type="Texture2D" uid="uid://dv15fxi6whqt4" path="res://Assets/hi-tech-digital-circuit-board-futuristic-ai-pad-and-electrical-lines-connected-on-blue-lighting-background-vector.jpg" id="2_312i6"]
+[ext_resource type="Texture2D" uid="uid://deispcs30uopk" path="res://Assets/Menus/Small Back(1).png" id="2_lnv33"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_lnv33"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_ng16n"]
@@ -41,7 +41,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_312i6")
+texture = ExtResource("2_lnv33")
 expand_mode = 1
 stretch_mode = 6
 

@@ -53,7 +53,7 @@ public partial class GameBoard : Node2D
 
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
-
+	
 	public override void _Ready()
 	{
 		_game = new Game();

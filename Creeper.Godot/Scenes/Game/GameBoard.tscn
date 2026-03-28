@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=22 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://bedi04gtni7kr" path="res://Scenes/Game/ValidMoveHighlight.tscn" id="4_7bmm7"]
 [ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
 [ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
+[ext_resource type="PackedScene" uid="uid://c718sk34jlfox" path="res://Scenes/Game/HomeBase.tscn" id="7_0xuwn"]
+[ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="10_2urhg"]
@@ -152,7 +154,15 @@ Player2PinScene = ExtResource("3_7bmm7")
 Player1TileScene = ExtResource("5_p6xeg")
 Player2TileScene = ExtResource("6_u7cjo")
 ValidMoveHighlightScene = ExtResource("4_7bmm7")
+HomeBaseScene = ExtResource("7_0xuwn")
 UndoButton = NodePath("Undo")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = -100
+z_as_relative = false
+position = Vector2(576, 324)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("7_15aqr")
 
 [node name="Board" type="TileMapLayer" parent="."]
 position = Vector2(500, 100)
@@ -175,10 +185,10 @@ tile_map_data = PackedByteArray("AAABAAUAAQABAAAAAAABAAQAAQABAAAAAAACAAQAAQABAAA
 tile_set = SubResource("TileSet_p6xeg")
 
 [node name="Undo" type="Button" parent="."]
-offset_left = 893.0
-offset_top = 22.0
-offset_right = 982.0
-offset_bottom = 64.0
+offset_left = 831.0
+offset_top = 69.0
+offset_right = 920.0
+offset_bottom = 111.0
 text = "UNDO"
 
 [node name="PauseButton" type="Button" parent="."]
