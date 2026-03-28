@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://bedi04gtni7kr" path="res://Scenes/Game/ValidMoveHighlight.tscn" id="4_7bmm7"]
 [ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
 [ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
-[ext_resource type="PackedScene" uid="uid://c718sk34jlfox" path="res://Scenes/Game/HomeBase.tscn" id="7_0xuwn"]
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
@@ -154,7 +153,6 @@ Player2PinScene = ExtResource("3_7bmm7")
 Player1TileScene = ExtResource("5_p6xeg")
 Player2TileScene = ExtResource("6_u7cjo")
 ValidMoveHighlightScene = ExtResource("4_7bmm7")
-HomeBaseScene = ExtResource("7_0xuwn")
 UndoButton = NodePath("Undo")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

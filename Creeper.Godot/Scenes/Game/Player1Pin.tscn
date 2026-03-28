@@ -1,8 +1,9 @@
-[gd_scene load_steps=29 format=3 uid="uid://xtkksyfrx214"]
+[gd_scene load_steps=30 format=3 uid="uid://xtkksyfrx214"]
 
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
 [ext_resource type="Texture2D" uid="uid://cvbjur0877bi2" path="res://Assets/Board/GreenPin.png" id="2_6mpan"]
 [ext_resource type="Texture2D" uid="uid://dhodxcswmpvgf" path="res://Assets/Board/Pins.png" id="3_5wnyq"]
+[ext_resource type="Texture2D" uid="uid://csxi3sq7tf6as" path="res://Assets/Sprites/halo-master-chief-helmet.png" id="3_owbj0"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5wnyq"]
 atlas = ExtResource("2_6mpan")
@@ -105,10 +106,13 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5wnyq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_owbj0")
 }],
 "loop": false,
 "name": &"Default",
-"speed": 5.0
+"speed": 22.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -143,6 +147,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ulrf3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_owbj0")
 }],
 "loop": false,
 "name": &"Lower",
@@ -181,6 +188,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4jg83")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_owbj0")
 }],
 "loop": false,
 "name": &"Rise",
@@ -189,10 +199,13 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6mpan")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_owbj0")
 }],
 "loop": false,
 "name": &"Selected",
-"speed": 5.0
+"speed": 22.0
 }]
 
 [node name="Player1Pin" type="Node2D" node_paths=PackedStringArray("Sprite")]
@@ -200,5 +213,7 @@ script = ExtResource("1_7v8hk")
 Sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -30)
+scale = Vector2(0.08, 0.08)
 sprite_frames = SubResource("SpriteFrames_jvylb")
-animation = &"Selected"
+animation = &"Default"

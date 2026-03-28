@@ -1,8 +1,9 @@
-[gd_scene load_steps=29 format=3 uid="uid://ckdgkbfqpvwgh"]
+[gd_scene load_steps=30 format=3 uid="uid://ckdgkbfqpvwgh"]
 
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_vtotp"]
 [ext_resource type="Texture2D" uid="uid://0d1qoqy85v5o" path="res://Assets/Board/PurplePin.png" id="2_nm1ou"]
 [ext_resource type="Texture2D" uid="uid://dhodxcswmpvgf" path="res://Assets/Board/Pins.png" id="3_nm1ou"]
+[ext_resource type="Texture2D" uid="uid://bmch1eqk3kxe2" path="res://Assets/Sprites/HW_Logo_Covenant-removebg-preview.png" id="3_p60ol"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w6055"]
 atlas = ExtResource("2_nm1ou")
@@ -105,6 +106,9 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_w6055")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_p60ol")
 }],
 "loop": false,
 "name": &"Default",
@@ -143,6 +147,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_rpnms")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_p60ol")
 }],
 "loop": false,
 "name": &"Lower",
@@ -181,6 +188,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_r1m1o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_p60ol")
 }],
 "loop": false,
 "name": &"Rise",
@@ -189,6 +199,9 @@ animations = [{
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kxe70")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_p60ol")
 }],
 "loop": false,
 "name": &"Selected",
@@ -200,5 +213,7 @@ script = ExtResource("1_vtotp")
 Sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -30)
+scale = Vector2(0.08, 0.08)
 sprite_frames = SubResource("SpriteFrames_c8bkp")
 animation = &"Selected"
