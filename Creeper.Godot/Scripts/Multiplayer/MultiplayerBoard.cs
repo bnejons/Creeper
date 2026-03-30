@@ -99,6 +99,8 @@ public partial class MultiplayerBoard : GameBoard
         restartGameOver.Pressed += RestartGame; 
         mainMenuGameOver.Pressed += LeaveGameOver;
 
+		Message.TextSubmitted += OnEnterMessage;
+
         if (firstGame) { // Only called on the very first match, on rematch this is false
             if (Multiplayer.IsServer()) { // Host goes first
                 myTurn = true;
@@ -140,6 +142,18 @@ public partial class MultiplayerBoard : GameBoard
 			purplePlayer.Text = USERNAME; 
 			Rpc("SendUsernames", USERNAME);
 		}
+	}
+
+	private void OnEnterMessage(string s) {
+		Rpc("SendMessage", Message.Text, USERNAME);
+		Messages.Text += $"{USERNAME}: {Message.Text} \n";
+		Message.Text = "";
+		CallDeferred(nameof(Refocus));
+	}
+	// ChatGPT helped come up with this solution because of a timing issue with processing the message and then refocusing
+	private void Refocus()
+	{
+    	Message.GrabFocus();
 	}
 
     private void OnPlayerDisconnected(long id) {
@@ -297,6 +311,7 @@ public partial class MultiplayerBoard : GameBoard
 	private void OnSendButtonPressed() {
 		Rpc("SendMessage", Message.Text, USERNAME);
 		Messages.Text += $"{USERNAME}: {Message.Text} \n";
+		Message.Text = "";
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
