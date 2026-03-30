@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_vtotp"]
 [ext_resource type="Texture2D" uid="uid://0d1qoqy85v5o" path="res://Assets/Board/PurplePin.png" id="2_nm1ou"]
 [ext_resource type="Texture2D" uid="uid://dhodxcswmpvgf" path="res://Assets/Board/Pins.png" id="3_nm1ou"]
-[ext_resource type="Texture2D" uid="uid://bmch1eqk3kxe2" path="res://Assets/Sprites/HW_Logo_Covenant-removebg-preview.png" id="3_p60ol"]
+[ext_resource type="Texture2D" uid="uid://cov7o32h48d06" path="res://Assets/Sprites/canvas.png" id="3_p60ol"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_w6055"]
 atlas = ExtResource("2_nm1ou")
