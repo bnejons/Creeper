@@ -39,7 +39,6 @@ size_flags_horizontal = 4
 [node name="LocalButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_p3h7a")
 theme_override_font_sizes/font_size = 35
 text = "LOCAL"
@@ -47,14 +46,12 @@ text = "LOCAL"
 [node name="MultiplayerButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_p3h7a")
 theme_override_font_sizes/font_size = 35
 text = "MULTIPLAYER"
 
 [node name="AIModes" type="VBoxContainer" parent="."]
 layout_mode = 2
-size_flags_horizontal = 4
 
 [node name="AIButton" type="Button" parent="AIModes"]
 custom_minimum_size = Vector2(260, 48)
@@ -84,7 +81,6 @@ text = "Hard"
 [node name="ModeBackButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-size_flags_horizontal = 4
 theme_override_fonts/font = ExtResource("1_p3h7a")
 theme_override_font_sizes/font_size = 35
 text = "BACK"

@@ -21,8 +21,6 @@ public partial class AIGameBoard : GameBoard
 	public override void _Ready()
 	{
 		base._Ready();
-		
-		_game = new Game();
 
 		AIPlayer = 1;
 
@@ -34,68 +32,12 @@ public partial class AIGameBoard : GameBoard
 		HintText = GetNode<Label>("HintText");
 		HintText.Visible = false;
 
-
-		if (HolesLayer == null)
-			HolesLayer = GetNode<TileMapLayer>("Holes");
-
-		if (TilesLayer == null)
-			TilesLayer = GetNode<TileMapLayer>("Tiles");
-
-		HolesLayer.ZAsRelative = false;
-		HolesLayer.ZIndex = HolesLayerZIndex;
-
-		BuildOctagonMapsFromTilesLayer();
-		RefreshOctagonTilesFromGame();
-
-		BuildHoleMaps();
-		SpawnPinsFromGameState();
-
-		if (UndoButton != null)
-			UndoButton.Pressed += OnUndoPressed;
-
-		if (MainMenuButton != null)
-			MainMenuButton.Pressed += OnMainMenuPressed;
-
-		_game.MoveExecuted += MakeMove;
-		_game.MoveComplete += ShowHint;
-
-		UpdateGameOverState();
-		UpdateUndoButtonState();
-
 		if(_game.State.ActivePlayer == AIPlayer)
 		{
 			MakeAIMove();
 		}
-		
-		_pauseMenu = GetNode<Control>("UI/PauseMenu");
-		
-		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
-		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
-
-		resume.Pressed += OnResumePressed;
-		mainMenuPause.Pressed += OnMainMenuPausePressed;
-		
-		var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
-		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
-
-		restartGameOver.Pressed += () =>
-		{
-			GetTree().Paused = false;
-			_isPaused = false;
-			GetTree().ReloadCurrentScene();
-		};
-
-		mainMenuGameOver.Pressed += () =>
-		{
-			GetTree().Paused = false;
-			_isPaused = false;
-			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
-		};
 
 		ShowHint();
-		
-		var pauseButton = GetNode<Button>("PauseButton");
-		pauseButton.Pressed += TogglePause;
 	}
 
 	public override void OnHoleClicked(int holeIndex)
