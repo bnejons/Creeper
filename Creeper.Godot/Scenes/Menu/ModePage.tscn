@@ -1,0 +1,90 @@
+[gd_scene load_steps=3 format=3 uid="uid://dj2vvll1cts4m"]
+
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="1_p3h7a"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_p4pvn"]
+font = ExtResource("1_p3h7a")
+font_size = 64
+
+[node name="ModePage" type="VBoxContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -233.0
+offset_top = -337.5
+offset_right = 233.0
+offset_bottom = 337.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+alignment = 1
+
+[node name="ModeTitle" type="Label" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_p3h7a")
+theme_override_font_sizes/font_size = 42
+text = "CHOOSE MODE"
+label_settings = SubResource("LabelSettings_p4pvn")
+horizontal_alignment = 1
+
+[node name="ModeSpacer" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="LocalButton" type="Button" parent="."]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_p3h7a")
+theme_override_font_sizes/font_size = 35
+text = "LOCAL"
+
+[node name="MultiplayerButton" type="Button" parent="."]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_p3h7a")
+theme_override_font_sizes/font_size = 35
+text = "MULTIPLAYER"
+
+[node name="AIModes" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="AIButton" type="Button" parent="AIModes"]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_p3h7a")
+theme_override_font_sizes/font_size = 35
+text = "VS AI"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="AIModes"]
+layout_mode = 2
+
+[node name="EasyAIButton" type="Button" parent="AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Easy"
+
+[node name="MediumAIButton" type="Button" parent="AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Medium"
+
+[node name="HardAIButton" type="Button" parent="AIModes/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hard"
+
+[node name="ModeBackButton" type="Button" parent="."]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_p3h7a")
+theme_override_font_sizes/font_size = 35
+text = "BACK"

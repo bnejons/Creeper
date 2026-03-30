@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=20 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
-[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="10_2urhg"]
+[ext_resource type="PackedScene" uid="uid://cuscphbwfi7rx" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
 [ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
@@ -131,18 +131,6 @@ tile_size = Vector2i(128, 64)
 sources/1 = SubResource("TileSetAtlasSource_3j2wt")
 tile_proxies/coords_level = [[0, Vector2i(0, 0)], [1, Vector2i(0, 0)], [5, Vector2i(0, 0)], [1, Vector2i(1, 0)]]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2urhg"]
-bg_color = Color(0.12225223, 0.12225225, 0.12225217, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.21957967, 0.24705195, 0.25495103, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton")]
 process_mode = 3
 script = ExtResource("1_fkmb8")
@@ -197,139 +185,6 @@ focus_mode = 0
 text = "⏸ ESC"
 flat = true
 
-[node name="UI" type="CanvasLayer" parent="."]
-process_mode = 2
-
-[node name="PauseMenu" type="Control" parent="UI"]
-process_mode = 2
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="DarkOverlay" type="ColorRect" parent="UI/PauseMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.6666667)
-
-[node name="Center" type="CenterContainer" parent="UI/PauseMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="Panel" parent="UI/PauseMenu/Center"]
-custom_minimum_size = Vector2(350, 350)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_2urhg")
-
-[node name="VBox" type="VBoxContainer" parent="UI/PauseMenu/Center/MenuPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 15
-alignment = 1
-
-[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/MenuPanel/VBox"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("10_2urhg")
-theme_override_font_sizes/font_size = 30
-text = "RESUME"
-
-[node name="Spacer" type="Control" parent="UI/PauseMenu/Center/MenuPanel/VBox"]
-layout_mode = 2
-
-[node name="MainMenuButton" type="Button" parent="UI/PauseMenu/Center/MenuPanel/VBox"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("10_2urhg")
-theme_override_font_sizes/font_size = 30
-text = "MAIN MENU"
-
-[node name="GameOverMenu" type="Control" parent="UI"]
-process_mode = 2
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="DarkOverlay" type="ColorRect" parent="UI/GameOverMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.6666667)
-
-[node name="Center" type="CenterContainer" parent="UI/GameOverMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="Panel" parent="UI/GameOverMenu/Center"]
-custom_minimum_size = Vector2(350, 350)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_2urhg")
-
-[node name="VBox" type="VBoxContainer" parent="UI/GameOverMenu/Center/MenuPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 15
-alignment = 1
-
-[node name="WinnerLabel" type="Label" parent="UI/GameOverMenu/Center/MenuPanel/VBox"]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("10_2urhg")
-theme_override_font_sizes/font_size = 35
-text = "PLAYER 1 WINS!"
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="UI/GameOverMenu/Center/MenuPanel/VBox"]
-layout_mode = 2
-
-[node name="RestartButton" type="Button" parent="UI/GameOverMenu/Center/MenuPanel/VBox"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("10_2urhg")
-theme_override_font_sizes/font_size = 30
-text = "RESTART"
-
-[node name="Spacer2" type="Control" parent="UI/GameOverMenu/Center/MenuPanel/VBox"]
-layout_mode = 2
-
-[node name="MainMenuButton" type="Button" parent="UI/GameOverMenu/Center/MenuPanel/VBox"]
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_fonts/font = ExtResource("10_2urhg")
-theme_override_font_sizes/font_size = 30
-text = "MAIN MENU"
+[node name="UI" parent="." instance=ExtResource("10_2urhg")]
 
 [connection signal="Move" from="." to="." method="OnMove"]
