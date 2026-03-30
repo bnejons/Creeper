@@ -4,19 +4,19 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 
 public partial class AIGameBoard : GameBoard
 {
+	private CancellationTokenSource _cts;
+
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
 	int AIPlayer;
 
 	Label AILoadingLabel;
-	Button Hint;
-	Label HintText;
-
 
 	public override void _Ready()
 	{
@@ -27,17 +27,14 @@ public partial class AIGameBoard : GameBoard
 		AILoadingLabel = GetNode<Label>("Loading");
 		AILoadingLabel.Visible = false;
 
-		Hint = GetNode<Button>("Hint");
-
-		HintText = GetNode<Label>("HintText");
-		HintText.Visible = false;
+		
 
 		if(_game.State.ActivePlayer == AIPlayer)
 		{
 			MakeAIMove();
 		}
 
-		ShowHint();
+		
 	}
 
 	public override void OnHoleClicked(int holeIndex)
@@ -46,31 +43,14 @@ public partial class AIGameBoard : GameBoard
 		// If no selection yet, only allow selecting a hole with a pin
 		if (_selectedFrom == null)
 		{
-			if (!PinAtHole(holeIndex))
-				return;
-
-			if (GetPinOwnerAtHole(holeIndex) != _game.State.ActivePlayer)
-				return;
-
 			if (GetPinOwnerAtHole(holeIndex) == AIPlayer)
 				return;
-
-			_selectedFrom = holeIndex;
-			HighlightFrom(holeIndex);
-			return;
 		}
 
+		base.OnHoleClicked(holeIndex);
 		// Click same hole again -> cancel selection
-		if (_selectedFrom == holeIndex)
-		{
-			_selectedFrom = null;
-			ClearHighlights();
-			return;
-		}
-
-		// Attempt move
-		var result = _game.Move(_selectedFrom.Value, holeIndex);
-
+		
+		
 		// MakeMove will be called automatically via _game.MoveExecuted event
 	}
 
@@ -91,7 +71,6 @@ public partial class AIGameBoard : GameBoard
 		RefreshBoardFromGame();
 		RefreshOctagonTilesFromGame();
 
-		ShowHint();
 		
 		UpdateGameOverState();
 
@@ -114,22 +93,4 @@ public partial class AIGameBoard : GameBoard
 		AILoadingLabel.Visible = false;
 	}
 
-	private async void HintMove()
-	{
-		//var difficulty = GetNode<GameData>("../GameData").Difficulty;
-		HintText.Visible = true;
-		//_game.Move(move.Value.From,move.Value.To);
-	}
-
-	public async void ShowHint()
-	{
-		Hint.Visible = false;
-		HintText.Visible = false;
-		var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
-		if (move.HasValue) {
-			await Task.Run(()=> Thread.Sleep(10000)); //Need to cancel this when a move is made
-			HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
-		}
-		Hint.Visible = true;
-	}
 }

@@ -187,4 +187,23 @@ flat = true
 
 [node name="UI" parent="." instance=ExtResource("10_2urhg")]
 
+[node name="Hint" type="Button" parent="."]
+offset_left = 937.0
+offset_top = 69.0
+offset_right = 1010.0
+offset_bottom = 110.0
+text = "Hint"
+
+[node name="HintText" type="Label" parent="."]
+offset_left = 946.0
+offset_top = 111.0
+offset_right = 986.0
+offset_bottom = 134.0
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 10.0
+one_shot = true
+
 [connection signal="Move" from="." to="." method="OnMove"]
+[connection signal="pressed" from="Hint" to="." method="HintMove"]
+[connection signal="timeout" from="Timer" to="." method="ShowHint"]

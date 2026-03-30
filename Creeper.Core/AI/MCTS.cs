@@ -433,7 +433,7 @@ namespace AI.MCTS {
             return node;
         }
 
-        public static Action? mctsSearch(GameState rootState, BoardDefinition board, Difficulty difficulty)
+        public static Action? mctsSearch(GameState rootState, BoardDefinition board, Difficulty difficulty, CancellationToken? token = null)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
 
@@ -441,6 +441,7 @@ namespace AI.MCTS {
 
             while (sw.ElapsedMilliseconds < GetTimeDifficulty(difficulty))
             {
+                token?.ThrowIfCancellationRequested();
                 Node node = TreePolicy(root);
 
                 int rootPlayer = rootState.ActivePlayer;

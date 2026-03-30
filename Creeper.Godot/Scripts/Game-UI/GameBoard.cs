@@ -2,7 +2,7 @@ using Creeper.Core;
 using Godot;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-
+using AI.MCTS;
 public partial class GameBoard : Node2D
 {
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
@@ -50,6 +50,11 @@ public partial class GameBoard : Node2D
 	protected int? _selectedFrom = null;
 	private Pin? _selectedPin = null;
 	private bool _gameOverAnnounced = false;
+
+	Button Hint;
+	Label HintText;
+
+	Godot.Timer HintTimer;
 
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
@@ -111,6 +116,16 @@ public partial class GameBoard : Node2D
 		
 		var pauseButton = GetNode<Button>("PauseButton");
 		pauseButton.Pressed += TogglePause;
+
+		Hint = GetNode<Button>("Hint");
+
+		HintText = GetNode<Label>("HintText");
+		HintText.Visible = false;
+
+		HintTimer = GetNode<Godot.Timer>("Timer");
+
+		HintTimer.Start();
+		Hint.Visible = false;
 	}
 
 	protected void OnUndoPressed()
@@ -311,6 +326,10 @@ public partial class GameBoard : Node2D
 			return; // keep FROM selected so user can try again
 		}
 
+		HintTimer.Stop();
+		Hint.Visible = false;
+		HintText.Visible = false;
+
 		// MakeMove will be called automatically via _game.MoveExecuted event
 	}
 
@@ -340,6 +359,8 @@ public partial class GameBoard : Node2D
 			_game.State.Phase = Phase.GameOver;
 			_game.State.EndReason = "WinConditionMet";
 		}
+
+		HintTimer.Start();
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
@@ -743,5 +764,23 @@ public partial class GameBoard : Node2D
 		menu.Visible = true;
 		GetTree().Paused = true;
 		_isPaused = true;
+	}
+
+	private async void HintMove()
+	{
+		//var difficulty = GetNode<GameData>("../GameData").Difficulty;
+		HintText.Visible = true;
+		//_game.Move(move.Value.From,move.Value.To);
+	}
+
+	public async void ShowHint()
+	{
+		var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+		if (move.HasValue) {
+			//await Task.Delay(10000, _cts.Token); //Need to cancel this when a move is made
+			HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
+		}
+		Hint.Visible = true;
+	
 	}
 }
