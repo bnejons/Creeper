@@ -48,6 +48,7 @@ theme_override_constants/margin_bottom = 40
 layout_mode = 2
 
 [node name="ModePage" parent="Center/MenuPanel/Margins/Pages" instance=ExtResource("3_p4pvn")]
+visible = false
 layout_mode = 1
 
 [node name="MainPage" parent="Center/MenuPanel/Margins/Pages" instance=ExtResource("4_s3ie0")]

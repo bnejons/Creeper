@@ -117,3 +117,13 @@ custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_fol1b")
 text = "BACK"
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margins/VBox/FooterRow"]
+custom_minimum_size = Vector2(372, 44)
+layout_mode = 2
+
+[node name="TutorialButton" type="Button" parent="Center/Panel/Margins/VBox/FooterRow"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_fol1b")
+text = "TUTORIAL"

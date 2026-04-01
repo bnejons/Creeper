@@ -480,7 +480,7 @@ public partial class GameBoard : Node2D
 		}
 	}
 
-	protected void ShowValidMovesFromSelected(int fromHole)
+	protected virtual void ShowValidMovesFromSelected(int fromHole)
 	{
 		ClearValidMoves();
 

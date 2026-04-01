@@ -56,6 +56,23 @@ public partial class TutorialBase : GameBoard
     /// <summary>Override to spawn tutorial-specific pins. Default spawns from game state.</summary>
     protected virtual void SpawnPins() => SpawnPinsFromGameState();
 
+    // ── Valid-move highlighting (filtered by IsMoveAllowed) ───────────────────
+
+    protected override void ShowValidMovesFromSelected(int fromHole)
+    {
+        ClearValidMoves();
+
+        var pinId = _game.State.HoleOccupantPinId[fromHole];
+        if (pinId == null) return;
+
+        foreach (var m in _game.GetLegalMoves(_game.State.ActivePlayer))
+        {
+            if (m.PinId != pinId.Value) continue;
+            if (!IsMoveAllowed(fromHole, m.ToHoleId)) continue;
+            SpawnValidMoveFx(m.ToHoleId);
+        }
+    }
+
     // ── Overridable hooks ─────────────────────────────────────────────────────
 
     /// <summary>Called when _beat advances. Override to update prompts.</summary>

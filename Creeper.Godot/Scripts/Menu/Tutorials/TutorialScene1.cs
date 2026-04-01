@@ -1,9 +1,5 @@
 using Creeper.Core;
 
-/// <summary>
-/// Scene 1 — Placing tiles via the diagonal jump mechanic.
-/// P0 pin starts at hole 14. Player must make two diagonal jumps.
-/// </summary>
 public partial class TutorialScene1 : TutorialBase
 {
     private int _diagJumpsCompleted = 0;
@@ -11,11 +7,11 @@ public partial class TutorialScene1 : TutorialBase
     protected override void SetupBoard()
     {
         // P0 pin at hole 14 (row 2, col 2).
-        // P1 pin at hole 30 (row 4, col 4) — present so the game never draws on "no moves".
+        // P1 pin at hole 44 (row 5, col 5) — present so the game never draws on "no moves".
         var state = BuildTutorialState(
         [
             (holeId: 14, owner: 0),
-            (holeId: 30, owner: 1),
+            (holeId: 44, owner: 1),
         ]);
         _game = new Game(state, BoardDefinition_Manual.Create());
     }
@@ -24,7 +20,7 @@ public partial class TutorialScene1 : TutorialBase
     {
         // Only diagonal-over-octagon jumps count in this lesson.
         var kind = GetMoveKind(fromHole, toHole);
-        return kind == MoveKind.DiagJumpOverOctagon || kind == MoveKind.DiagJumpOverHomeBase;
+        return kind == MoveKind.DiagJumpOverOctagon;
     }
 
     protected override void OnBeatAdvanced(int beat)
@@ -32,17 +28,17 @@ public partial class TutorialScene1 : TutorialBase
         switch (beat)
         {
             case 0:
-                SetPrompt("Click your green pin, then click a space two holes away diagonally to jump!");
+                SetPrompt("Click your green pin, then click a space accross from a tile to jump!");
                 break;
             case 1:
-                SetPrompt("A tile appeared where you jumped over! Make one more diagonal jump.");
+                SetPrompt("You claimed the tile you jumped over! Make one more diagonal jump.");
                 break;
         }
     }
 
     protected override void OnMoveCompleted(int fromHole, int toHole, MoveKind kind)
     {
-        if (kind != MoveKind.DiagJumpOverOctagon && kind != MoveKind.DiagJumpOverHomeBase)
+        if (kind != MoveKind.DiagJumpOverOctagon)
             return;
 
         _diagJumpsCompleted++;

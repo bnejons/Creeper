@@ -1,20 +1,5 @@
 using Creeper.Core;
 
-/// <summary>
-/// Scene 2 — Using pins: convert an opponent tile, then capture an opponent pin.
-///
-/// Board layout:
-///   P0 pin  at hole 14
-///   P1 pin  at hole 29  (capture target — beat 1)
-///   P1 tile at oct  12  (conversion target — beat 0)
-///
-/// Beat 0: P0 jumps 14 → 22 over oct 12, converting the purple tile to green.
-/// Beat 1: P0 jumps 22 → 36 over hole 29, capturing the purple pin.
-///
-/// Adjacency reference used for capture validation:
-///   AddCapture(b, from:22, to:36, overHole:29)  ✓
-///   AddDiag   (b, 14, 22, overOct:12)            ✓
-/// </summary>
 public partial class TutorialScene2 : TutorialBase
 {
     protected override void SetupBoard()
@@ -23,6 +8,7 @@ public partial class TutorialScene2 : TutorialBase
         [
             (holeId: 14, owner: 0),   // pin 0 — P0
             (holeId: 29, owner: 1),   // pin 1 — P1 (capture target; also keeps P1 legal moves alive)
+            (holeId: 44, owner: 1),   // pin 2 — P1 bystander (prevents "no moves" draw)
         ],
         [
             (octId: 12, shade: Shade.Dark),   // pre-placed purple tile
@@ -47,7 +33,7 @@ public partial class TutorialScene2 : TutorialBase
         switch (beat)
         {
             case 0:
-                SetPrompt("A purple tile is blocking your path! Jump your green pin diagonally over it to flip it to your colour.");
+                SetPrompt("A purple tile is blocking your path!\nJump your green pin diagonally over it to flip it to your color.");
                 break;
             case 1:
                 SetPrompt("Tile flipped! Now jump in a straight line over the purple pin to capture it.");
