@@ -37,6 +37,30 @@ public partial class GameBoard : Node2D
 
 	[Signal] public delegate void MoveEventHandler(int fromHole, int toHole);
 
+	// --- Exports: Sound Effects ---
+
+	[Export] public AudioStreamPlayer GreenHoleAudio1 = default!;
+	[Export] public AudioStreamPlayer GreenHoleAudio2 = default!;
+	[Export] public AudioStreamPlayer GreenHoleAudio3 = default!;
+	[Export] public AudioStreamPlayer GreenHoleAudio4 = default!;
+	[Export] public AudioStreamPlayer GreenPinAudio1 = default!;
+	[Export] public AudioStreamPlayer GreenPinAudio2 = default!;
+	[Export] public AudioStreamPlayer GreenPinAudio3 = default!;
+	[Export] public AudioStreamPlayer GreenPinAudio4 = default!;
+
+	[Export] public AudioStreamPlayer PurplePinAudio1 = default!;
+	[Export] public AudioStreamPlayer PurplePinAudio2 = default!;
+	[Export] public AudioStreamPlayer PurplePinAudio3 = default!;	
+	[Export] public AudioStreamPlayer PurplePinAudio4 = default!;	
+	[Export] public AudioStreamPlayer PurpleHoleAudio = default!;	
+
+	[Export] public AudioStreamPlayer CaptureNewAudio1 = default!;
+	[Export] public AudioStreamPlayer CaptureNewAudio2 = default!;
+	[Export] public AudioStreamPlayer CaptureNewAudio3 = default!;
+	[Export] public AudioStreamPlayer CaptureNewAudio4 = default!;
+
+	[Export] public AudioStreamPlayer CaptureOppAudio1 = default!;
+	
 	// --- Fields ---
 
 	protected readonly Dictionary<int, Vector2I> _holeIndexToCell = new();
@@ -305,6 +329,7 @@ public partial class GameBoard : Node2D
 
 			_selectedFrom = holeIndex;
 			HighlightFrom(holeIndex);
+			PlayPinAudio();
 			return;
 		}
 
@@ -345,6 +370,7 @@ public partial class GameBoard : Node2D
 	{
 		// Animate the moved pin (based on new state)
 		await AnimateMove(fromHole, toHole);
+		PlayMoveAudio();
 
 		// Clear selection
 		_selectedFrom = null;
@@ -364,6 +390,82 @@ public partial class GameBoard : Node2D
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
+	}
+
+	public void PlayPinAudio() {
+		RandomNumberGenerator rng = new RandomNumberGenerator();
+		rng.Randomize();
+		if(_game.State.ActivePlayer == 0) { // Green player 
+			if(rng.Randf() < 0.25f) { // 25% chance
+				GreenPinAudio1.Play();
+			}
+			else if (rng.Randf() < 0.50f) {
+				GreenPinAudio2.Play();
+			}
+			else if (rng.Randf() < 0.75f) {
+				GreenPinAudio3.Play();
+			}
+			else {
+				GreenPinAudio4.Play();
+			}
+		}
+		else {
+			if(rng.Randf() < 0.25f) {// 25% chance 
+				PurplePinAudio1.Play();
+			}
+			else if (rng.Randf() < 0.5f) {
+				PurplePinAudio2.Play();
+			}
+			else if (rng.Randf() < 0.75f) {
+				PurplePinAudio3.Play();
+			}
+			else {
+				PurplePinAudio4.Play();
+			}
+		}
+	}
+
+	public void PlayMoveAudio() {
+		RandomNumberGenerator rng = new RandomNumberGenerator();
+		rng.Randomize();
+		if(_game.State.ActivePlayer == 1) { // Green just played
+			if(rng.Randf() < 0.25f) { // 25% chance
+				GreenHoleAudio1.Play();
+			}
+			else if(rng.Randf() < 0.50f) {
+				GreenHoleAudio2.Play();
+			}
+			else if(rng.Randf() < 0.75f) {
+				GreenHoleAudio3.Play();
+			}
+			else {
+				GreenHoleAudio4.Play();
+			}
+		}
+		else { // Purple just played
+			PurpleHoleAudio.Play();
+		}
+	}
+
+	public void CaptureNewAudio() {
+		RandomNumberGenerator rng = new RandomNumberGenerator();
+		rng.Randomize();
+		if (rng.Randf() < 0.25) { // 25% chance
+			CaptureNewAudio1.Play();
+		}
+		else if (rng.Randf() < 0.50) {
+			CaptureNewAudio2.Play();
+		}
+		else if (rng.Randf() < 0.75) {
+			CaptureNewAudio3.Play();
+		}
+		else {
+			CaptureNewAudio4.Play();
+		}
+	}
+
+	public void CaptureOppAudio() {
+		CaptureOppAudio1.Play();
 	}
 
 	protected void UpdateGameOverState()
@@ -682,6 +784,7 @@ public partial class GameBoard : Node2D
 					}
 
 					anim.Play("Placed");
+					CaptureNewAudio();
 				}
 			}
 
