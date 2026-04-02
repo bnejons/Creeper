@@ -54,7 +54,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Default",
-"speed": 5.0
+"speed": 22.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -93,7 +93,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"Selected",
-"speed": 5.0
+"speed": 22.0
 }]
 
 [node name="Player2Pin" type="Node2D" node_paths=PackedStringArray("Sprite")]
@@ -104,4 +104,4 @@ Sprite = NodePath("Sprite")
 position = Vector2(0, -30)
 scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_c8bkp")
-animation = &"Selected"
+animation = &"Default"

@@ -339,6 +339,7 @@ public partial class MultiplayerBoard : GameBoard
 
 			_selectedFrom = holeIndex;
 			HighlightFrom(holeIndex);
+			PlayPinAudio();
 			return;
 		}
 
@@ -367,6 +368,7 @@ public partial class MultiplayerBoard : GameBoard
 	{
 		// Animate the moved pin (based on new state)
 		await AnimateMove(fromHole, toHole);
+		PlayMoveAudio();
 
 		// Clear selection
 		_selectedFrom = null;
