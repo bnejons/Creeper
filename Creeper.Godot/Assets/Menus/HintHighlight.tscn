@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://7jnsdr6aidy7"]
+
+[ext_resource type="Texture2D" uid="uid://cvkbv8ggtwgya" path="res://Assets/Board/HintHighlight.png" id="1_vhile"]
+
+[node name="HintHighlight" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_vhile")

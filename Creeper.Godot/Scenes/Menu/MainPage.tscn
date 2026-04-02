@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3 uid="uid://dcwn7ufg0vgfr"]
+[gd_scene load_steps=5 format=3 uid="uid://dertoo0m4guiq"]
 
 [ext_resource type="FontFile" uid="uid://drexl6ksbs1tr" path="res://Assets/Halo.ttf" id="1_x7f1h"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="2_saev6"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="3_saev6"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_s3ie0"]
 font = ExtResource("2_saev6")
@@ -36,27 +37,27 @@ layout_mode = 2
 [node name="PlayButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_saev6")
-theme_override_font_sizes/font_size = 40
+theme = ExtResource("3_saev6")
+theme_type_variation = &"FlatButton"
 text = "PLAY"
 
 [node name="SettingsButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_saev6")
-theme_override_font_sizes/font_size = 40
+theme = ExtResource("3_saev6")
+theme_type_variation = &"FlatButton"
 text = "SETTINGS"
 
 [node name="HelpButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_saev6")
-theme_override_font_sizes/font_size = 40
+theme = ExtResource("3_saev6")
+theme_type_variation = &"FlatButton"
 text = "HELP"
 
 [node name="QuitButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_saev6")
-theme_override_font_sizes/font_size = 40
+theme = ExtResource("3_saev6")
+theme_type_variation = &"FlatButton"
 text = "QUIT"

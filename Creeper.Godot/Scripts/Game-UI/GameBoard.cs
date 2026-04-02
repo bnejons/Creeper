@@ -19,6 +19,7 @@ public partial class GameBoard : Node2D
 	[Export] public PackedScene Player1TileScene = default!;
 	[Export] public PackedScene Player2TileScene = default!;
 	[Export] public PackedScene ValidMoveHighlightScene = default!;
+	[Export] public PackedScene HintHighlightScene = default!;
 
 	// --- Exports: UI ---
 
@@ -46,6 +47,11 @@ public partial class GameBoard : Node2D
 	protected readonly Dictionary<int, Node2D> _validMoveFxByHole = new();
 	protected readonly Dictionary<int, Pin> _pinIdToNode = new();
 
+	private Node2D _hintHighlightNode = null;
+	private int _hintToHole = -1;
+	private int _hintFromHole = -1;
+	private Pin _hintPin = null;
+
 	protected Game _game = default!;
 	protected int? _selectedFrom = null;
 	private Pin? _selectedPin = null;
@@ -58,7 +64,7 @@ public partial class GameBoard : Node2D
 
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
-	
+
 	public override void _Ready()
 	{
 		_game = new Game();
@@ -96,7 +102,7 @@ public partial class GameBoard : Node2D
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
-		
+
 		var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
 		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
 
@@ -113,7 +119,7 @@ public partial class GameBoard : Node2D
 			_isPaused = false;
 			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
 		};
-		
+
 		var pauseButton = GetNode<Button>("PauseButton");
 		pauseButton.Pressed += TogglePause;
 
@@ -134,6 +140,10 @@ public partial class GameBoard : Node2D
 
 		_selectedFrom = null;
 		ClearHighlights();
+		ClearHintHighlight();
+		_hintToHole = -1;
+		_hintFromHole = -1;
+		_hintPin = null;
 
 		SpawnPinsFromGameState();
 		RefreshOctagonTilesFromGame();
@@ -329,6 +339,10 @@ public partial class GameBoard : Node2D
 		HintTimer.Stop();
 		Hint.Visible = false;
 		HintText.Visible = false;
+		ClearHintHighlight();
+		_hintToHole = -1;
+		_hintFromHole = -1;
+		_hintPin = null;
 
 		// MakeMove will be called automatically via _game.MoveExecuted event
 	}
@@ -378,7 +392,7 @@ public partial class GameBoard : Node2D
 			return;
 
 		_gameOverAnnounced = true;
-		
+
 		ShowGameOverMenu();
 
 		if (_game.State.EndReason == "WinConditionMet" && _game.State.WinnerPlayer.HasValue)
@@ -744,8 +758,8 @@ public partial class GameBoard : Node2D
 		if (_pauseMenu != null)
 			_pauseMenu.Visible = _isPaused;
 	}
-	
-		public virtual void ShowGameOverMenu()
+
+	public virtual void ShowGameOverMenu()
 	{
 		var menu = GetNode<Control>("UI/GameOverMenu");
 		var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");
@@ -766,21 +780,57 @@ public partial class GameBoard : Node2D
 		_isPaused = true;
 	}
 
-	private async void HintMove()
+	private void HintMove()
 	{
-		//var difficulty = GetNode<GameData>("../GameData").Difficulty;
-		HintText.Visible = true;
-		//_game.Move(move.Value.From,move.Value.To);
+		if (_hintToHole >= 0)
+		{
+			ClearHintHighlight();
+			SpawnHintHighlight(_hintToHole);
+		}
+
+		if (_hintFromHole >= 0)
+		{
+			var pinId = _game.State.HoleOccupantPinId[_hintFromHole];
+			if (pinId.HasValue && _pinIdToNode.TryGetValue(pinId.Value, out var pin))
+			{
+				_hintPin = pin;
+				_hintPin.PlayHintHighlight();
+			}
+		}
 	}
 
 	public async void ShowHint()
 	{
-		var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
-		if (move.HasValue) {
-			//await Task.Delay(10000, _cts.Token); //Need to cancel this when a move is made
+		var move = await Task.Run(() => MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+		if (move.HasValue)
+		{
+			_hintToHole = move.Value.To;
+			_hintFromHole = move.Value.From;
 			HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
 		}
 		Hint.Visible = true;
-	
+	}
+
+	private void SpawnHintHighlight(int toHole)
+	{
+		if (HintHighlightScene == null)
+		{
+			GD.PrintErr("Assign HintHighlightScene in the Inspector!");
+			return;
+		}
+
+		var fx = (Node2D)HintHighlightScene.Instantiate();
+		AddChild(fx);
+		fx.GlobalPosition = GetValidMoveWorldCenter(toHole);
+		fx.ZAsRelative = false;
+		fx.ZIndex = ValidMoveZIndex + 1;
+		_hintHighlightNode = fx;
+	}
+
+	private void ClearHintHighlight()
+	{
+		if (_hintHighlightNode != null && _hintHighlightNode.IsInsideTree())
+			_hintHighlightNode.QueueFree();
+		_hintHighlightNode = null;
 	}
 }

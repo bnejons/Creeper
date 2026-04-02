@@ -1,13 +1,56 @@
-[gd_scene load_steps=4 format=3 uid="uid://xtkksyfrx214"]
+[gd_scene load_steps=20 format=3 uid="uid://xtkksyfrx214"]
 
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
-[ext_resource type="Texture2D" uid="uid://csxi3sq7tf6as" path="res://Assets/Sprites/halo-master-chief-helmet.png" id="3_owbj0"]
+[ext_resource type="Texture2D" uid="uid://c4u5mc8ltkkrt" path="res://Assets/Sprites/HintChief.png" id="3_a8jk7"]
+[ext_resource type="Texture2D" uid="uid://bwbpegrrumlhm" path="res://Assets/Sprites/Chief1.png" id="3_kpsam"]
+[ext_resource type="Texture2D" uid="uid://bhjs3yd8ptgdu" path="res://Assets/Sprites/Chief2.png" id="4_8m0e0"]
+[ext_resource type="Texture2D" uid="uid://d4bdr08433sfb" path="res://Assets/Sprites/Chief3.png" id="5_a8jk7"]
+[ext_resource type="Texture2D" uid="uid://pw35ielp1ab" path="res://Assets/Sprites/Chief4.png" id="6_taakm"]
+[ext_resource type="Texture2D" uid="uid://cyt3twfhwb0wm" path="res://Assets/Sprites/Chief5.png" id="7_54swx"]
+[ext_resource type="Texture2D" uid="uid://cbru433pjyae1" path="res://Assets/Sprites/Chief6.png" id="8_kdgp8"]
+[ext_resource type="Texture2D" uid="uid://b4f3fkyy5tpuc" path="res://Assets/Sprites/SelectedChief.png" id="9_8m0e0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kpsam"]
+atlas = ExtResource("8_kdgp8")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_taakm"]
+atlas = ExtResource("3_a8jk7")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uplta"]
+atlas = ExtResource("3_kpsam")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y3tb5"]
+atlas = ExtResource("4_8m0e0")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_imaqu"]
+atlas = ExtResource("5_a8jk7")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ulrf3"]
+atlas = ExtResource("6_taakm")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hfqa0"]
+atlas = ExtResource("7_54swx")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hndmp"]
+atlas = ExtResource("8_kdgp8")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8jk7"]
+atlas = ExtResource("9_8m0e0")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jvylb"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_owbj0")
+"texture": SubResource("AtlasTexture_kpsam")
 }],
 "loop": false,
 "name": &"Default",
@@ -15,23 +58,38 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_owbj0")
+"texture": SubResource("AtlasTexture_taakm")
 }],
-"loop": false,
-"name": &"Lower",
-"speed": 22.0
+"loop": true,
+"name": &"HintHighlight",
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_owbj0")
+"texture": SubResource("AtlasTexture_uplta")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y3tb5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_imaqu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ulrf3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hfqa0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hndmp")
 }],
-"loop": false,
-"name": &"Rise",
-"speed": 22.0
+"loop": true,
+"name": &"Run",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("3_owbj0")
+"texture": SubResource("AtlasTexture_a8jk7")
 }],
 "loop": false,
 "name": &"Selected",
@@ -44,6 +102,6 @@ Sprite = NodePath("Sprite")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
 position = Vector2(0, -30)
-scale = Vector2(0.08, 0.08)
+scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_jvylb")
-animation = &"Selected"
+animation = &"Default"

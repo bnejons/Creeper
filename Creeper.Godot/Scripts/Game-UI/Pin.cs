@@ -38,7 +38,13 @@ public partial class Pin : Node2D
 	{
 		HoleIndex = holeIndex;
 
-		await PlayOptionalOneShotAnimation("Rise");
+		if (Sprite?.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("Run"))
+		{
+			bool movingLeft = worldPos.X < GlobalPosition.X;
+			Sprite.FlipH = OwnedBy == PlayerId.Player1 ? movingLeft : !movingLeft;
+			Sprite.Play("Run");
+			Sprite.Frame = 0;
+		}
 
 		var tween = CreateTween();
 		tween.SetTrans(Tween.TransitionType.Sine);
@@ -46,8 +52,7 @@ public partial class Pin : Node2D
 		tween.TweenProperty(this, "global_position", worldPos, duration);
 		await ToSignal(tween, Tween.SignalName.Finished);
 
-		await PlayOptionalOneShotAnimation("Lower");
-
+		Sprite.FlipH = false;
 		PlayDefault();
 	}
 
@@ -65,6 +70,18 @@ public partial class Pin : Node2D
 
 		if (!Sprite.SpriteFrames.GetAnimationLoop(animationName))
 			await ToSignal(Sprite, AnimatedSprite2D.SignalName.AnimationFinished);
+	}
+
+	public void PlayHintHighlight()
+	{
+		if (Sprite == null)
+			return;
+
+		if (Sprite.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("HintHighlight"))
+		{
+			Sprite.Play("HintHighlight");
+			Sprite.Frame = 0;
+		}
 	}
 
 	public void PlaySelected()
