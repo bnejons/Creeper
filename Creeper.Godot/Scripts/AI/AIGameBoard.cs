@@ -56,23 +56,7 @@ public partial class AIGameBoard : GameBoard
 
 	public override async void MakeMove(int fromHole, int toHole)
 	{
-		// Clear selection
-		_selectedFrom = null;
-		ClearHighlights();
-
-		// Animate the moved pin (based on new state)
-		await AnimateMove(fromHole, toHole);
-
-		// Ensure view matches truth (captures, etc.)
-		RefreshBoardFromGame();
-		RefreshOctagonTilesFromGame();
-
-		// Ensure view matches truth (captures, etc.)
-		RefreshBoardFromGame();
-		RefreshOctagonTilesFromGame();
-
-		
-		UpdateGameOverState();
+		base.MakeMove(fromHole, toHole);
 
 		if (_game.State.Phase == Phase.Playing && _game.State.ActivePlayer == AIPlayer)
 		{

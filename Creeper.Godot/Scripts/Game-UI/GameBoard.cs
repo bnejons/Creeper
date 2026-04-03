@@ -76,13 +76,14 @@ public partial class GameBoard : Node2D
 	private int _hintFromHole = -1;
 	private Pin _hintPin = null;
 
+	private Action? _pregeneratedMove;
+
 	protected Game _game = default!;
 	protected int? _selectedFrom = null;
 	private Pin? _selectedPin = null;
 	private bool _gameOverAnnounced = false;
 
 	Button Hint;
-	Label HintText;
 
 	Godot.Timer HintTimer;
 
@@ -149,11 +150,9 @@ public partial class GameBoard : Node2D
 
 		Hint = GetNode<Button>("Hint");
 
-		HintText = GetNode<Label>("HintText");
-		HintText.Visible = false;
-
 		HintTimer = GetNode<Godot.Timer>("Timer");
 
+		PregeneratedMove();
 		HintTimer.Start();
 		Hint.Visible = false;
 	}
@@ -362,8 +361,9 @@ public partial class GameBoard : Node2D
 		}
 
 		HintTimer.Stop();
+		PregeneratedMove();
+		HintTimer.Start();
 		Hint.Visible = false;
-		HintText.Visible = false;
 		ClearHintHighlight();
 		_hintToHole = -1;
 		_hintFromHole = -1;
@@ -400,7 +400,6 @@ public partial class GameBoard : Node2D
 			_game.State.EndReason = "WinConditionMet";
 		}
 
-		HintTimer.Start();
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
@@ -902,14 +901,17 @@ public partial class GameBoard : Node2D
 		}
 	}
 
+	private async void PregeneratedMove()
+	{
+		_pregeneratedMove = await Task.Run(() => MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+	}
+
 	public async void ShowHint()
 	{
-		var move = await Task.Run(() => MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
-		if (move.HasValue)
+		if (_pregeneratedMove.HasValue)
 		{
-			_hintToHole = move.Value.To;
-			_hintFromHole = move.Value.From;
-			HintText.Text = $"From: {move.Value.From}, To: {move.Value.To}";
+			_hintToHole = _pregeneratedMove.Value.To;
+			_hintFromHole = _pregeneratedMove.Value.From;
 		}
 		Hint.Visible = true;
 	}

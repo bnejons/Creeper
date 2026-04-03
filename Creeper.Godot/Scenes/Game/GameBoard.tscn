@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=38 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
+[ext_resource type="PackedScene" uid="uid://cuscphbwfi7rx" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
 [ext_resource type="AudioStream" uid="uid://dro0iia3dqxao" path="res://Assets/Sounds/tz_super_laser_beew_011.mp3" id="10_qklx3"]
 [ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
 [ext_resource type="AudioStream" uid="uid://b0rd1msxbbjmd" path="res://Assets/Sounds/soundscrate-man-attack-light-02.wav" id="11_a1jyt"]
@@ -283,12 +283,6 @@ offset_top = 69.0
 offset_right = 1010.0
 offset_bottom = 110.0
 text = "Hint"
-
-[node name="HintText" type="Label" parent="."]
-offset_left = 946.0
-offset_top = 111.0
-offset_right = 986.0
-offset_bottom = 134.0
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 10.0
