@@ -10,6 +10,7 @@ public enum PlayerId
 public partial class Pin : Node2D
 {
 	[Export] public AnimatedSprite2D Sprite = default!;
+	[Export] public Marker2D GunPoint = default!;
 
 	public PlayerId OwnedBy { get; private set; }
 	public int HoleIndex { get; private set; }
@@ -18,6 +19,8 @@ public partial class Pin : Node2D
 	{
 		if (Sprite == null)
 			Sprite = GetNode<AnimatedSprite2D>("Sprite");
+		if (GunPoint == null)
+			GunPoint = GetNodeOrNull<Marker2D>("GunPoint");
 	}
 
 	public void Init(PlayerId ownedBy, int startHole)
@@ -26,6 +29,29 @@ public partial class Pin : Node2D
 		HoleIndex = startHole;
 
 		PlayDefault();
+	}
+
+	public Vector2 GetGunWorldPosition()
+	{
+		if (GunPoint == null)
+			return GlobalPosition;
+
+		if (Sprite != null && Sprite.FlipH)
+		{
+			// Compute the offset in world space (safe even if ancestors have scale/rotation),
+			// then negate X to mirror around the pin's centre.
+			var worldOffset = GunPoint.GlobalPosition - GlobalPosition;
+			return GlobalPosition + new Vector2(-worldOffset.X, worldOffset.Y);
+		}
+
+		return GunPoint.GlobalPosition;
+	}
+
+	public Vector2 GetSpriteWorldCenter()
+	{
+		if (Sprite != null)
+			return Sprite.GlobalPosition;
+		return GlobalPosition;
 	}
 
 	public void TeleportToHole(int holeIndex, Vector2 worldPos)
@@ -56,7 +82,22 @@ public partial class Pin : Node2D
 		PlayDefault();
 	}
 
-	private async Task PlayOptionalOneShotAnimation(string animationName)
+	/// <summary>Plays the "Capture" animation on this pin (e.g. Player1 firing a shot). No-ops if the animation doesn't exist.</summary>
+	public async Task PlayCapture()
+	{
+		await PlayOptionalOneShotAnimation("Capture");
+	}
+
+	/// <summary>
+	/// Framework hook for when this pin type performs a capture as Player2.
+	/// Add "Capture" animation frames to Player2Pin.tscn and this will play them automatically.
+	/// </summary>
+	public async Task PlayCaptureAsPlayer2()
+	{
+		await PlayOptionalOneShotAnimation("Capture");
+	}
+
+	protected async Task PlayOptionalOneShotAnimation(string animationName)
 	{
 		if (Sprite?.SpriteFrames == null)
 			return;

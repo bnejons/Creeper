@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://ch0ny36vpcijr"]
+
+[ext_resource type="Script" uid="uid://c65p5hvy5mixi" path="res://Scripts/Game-UI/Bullet.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dl4qm8bll3jpf" path="res://Assets/Sprites/Bullet.png" id="2_00ll4"]
+
+[node name="Bullet" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_00ll4")

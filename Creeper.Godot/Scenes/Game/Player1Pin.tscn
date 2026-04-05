@@ -1,14 +1,27 @@
-[gd_scene load_steps=20 format=3 uid="uid://xtkksyfrx214"]
+[gd_scene load_steps=24 format=3 uid="uid://xtkksyfrx214"]
 
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_7v8hk"]
 [ext_resource type="Texture2D" uid="uid://c4u5mc8ltkkrt" path="res://Assets/Sprites/HintChief.png" id="3_a8jk7"]
 [ext_resource type="Texture2D" uid="uid://bwbpegrrumlhm" path="res://Assets/Sprites/Chief1.png" id="3_kpsam"]
+[ext_resource type="Texture2D" uid="uid://35k7wulrpvdx" path="res://Assets/Sprites/ChiefCapture.png" id="3_taakm"]
 [ext_resource type="Texture2D" uid="uid://bhjs3yd8ptgdu" path="res://Assets/Sprites/Chief2.png" id="4_8m0e0"]
 [ext_resource type="Texture2D" uid="uid://d4bdr08433sfb" path="res://Assets/Sprites/Chief3.png" id="5_a8jk7"]
 [ext_resource type="Texture2D" uid="uid://pw35ielp1ab" path="res://Assets/Sprites/Chief4.png" id="6_taakm"]
 [ext_resource type="Texture2D" uid="uid://cyt3twfhwb0wm" path="res://Assets/Sprites/Chief5.png" id="7_54swx"]
 [ext_resource type="Texture2D" uid="uid://cbru433pjyae1" path="res://Assets/Sprites/Chief6.png" id="8_kdgp8"]
 [ext_resource type="Texture2D" uid="uid://b4f3fkyy5tpuc" path="res://Assets/Sprites/SelectedChief.png" id="9_8m0e0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_54swx"]
+atlas = ExtResource("8_kdgp8")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kdgp8"]
+atlas = ExtResource("3_taakm")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hqsmc"]
+atlas = ExtResource("8_kdgp8")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_kpsam"]
 atlas = ExtResource("8_kdgp8")
@@ -48,6 +61,20 @@ region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_jvylb"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_54swx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kdgp8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hqsmc")
+}],
+"loop": false,
+"name": &"Capture",
+"speed": 4.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_kpsam")
@@ -104,4 +131,9 @@ Sprite = NodePath("Sprite")
 position = Vector2(0, -30)
 scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_jvylb")
-animation = &"Default"
+animation = &"Capture"
+frame = 2
+frame_progress = 1.0
+
+[node name="GunPoint" type="Marker2D" parent="."]
+position = Vector2(0, -48)
