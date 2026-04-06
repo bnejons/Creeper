@@ -29,3 +29,11 @@ window/per_pixel_transparency/allowed=true
 [dotnet]
 
 project/assembly_name="Creeper"
+
+[file_customization]
+
+folder_colors={
+"res://Assets/": "purple",
+"res://Scenes/": "green",
+"res://Scripts/": "yellow"
+}

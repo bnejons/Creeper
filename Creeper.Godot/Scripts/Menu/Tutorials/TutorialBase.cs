@@ -4,6 +4,11 @@ using Creeper.Core;
 public partial class TutorialBase : GameBoard
 {
     [Export] public string NextScenePath = "";
+    [Export] public int HelpSlideIndex = 0;
+
+    private const string HELP_SCENE = "res://Scenes/Menu/Help.tscn";
+    private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+
 
     protected Label promptLabel = default;
     protected int _beat = 0;
@@ -15,6 +20,8 @@ public partial class TutorialBase : GameBoard
 
     // The kind of the move that most recently completed (set in OnHoleClicked before _game.Move).
     protected MoveKind _lastMoveKind = MoveKind.Step;
+
+    private Control _tutorialOverMenu;
 
     public override void _Ready()
     {
@@ -43,10 +50,48 @@ public partial class TutorialBase : GameBoard
         if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
 
+        var quitButton = GetNodeOrNull<Button>("QuitButton");
+        if (quitButton != null)
+            quitButton.Pressed += OnQuitPressed;
+
+        SetupTutorialOverMenu();
+
         _game.MoveExecuted += MakeMove;
 
         OnBeatAdvanced(0);          // show first prompt
     }
+
+    private void SetupTutorialOverMenu()
+    {
+        _tutorialOverMenu = GetNode<Control>("UI/TutorialOverMenu");
+
+        var restartBtn = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/RestartButton");
+        var nextBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/NextButton");
+        var helpBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/HelpButton");
+        var mainBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/MainMenuButton");
+
+        restartBtn.Pressed += () => { GetTree().Paused = false; GetTree().ReloadCurrentScene(); };
+        nextBtn.Pressed    += () => { GetTree().Paused = false; GetTree().ChangeSceneToFile(NextScenePath); };
+        helpBtn.Pressed    += () => { GetTree().Paused = false; OnQuitPressed(); };
+        mainBtn.Pressed    += () => { GetTree().Paused = false; GetTree().ChangeSceneToFile(MAIN_MENU_SCENE); };
+
+        // Hide the Next button on the last tutorial (no next scene).
+        if (string.IsNullOrEmpty(NextScenePath))
+        {
+            nextBtn.Visible = false;
+            _tutorialOverMenu.GetNodeOrNull<Control>("Center/MenuPanel/VBox/NextSpacer")?.Hide();
+        }
+    }
+
+    private void OnQuitPressed()
+    {
+        Help.StartSlide = HelpSlideIndex;
+        GetTree().ChangeSceneToFile(HELP_SCENE);
+    }
+
+    // ── Suppress the regular GameOverMenu in tutorial scenes ─────────────────
+
+    public override void ShowGameOverMenu() { }
 
     // ── Overridable setup ─────────────────────────────────────────────────────
 
@@ -161,12 +206,8 @@ public partial class TutorialBase : GameBoard
         _sceneComplete = true;
         SetPrompt(finalPrompt);
 
-        if (!string.IsNullOrEmpty(NextScenePath))
-        {
-            // Short delay then load next scene.
-            var timer = GetTree().CreateTimer(2.5f);
-            timer.Timeout += () => GetTree().ChangeSceneToFile(NextScenePath);
-        }
+        var timer = GetTree().CreateTimer(2.5f);
+        timer.Timeout += () => { _tutorialOverMenu.Visible = true; GetTree().Paused = true; };
     }
 
     /// <summary>Returns the MoveKind for a (fromHole → toHole) pair, or null if not legal.</summary>

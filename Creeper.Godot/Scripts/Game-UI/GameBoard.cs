@@ -22,6 +22,7 @@ public partial class GameBoard : Node2D
 	[Export] public PackedScene Player2TileScene = default!;
 	[Export] public PackedScene ValidMoveHighlightScene = default!;
 	[Export] public PackedScene HintHighlightScene = default!;
+	[Export] public PackedScene BulletScene = default!;
 
 	// --- Exports: UI ---
 
@@ -387,7 +388,11 @@ public partial class GameBoard : Node2D
 
 	public virtual async void MakeMove(int fromHole, int toHole)
 	{
-		// Animate the moved pin (based on new state)
+		// If this is a capture: shoot from source, wait for target to die, then run to destination.
+		// If not a capture: AnimateCaptureSequence returns immediately, then normal slide plays.
+		await AnimateCaptureSequence(fromHole, toHole);
+
+		// Animate the moved pin sliding to destination
 		await AnimateMove(fromHole, toHole);
 		PlayMoveAudio();
 
@@ -683,6 +688,83 @@ public partial class GameBoard : Node2D
 			pinNode.ZAsRelative = previousZAsRelative;
 			pinNode.ZIndex = previousZIndex;
 		}
+	}
+
+	protected virtual async Task AnimateCaptureSequence(int fromHole, int toHole)
+	{
+		// Collect pins that are now captured but still have visible nodes
+		var capturedPinIds = new List<int>();
+		for (int pinId = 0; pinId < _game.State.Pins.Length; pinId++)
+		{
+			if (_game.State.Pins[pinId].Captured && _pinIdToNode.ContainsKey(pinId))
+				capturedPinIds.Add(pinId);
+		}
+
+		if (capturedPinIds.Count == 0)
+			return;
+
+		// Find the pin that made the move (now sitting at toHole)
+		var movedPinId = _game.State.HoleOccupantPinId[toHole];
+		if (movedPinId == null || !_pinIdToNode.TryGetValue(movedPinId.Value, out var capturingNode))
+			return;
+
+		if (capturingNode is not Pin capturingPin)
+			return;
+
+		int capturingOwner = _game.State.Pins[movedPinId.Value].OwnerPlayer;
+
+		foreach (var capturedId in capturedPinIds)
+		{
+			if (!_pinIdToNode.TryGetValue(capturedId, out var capturedNode))
+				continue;
+
+			if (capturingOwner == 0)
+				await AnimatePlayer1Capture(capturingPin, capturedNode);
+			else
+				await AnimatePlayer2Capture(capturingPin, capturedNode);
+
+			// Remove now so RefreshBoardFromGame skips it
+			capturedNode.QueueFree();
+			_pinIdToNode.Remove(capturedId);
+		}
+	}
+
+	/// <summary>Player1 pin plays its "Capture" animation, then a bullet flies to the captured Player2 pin.</summary>
+	protected virtual async Task AnimatePlayer1Capture(Pin capturingPin, Node2D capturedNode)
+	{
+		bool facingLeft = capturedNode.GlobalPosition.X < capturingPin.GlobalPosition.X;
+		if (capturingPin.Sprite != null)
+			capturingPin.Sprite.FlipH = facingLeft;
+
+		await capturingPin.PlayCapture();
+
+		if (BulletScene == null)
+			return;
+
+		var bullet = BulletScene.Instantiate<Bullet>();
+		AddChild(bullet);
+		bullet.GlobalPosition = capturingPin.GetGunWorldPosition();
+		bullet.ZAsRelative = false;
+		bullet.ZIndex = PinZIndex + 5;
+
+		var target = capturedNode is Pin capturedPin
+			? capturedPin.GetSpriteWorldCenter()
+			: capturedNode.GlobalPosition;
+		await bullet.FlyTo(target);
+		bullet.QueueFree();
+
+		// Reset — AnimateToHole will set its own flip for the Run animation
+		if (capturingPin.Sprite != null)
+			capturingPin.Sprite.FlipH = false;
+	}
+
+	/// <summary>
+	/// Framework for Player2 capturing Player1.
+	/// Add a "Capture" animation to Player2Pin.tscn to activate this path.
+	/// </summary>
+	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode)
+	{
+		await capturingPin.PlayCaptureAsPlayer2();
 	}
 
 	protected void RefreshBoardFromGame()

@@ -20,6 +20,8 @@ public partial class Help : Control
 	private TextureRect _slideImage;
 	private RichTextLabel _slideText;
 
+	public static int StartSlide = 0;
+
 	private int _index = 0;
 
 	private class Slide
@@ -68,7 +70,8 @@ public partial class Help : Control
 			},
 		};
 
-		ShowSlide(0);
+		ShowSlide(StartSlide);
+		StartSlide = 0;
 	}
 
 	private void PrevSlide()

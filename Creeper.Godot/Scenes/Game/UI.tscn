@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://cuscphbwfi7rx"]
+[gd_scene load_steps=4 format=3 uid="uid://cuscphbwfi7rx"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Game/PauseMenu.tscn" id="1_k4one"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/GameOverMenu.tscn" id="2_jm8b1"]
+[ext_resource type="PackedScene" uid="uid://b4fa20cdvt1v1" path="res://Scenes/Game/PauseMenu.tscn" id="1_k4one"]
+[ext_resource type="PackedScene" uid="uid://2rkpouqrj41a" path="res://Scenes/Game/GameOverMenu.tscn" id="2_jm8b1"]
+[ext_resource type="PackedScene" uid="uid://mvvwbednef60" path="res://Scenes/Game/TutorialOverMenu.tscn" id="3_jm8b1"]
 
 [node name="UI" type="CanvasLayer"]
 process_mode = 2
@@ -9,3 +10,5 @@ process_mode = 2
 [node name="PauseMenu" parent="." instance=ExtResource("1_k4one")]
 
 [node name="GameOverMenu" parent="." instance=ExtResource("2_jm8b1")]
+
+[node name="TutorialOverMenu" parent="." instance=ExtResource("3_jm8b1")]
