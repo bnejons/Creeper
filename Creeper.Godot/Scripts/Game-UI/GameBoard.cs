@@ -305,6 +305,9 @@ public partial class GameBoard : Node2D
 	{
 		if (e.IsActionPressed("ui_cancel"))
 		{
+			if (_game.State.Phase == Phase.GameOver)
+				return;
+
 			TogglePause();
 			return;
 		}
