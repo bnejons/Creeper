@@ -62,6 +62,7 @@ public partial class AIGameBoard : GameBoard
 		{
 			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 			MakeAIMove();
+			
 		}
 	}
 
@@ -73,6 +74,14 @@ public partial class AIGameBoard : GameBoard
 			var difficulty = GetNode<GameData>("../GameData").Difficulty;
 			var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
 			_game.Move(move.Value.From,move.Value.To);
+
+			HintTimer.Stop();
+			PregeneratedMove();
+			HintTimer.Start();
+			ClearHintHighlight();
+			_hintToHole = -1;
+			_hintFromHole = -1;
+			_hintPin = null;
 		}
 		AILoadingLabel.Visible = false;
 	}
