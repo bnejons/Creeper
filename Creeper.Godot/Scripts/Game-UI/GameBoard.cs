@@ -305,6 +305,9 @@ public partial class GameBoard : Node2D
 	{
 		if (e.IsActionPressed("ui_cancel"))
 		{
+			if (_game.State.Phase == Phase.GameOver)
+				return;
+
 			TogglePause();
 			return;
 		}
@@ -721,7 +724,7 @@ public partial class GameBoard : Node2D
 			if (capturingOwner == 0)
 				await AnimatePlayer1Capture(capturingPin, capturedNode);
 			else
-				await AnimatePlayer2Capture(capturingPin, capturedNode);
+				await AnimatePlayer2Capture(capturingPin, capturedNode, toHole);
 
 			// Remove now so RefreshBoardFromGame skips it
 			capturedNode.QueueFree();
@@ -758,13 +761,10 @@ public partial class GameBoard : Node2D
 			capturingPin.Sprite.FlipH = false;
 	}
 
-	/// <summary>
-	/// Framework for Player2 capturing Player1.
-	/// Add a "Capture" animation to Player2Pin.tscn to activate this path.
-	/// </summary>
-	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode)
+	/// <summary>Player2 pin runs up to the captured pin, stops short, plays Capture, then continues to the destination hole.</summary>
+	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode, int destinationHole)
 	{
-		await capturingPin.PlayCaptureAsPlayer2();
+		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole));
 	}
 
 	protected void RefreshBoardFromGame()

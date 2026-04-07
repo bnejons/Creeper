@@ -60,6 +60,27 @@ public partial class Pin : Node2D
 		GlobalPosition = worldPos;
 	}
 
+	/// <summary>Runs the pin to a world position (no hole index update). Used for intermediate capture movement.</summary>
+	public async Task RunToPosition(Vector2 worldPos, float duration = 0.3f)
+	{
+		if (Sprite?.SpriteFrames != null && Sprite.SpriteFrames.HasAnimation("Run"))
+		{
+			bool movingLeft = worldPos.X < GlobalPosition.X;
+			Sprite.FlipH = OwnedBy == PlayerId.Player1 ? movingLeft : !movingLeft;
+			Sprite.Play("Run");
+			Sprite.Frame = 0;
+		}
+
+		var tween = CreateTween();
+		tween.SetTrans(Tween.TransitionType.Sine);
+		tween.SetEase(Tween.EaseType.InOut);
+		tween.TweenProperty(this, "global_position", worldPos, duration);
+		await ToSignal(tween, Tween.SignalName.Finished);
+
+		if (Sprite != null)
+			Sprite.FlipH = false;
+	}
+
 	public async Task AnimateToHole(int holeIndex, Vector2 worldPos, float duration = 0.18f)
 	{
 		HoleIndex = holeIndex;
@@ -88,13 +109,27 @@ public partial class Pin : Node2D
 		await PlayOptionalOneShotAnimation("Capture");
 	}
 
-	/// <summary>
-	/// Framework hook for when this pin type performs a capture as Player2.
-	/// Add "Capture" animation frames to Player2Pin.tscn and this will play them automatically.
-	/// </summary>
-	public async Task PlayCaptureAsPlayer2()
+
+	/// <summary>Runs toward the captured pin, stops short, plays Capture, then continues running to the destination.</summary>
+	public async Task RunCaptureContinue(Vector2 capturedPos, Vector2 destinationPos, float stopOffset = 35f)
 	{
+		var toCapture = capturedPos - GlobalPosition;
+		var stopPos = toCapture.Length() > stopOffset
+			? GlobalPosition + toCapture.Normalized() * (toCapture.Length() - stopOffset)
+			: GlobalPosition;
+
+		// Determine the flip for the overall journey so it persists through the capture animation
+		bool movingLeft = destinationPos.X < GlobalPosition.X;
+		bool persistedFlip = OwnedBy == PlayerId.Player1 ? movingLeft : !movingLeft;
+
+		await RunToPosition(stopPos, 0.3f);
+
+		// RunToPosition resets FlipH — restore it until we reach the final destination
+		if (Sprite != null)
+			Sprite.FlipH = persistedFlip;
+
 		await PlayOptionalOneShotAnimation("Capture");
+		await RunToPosition(destinationPos, 0.3f);
 	}
 
 	protected async Task PlayOptionalOneShotAnimation(string animationName)

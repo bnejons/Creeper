@@ -1,14 +1,34 @@
-[gd_scene load_steps=20 format=3 uid="uid://ckdgkbfqpvwgh"]
+[gd_scene load_steps=28 format=3 uid="uid://ckdgkbfqpvwgh"]
 
 [ext_resource type="Script" uid="uid://bl7di0wgnul76" path="res://Scripts/Game-UI/Pin.cs" id="1_vtotp"]
+[ext_resource type="Texture2D" uid="uid://csejmtb3j12hx" path="res://Assets/Sprites/EliteCapture1.png" id="2_4u8nl"]
 [ext_resource type="Texture2D" uid="uid://cmicblkfjrfdu" path="res://Assets/Sprites/Elite1.png" id="2_5rea6"]
 [ext_resource type="Texture2D" uid="uid://dfq48e6j08lam" path="res://Assets/Sprites/Elite2.png" id="3_7y73x"]
 [ext_resource type="Texture2D" uid="uid://pkb8j2ulgyej" path="res://Assets/Sprites/HintElite.png" id="3_qgdjn"]
+[ext_resource type="Texture2D" uid="uid://dhfkvw4tacl4s" path="res://Assets/Sprites/EliteCapture2.png" id="3_rpnms"]
+[ext_resource type="Texture2D" uid="uid://daltqj5hlwa3h" path="res://Assets/Sprites/EliteCapture3.png" id="4_4mhwk"]
 [ext_resource type="Texture2D" uid="uid://6mqdodgm7fui" path="res://Assets/Sprites/Elite3.png" id="4_qgdjn"]
 [ext_resource type="Texture2D" uid="uid://buphd0iixf8do" path="res://Assets/Sprites/Elite4.png" id="5_dlgy2"]
+[ext_resource type="Texture2D" uid="uid://dgekon62vp8l7" path="res://Assets/Sprites/EliteCapture4.png" id="5_hrpva"]
 [ext_resource type="Texture2D" uid="uid://bom70ba878gpl" path="res://Assets/Sprites/Elite5.png" id="6_2vdht"]
 [ext_resource type="Texture2D" uid="uid://krrcllx68igx" path="res://Assets/Sprites/Elite6.png" id="7_wdi38"]
 [ext_resource type="Texture2D" uid="uid://c0rbd345tq4hf" path="res://Assets/Sprites/SelectedElite.png" id="9_dlgy2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5uot6"]
+atlas = ExtResource("2_4u8nl")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3pvs"]
+atlas = ExtResource("3_rpnms")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hpwk2"]
+atlas = ExtResource("4_4mhwk")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10anb"]
+atlas = ExtResource("5_hrpva")
+region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4u8nl"]
 atlas = ExtResource("2_5rea6")
@@ -48,6 +68,23 @@ region = Rect2(0, 0, 128, 128)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_c8bkp"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5uot6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3pvs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hpwk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10anb")
+}],
+"loop": false,
+"name": &"Capture",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4u8nl")
@@ -104,4 +141,6 @@ Sprite = NodePath("Sprite")
 position = Vector2(0, -30)
 scale = Vector2(1.5, 1.5)
 sprite_frames = SubResource("SpriteFrames_c8bkp")
-animation = &"Default"
+animation = &"Capture"
+frame = 3
+frame_progress = 1.0
