@@ -3,6 +3,8 @@ using Godot;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AI.MCTS;
+using System.Threading;
+using System;
 public partial class GameBoard : Node2D
 {
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
@@ -73,11 +75,11 @@ public partial class GameBoard : Node2D
 	protected readonly Dictionary<int, Pin> _pinIdToNode = new();
 
 	private Node2D _hintHighlightNode = null;
-	private int _hintToHole = -1;
-	private int _hintFromHole = -1;
-	private Pin _hintPin = null;
+	protected int _hintToHole = -1;
+	protected int _hintFromHole = -1;
+	protected Pin _hintPin = null;
 
-	private Action? _pregeneratedMove;
+	private AI.MCTS.Action? _pregeneratedMove;
 
 	protected Game _game = default!;
 	protected int? _selectedFrom = null;
@@ -86,10 +88,12 @@ public partial class GameBoard : Node2D
 
 	Button Hint;
 
-	Godot.Timer HintTimer;
+	protected Godot.Timer HintTimer;
 
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
+
+	private CancellationTokenSource _cts;
 
 	public override void _Ready()
 	{
@@ -136,6 +140,7 @@ public partial class GameBoard : Node2D
 		{
 			GetTree().Paused = false;
 			_isPaused = false;
+			_cts?.Cancel();
 			GetTree().ReloadCurrentScene();
 		};
 
@@ -300,6 +305,9 @@ public partial class GameBoard : Node2D
 	{
 		if (e.IsActionPressed("ui_cancel"))
 		{
+			if (_game.State.Phase == Phase.GameOver)
+				return;
+
 			TogglePause();
 			return;
 		}
@@ -980,9 +988,19 @@ public partial class GameBoard : Node2D
 		}
 	}
 
-	private async void PregeneratedMove()
+	public async void PregeneratedMove()
 	{
-		_pregeneratedMove = await Task.Run(() => MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard));
+		_cts?.Cancel();
+		_cts = new CancellationTokenSource();
+
+		try
+		{
+			_pregeneratedMove = await Task.Run(() => MCTS.mctsSearch(_game.State, _game.BoardDef, Difficulty.Hard, _cts.Token), _cts.Token);
+		}
+		catch (OperationCanceledException)
+		{
+			
+		}
 	}
 
 	public async void ShowHint()
@@ -1011,7 +1029,7 @@ public partial class GameBoard : Node2D
 		_hintHighlightNode = fx;
 	}
 
-	private void ClearHintHighlight()
+	protected void ClearHintHighlight()
 	{
 		if (_hintHighlightNode != null && _hintHighlightNode.IsInsideTree())
 			_hintHighlightNode.QueueFree();

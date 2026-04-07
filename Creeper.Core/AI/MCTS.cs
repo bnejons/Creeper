@@ -450,9 +450,9 @@ namespace AI.MCTS {
                 node.backpropagate(r);
             }
 
-            Node best = root.children.OrderByDescending(c => c.visits).First();
+            Node? best = root.children.OrderByDescending(c => c.visits).FirstOrDefault();
             //Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
-            return best.action;
+            return best == null ? null : best.action;
         }
 
 
