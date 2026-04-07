@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameData="*res://Scripts/GameData.cs"
 MultiplayerManager="*res://Scripts/Multiplayer/MultiplayerManager.cs"
+MusicPlayer="*res://Scenes/MusicPlayer.tscn"
 
 [display]
 

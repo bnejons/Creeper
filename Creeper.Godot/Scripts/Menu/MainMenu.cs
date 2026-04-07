@@ -16,6 +16,8 @@ public partial class MainMenu : Control
 
 	public override void _Ready()
 	{
+		MusicPlayer.PlayMusic();
+
 		// Pages
 		_mainPage = GetNode<Control>("Center/MenuPanel/Margins/Pages/MainPage");
 		_modePage = GetNode<Control>("Center/MenuPanel/Margins/Pages/ModePage");

@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://b2jes3bbx2ehs"]
+
+[ext_resource type="Script" uid="uid://bc57pvxaphyig" path="res://Scripts/VolumeSlider.cs" id="1_rac06"]
+
+[node name="VolumeSlider" type="HSlider"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+max_value = 1.0
+step = 0.001
+script = ExtResource("1_rac06")

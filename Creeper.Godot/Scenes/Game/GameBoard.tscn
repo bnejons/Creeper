@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
 [ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
 [ext_resource type="PackedScene" uid="uid://7jnsdr6aidy7" path="res://Assets/Menus/HintHighlight.tscn" id="7_0xuwn"]
-[ext_resource type="PackedScene" uid="uid://ch0ny36vpcijr" path="res://Scenes/Game/Bullet.tscn" id="19_bllt"]
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
@@ -30,6 +29,7 @@
 [ext_resource type="AudioStream" uid="uid://b6bxo1etfkirs" path="res://Assets/Sounds/zapsplat_horror_monster_ogre_single_short_grunt_004_97941.mp3" id="17_hpuet"]
 [ext_resource type="AudioStream" uid="uid://ctbh0pwmrkhb" path="res://Assets/Sounds/zapsplat_horror_monster_medium_nasty_growl_grunt_deep_113954.mp3" id="18_qxxnw"]
 [ext_resource type="AudioStream" uid="uid://bbkx58vjsad4s" path="res://Assets/Sounds/EDIT_Fight_6.wav" id="18_ux8me"]
+[ext_resource type="PackedScene" uid="uid://ch0ny36vpcijr" path="res://Scenes/Game/Bullet.tscn" id="19_bllt"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
 texture = ExtResource("7_a1jyt")
@@ -200,18 +200,23 @@ tile_set = SubResource("TileSet_7bmm7")
 
 [node name="CaptureNewAudio1" type="AudioStreamPlayer" parent="Tiles"]
 stream = ExtResource("10_qklx3")
+bus = &"Sfx"
 
 [node name="CaptureNewAudio2" type="AudioStreamPlayer" parent="Tiles"]
 stream = ExtResource("11_tyexs")
+bus = &"Sfx"
 
 [node name="CaptureNewAudio3" type="AudioStreamPlayer" parent="Tiles"]
 stream = ExtResource("12_uxfnj")
+bus = &"Sfx"
 
 [node name="CaptureNewAudio4" type="AudioStreamPlayer" parent="Tiles"]
 stream = ExtResource("13_4b8w3")
+bus = &"Sfx"
 
 [node name="CaptureOppAudio1" type="AudioStreamPlayer" parent="Tiles"]
 stream = ExtResource("14_uxfnj")
+bus = &"Sfx"
 
 [node name="HomeBases" type="TileMapLayer" parent="."]
 position = Vector2(500, 100)
@@ -225,42 +230,55 @@ tile_set = SubResource("TileSet_p6xeg")
 
 [node name="GreenPinAudio1" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("12_7h0ct")
+bus = &"Sfx"
 
 [node name="GreenPinAudio2" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("12_7h0ct")
+bus = &"Sfx"
 
 [node name="GreenPinAudio3" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("13_dxhid")
+bus = &"Sfx"
 
 [node name="GreenPinAudio4" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("14_qklx3")
+bus = &"Sfx"
 
 [node name="GreenHoleAudio1" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("11_a1jyt")
+bus = &"Sfx"
 
 [node name="GreenHoleAudio2" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("13_3j2wt")
+bus = &"Sfx"
 
 [node name="GreenHoleAudio3" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("16_qklx3")
+bus = &"Sfx"
 
 [node name="GreenHoleAudio4" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("18_ux8me")
+bus = &"Sfx"
 
 [node name="PurplePinAudio1" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("14_lr2pi")
+bus = &"Sfx"
 
 [node name="PurplePinAudio2" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("15_b5qx1")
+bus = &"Sfx"
 
 [node name="PurplePinAudio3" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("16_hpuet")
+bus = &"Sfx"
 
 [node name="PurplePinAudio4" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("17_hpuet")
+bus = &"Sfx"
 
 [node name="PurpleHoleAudio" type="AudioStreamPlayer" parent="Holes"]
 stream = ExtResource("18_qxxnw")
+bus = &"Sfx"
 
 [node name="Undo" type="Button" parent="."]
 offset_left = 831.0

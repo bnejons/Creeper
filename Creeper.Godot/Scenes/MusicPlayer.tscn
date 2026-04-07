@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3 uid="uid://bmiqjsto7q8jq"]
+
+[ext_resource type="Script" uid="uid://cdtuuvqdcr28m" path="res://Scripts/MusicPlayer.cs" id="1_kwwjb"]
+[ext_resource type="AudioStream" uid="uid://c7y56enqcwul3" path="res://Assets/Music/Creeper-audio.mp3" id="2_5b442"]
+[ext_resource type="AudioStream" uid="uid://divyc8xlawc55" path="res://Assets/Music/Halo.mp3" id="3_sd74s"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_mcmw5"]
+streams_count = 2
+stream_0/stream = ExtResource("2_5b442")
+stream_1/stream = ExtResource("3_sd74s")
+
+[node name="MusicPlayer" type="Node"]
+script = ExtResource("1_kwwjb")
+
+[node name="BGMusic" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_mcmw5")
+bus = &"Music"
