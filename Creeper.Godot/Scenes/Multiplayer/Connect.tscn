@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3 uid="uid://3r7mvhabi1pq"]
 
 [ext_resource type="Script" uid="uid://bcpu5jw8e3raq" path="res://Scripts/Multiplayer/Connect.cs" id="1_ioyhv"]
-[ext_resource type="Texture2D" uid="uid://csoqa4ee5m8v6" path="res://Assets/file_000000004d0c722f980ca703ee1c725b.png" id="2_slmw5"]
+[ext_resource type="Texture2D" uid="uid://kh8i5d4sjjmx" path="res://Assets/Menus/Back(1).png" id="2_4uy2q"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_pew7i"]
 [ext_resource type="Texture2D" uid="uid://ce7aj1y32bu2r" path="res://Assets/blueProgress.png" id="4_sssd8"]
 [ext_resource type="Script" uid="uid://dqfysp3nmemmh" path="res://Scenes/Multiplayer/loadingIcon.gd" id="5_4uy2q"]
@@ -44,7 +44,7 @@ offset_bottom = 648.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_slmw5")
+texture = ExtResource("2_4uy2q")
 expand_mode = 1
 stretch_mode = 6
 

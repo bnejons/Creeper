@@ -1,333 +1,334 @@
-using Godot;
 using System;
+using System.Collections.Generic; // For List<>
 using System.Linq;
 //----ChatGPT for using UdpClient and address broadcasting
-using System.Net; 
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
-
 using System.Threading.Tasks; // For Tasks
-using System.Collections.Generic; // For List<>
-
+using Godot;
 
 //---------------------------------------------------------
 
 public partial class Connect : Node
 {
-	/*Most of the following code was learned from 
-	https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html*/
+    /*Most of the following code was learned from
+    https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html*/
 
-	[Signal]
-	public delegate void PlayerConnectedEventHandler(int peerId); // Add player disconnect and server disconnect later
+    [Signal]
+    public delegate void PlayerConnectedEventHandler(int peerId); // Add player disconnect and server disconnect later
 
-    [Export] public Button? MainMenuButton = default!;
+    [Export]
+    public Button? MainMenuButton = default!;
 
-	//Testing
-	[Export] public Button buttonHost; 
-	[Export] public Button buttonJoin; 
+    //Testing
+    [Export]
+    public Button buttonHost;
 
-	// Host Control
-	[Export] public Control hostControl; // Display if host button is pressed, invisible if cancel is pressed
-	[Export] public LineEdit hostUsername; // Sets username variable
-	[Export] public Button hostCreate; // Starts host broadcast --> will display loading screen and hostCancel button
+    [Export]
+    public Button buttonJoin;
 
-	// Host Loading Control
-	[Export] public Control hostLoading;
-	[Export] public Button hostCancel; // Cancel broadcast, set hostControl to visible
+    // Host Control
+    [Export]
+    public Control hostControl; // Display if host button is pressed, invisible if cancel is pressed
 
-	// Join Control
-	[Export] public Control joinControl;
-	[Export] public LineEdit joinUsername;
-	[Export] private VBoxContainer listContainer;
-	[Export] private ItemList HostList; 
-	[Export] private Label listLabel;
-	[Export] private Button JoinHostButton;
-	
-	// Host/Join Game Buttons
-	[Export] private VBoxContainer buttonContainer;
-	[Export] private Label buttonLabel;
+    [Export]
+    public LineEdit hostUsername; // Sets username variable
 
-	
- 	// [Export] private ItemList HostList; // ItemList wiki https://docs.godotengine.org/en/stable/classes/class_itemlist.html
-	
-	// Set true once host and client machine are connected -> sends to GAME_SCENE
-	bool hostReady = false;
-	bool clientReady = false;
+    [Export]
+    public Button hostCreate; // Starts host broadcast --> will display loading screen and hostCancel button
 
-	string IPAddress; 
-	List<string> hostAds = new List<string>();
-	string username;
+    // Host Loading Control
+    [Export]
+    public Control hostLoading;
 
-	System.Timers.Timer broadcastTimer;
+    [Export]
+    public Button hostCancel; // Cancel broadcast, set hostControl to visible
 
-	// Where to go after both machines connect and are ready to play
-	private const string GAME_SCENE = "res://Scenes/Multiplayer/MultiplayerBoard.tscn";
+    // Join Control
+    [Export]
+    public Control joinControl;
+
+    [Export]
+    public LineEdit joinUsername;
+
+    [Export]
+    private VBoxContainer listContainer;
+
+    [Export]
+    private ItemList HostList;
+
+    [Export]
+    private Label listLabel;
+
+    [Export]
+    private Button JoinHostButton;
+
+    // Host/Join Game Buttons
+    [Export]
+    private VBoxContainer buttonContainer;
+
+    [Export]
+    private Label buttonLabel;
+
+    // Set true once host and client machine are connected -> sends to GAME_SCENE
+    bool hostReady = false;
+    bool clientReady = false;
+
+    string IPAddress; // MIGHT REMOVE?
+    List<string> hostAds = new List<string>();
+    string username;
+
+    System.Timers.Timer broadcastTimer;
+
+    // Where to go after both machines connect and are ready to play
+    private const string GAME_SCENE = "res://Scenes/Multiplayer/MultiplayerBoard.tscn";
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
-
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready() {
+    // Called when the node enters the scene tree for the first time.
+    public override void _Ready()
+    {
         Multiplayer.PeerConnected += OnPlayerConnected; // Someone connects to me
         Multiplayer.ConnectedToServer += OnConnectOk; // I (client) connected to host
 
-		ButtonGroup hjGroup = new ButtonGroup(); // For toggling ability
-		buttonHost.ButtonGroup = hjGroup;
-		buttonJoin.ButtonGroup = hjGroup;
-    	buttonHost.Toggled += ToggleHostControl;
-		buttonJoin.Toggled += ToggleJoinControl;
+        ButtonGroup hjGroup = new ButtonGroup(); // For toggling ability
+        buttonHost.ButtonGroup = hjGroup;
+        buttonJoin.ButtonGroup = hjGroup;
+        buttonHost.Toggled += ToggleHostControl;
+        buttonJoin.Toggled += ToggleJoinControl;
 
-		hostCreate.Pressed += OnHostPressed;
+        hostCreate.Pressed += OnHostPressed;
 
-		JoinHostButton.Pressed += JoinHostButtonPressed;
+        JoinHostButton.Pressed += JoinHostButtonPressed;
 
-		// Button stuff came from https://docs.godotengine.org/en/stable/classes/class_button.html#class-button
-		// var buttonHost = new Button();
-    	// buttonHost.Text = "Host";
-    	// buttonHost.Toggled += ToggleHostControl;
-    	// buttonContainer.AddChild(buttonHost);
-		
-		// var buttonJoin = new Button();
-		// buttonJoin.Text = "Join";
-		// buttonJoin.Toggled += ToggleJoinControl;
-		// buttonContainer.AddChild(buttonJoin);
+        buttonLabel.Text = "Select Host or Join";
 
-		buttonLabel.Text = "Select Host or Join";
+        // Generating a random username, got information from Guffa on Stack Overflow https://stackoverflow.com/a/2706537
+        Random rnd = new Random();
+        username = $"Guest{rnd.Next(100, 999)}";
 
-		// Generating a random username for the game, got information from Guffa on Stack Overflow https://stackoverflow.com/a/2706537
-		Random rnd = new Random();
-		username = $"Guest{rnd.Next(100, 999)}";
+        hostUsername.Text = username;
+        joinUsername.Text = username;
 
-		hostUsername.Text = username;
-		joinUsername.Text = username;
+        var usernameLabel = new Label();
+        usernameLabel.SetText("Enter a Username to Display");
 
-		
-		
-		var usernameLabel = new Label();
-		usernameLabel.SetText("Enter a Username to Display");
+        HostList.ItemActivated += OnHostListPressed;
+        HostList.AutoHeight = true;
+        HostList.SetFixedColumnWidth(1000);
 
-		HostList.ItemActivated += OnHostListPressed;
-		HostList.AutoHeight = true;
-		HostList.SetFixedColumnWidth(1000);
-
-		if (MainMenuButton != null)
+        if (MainMenuButton != null)
             MainMenuButton.Pressed += OnMainMenuPressed;
 
-		if (hostCancel != null) {
-			hostCancel.Pressed += HostCancel; 
-		}
+        if (hostCancel != null)
+        {
+            hostCancel.Pressed += HostCancel;
+        }
+    }
 
-		// REMOVE THIS COMMENT
-		// Line Edit help from https://forum.godotengine.org/t/how-do-i-make-a-lineedit-input-into-an-int/103629/2
+    private void ToggleHostControl(bool pressed)
+    {
+        joinControl.Visible = false;
+        hostControl.Visible = pressed;
+        if (HostList.ItemCount > 0)
+        {
+            HostList.Clear();
+        }
+    }
 
-		/* To Add...
+    private void ToggleJoinControl(bool pressed)
+    {
+        hostControl.Visible = false;
+        if (joinControl.Visible == false)
+        {
+            OnJoinPressed(); // Start the Join broadcast
+        }
+        joinControl.Visible = pressed;
 
-        Multiplayer.PeerDisconnected += OnPlayerDisconnected;
-        Multiplayer.ConnectionFailed += OnConnectionFail;
-        Multiplayer.ServerDisconnected += OnServerDisconnected;
-		*/
-	}
+        if (pressed == false)
+        { // Clicking on Host
+            GD.Print("ToggleHost->joinControl is visible");
+            JoinCancel();
+        }
+    }
 
-	private void ToggleHostControl(bool pressed) {
-		joinControl.Visible = false;
-		hostControl.Visible = pressed;
-		if (HostList.ItemCount > 0) {
-			HostList.Clear();	
-		}
-	}
-
-	private void ToggleJoinControl(bool pressed) {
-		hostControl.Visible = false;
-		if (joinControl.Visible == false) {
-			OnJoinPressed(); // Start the Join broadcast
-		}
-		joinControl.Visible = pressed;
-
-		if (pressed == false) { // Clicking on Host
-			GD.Print("ToggleHost->joinControl is visible");
-			JoinCancel();
-		}
-	}
-
-	private void OnMainMenuPressed(){
+    private void OnMainMenuPressed()
+    {
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
-	private void OnHostPressed() {
-		// username = usernameLine.Text;
-		username = hostUsername.Text;
-		MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
-		MultiplayerManager.Instance.Hosting(); // Set me as host machine
-		UpdateHostUI();
-		hostReady = true;
-		GD.Print("Host is ready\n");
-	}
-
-	private async void OnJoinPressed() {
-		MultiplayerManager.Instance.ClientBroadcast();
-		
-		// ------------ Credit to Dave Zych and Henrik Poulsen at https://stackoverflow.com/a/12535731 
-
-		broadcastTimer = new System.Timers.Timer();
-		broadcastTimer.Elapsed += ResendBroadcast;
-		broadcastTimer.Interval = 3000;	// 3 Seconds
-		broadcastTimer.Enabled = true;
-
-		//----------------------------------------------------------------------------------------------
-
-		clientReady = true;
-		GD.Print("Client is ready\n");
-		UpdateClientUI();
-	}
-
-	private static void ResendBroadcast(Object source, System.Timers.ElapsedEventArgs e) {
-		GD.Print("Resending Broadcast\n");
-		MultiplayerManager.Instance.CheckForHosts(); // Sends another broadcast out -- will receive any new hosts
-	}
-
-	private void JoinHostButtonPressed() {
-		if (hostAds.Count > 0 && HostList.IsAnythingSelected()) {
-			var a = HostList.GetSelectedItems();
-			int index = a[0];
-			OnHostListPressed(index);
-		}
-	}
-
-	private void HostCancel() {
-		MultiplayerManager.Instance.CancelBroadcast();
-		GD.Print("Host broadcast Cancel");
-		buttonContainer.Visible = true;
-		hostLoading.Visible = false;
-		hostControl.Visible = true;
-		hostReady = false;
-		clientReady = false;
-	}
-
-	private void JoinCancel() {
-		MultiplayerManager.Instance.CancelBroadcast();
-		hostAds = new List<string>(); 
-		broadcastTimer.Enabled = false; 
-		hostReady = false;
-		clientReady = false;
-	}
-
-	private void OnCancelPressed() {
-		var Mult = MultiplayerManager.Instance;
-		Mult.CancelBroadcast(); // Both
-		GD.Print("Test1");
-
-		buttonContainer.Visible = true; // Host
-		GD.Print("Test2");
-
-		hostLoading.Visible = false; // Host
-		GD.Print("Test3");
-
-		// HostList?.QueueFree(); // Removes HostList so we don't create duplicates
-		// if (HostList) {
-		// 	HostList.QueueFree();
-		// }
-
-		hostAds = new List<string>(); // Join
-		GD.Print("Test3.1");
-		if (broadcastTimer != null) {
-			broadcastTimer.Enabled = false; // Join
-		}
-		GD.Print("Test4");
-
-
-		hostReady = false; // Both
-		clientReady = false; // Both
-	}
-
-	private void UpdateHostUI() {
-		buttonContainer.Visible = false;
-		hostControl.Visible = false;
-		hostLoading.Visible = true;
-	}
-
-	private void UpdateClientUI() {
-
-
-		listLabel.Text = "Select an available host to join";
-
-		//buttonContainer.Visible = false;
-	}
-
-	private void OnPlayerConnected(long id) { // When someone connected to me
-		RpcId(id, MethodName.NewJoin);
-		TryStartGame();
-	}
-
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-	private void NewJoin() {
-		MultiplayerManager.Instance.EndBroadcast(); // close udp & background thread
-		int newPlayerId = Multiplayer.GetRemoteSenderId();
-		GD.Print($"new connection: {newPlayerId}\n");
-		EmitSignal(SignalName.PlayerConnected, newPlayerId);
-		clientReady = true;
-		GD.Print("Client is ready\n");
-		TryStartGame();
-	}
-
-	private void OnConnectOk() { // When I (client) connect to host machine
-
-		int peerId = Multiplayer.GetUniqueId(); 
-		GD.Print($"connected to host: {peerId}\n");
-		EmitSignal(SignalName.PlayerConnected, peerId); 
-		hostReady = true;
-		GD.Print("Host is ready\n");
-		TryStartGame();
-	}
-
-	private void OnHostListPressed(long index) {
-		// string hostIP = HostList.GetItemText((int)index);
-		string hostIP = hostAds[(int)index];
-		GD.Print($"Attempting to join {hostIP}\n");
-		MultiplayerManager.Instance.SendToHost(hostIP);
-		MultiplayerManager.Instance.Joining(hostIP);
-	}
-
-	private void TryStartGame(){
-	    if (hostReady && clientReady) {
-			GD.Print("inside the start game\n");
-			if (!Multiplayer.IsServer()) {
-				Rpc("StartHostGame");
-				broadcastTimer.Enabled = false;
-				MultiplayerManager.Instance.USERNAME = joinUsername.Text; // Access usernames from here
-			}
-    	    GetTree().ChangeSceneToFile(GAME_SCENE);
-		}
-	}
-
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer)]
-    private void StartHostGame() {
-        GD.Print("This is client telling host to start the game\n");
-		hostReady = true;
-		clientReady = true;
-		TryStartGame();
+    private void OnHostPressed()
+    {
+        // username = usernameLine.Text;
+        username = hostUsername.Text;
+        MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
+        MultiplayerManager.Instance.Hosting(); // Set me as host machine
+        UpdateHostUI();
+        hostReady = true;
+        GD.Print("Host is ready\n");
     }
-	
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-		var Mult = MultiplayerManager.Instance;
 
-		if (!hostAds.Contains(Mult.IPA) && Mult.IPA != "") { // Need to check if IP is already in the Item List 
-			GD.Print($"New Host Found! Username: {Mult.USERNAME} IP Address: {Mult.IPA}\n");
-			
-			username = Mult.USERNAME;
-			IPAddress = Mult.IPA; // Remove
-			hostAds.Add(Mult.IPA);
-			string hostLink = $"{Mult.USERNAME}, {IPAddress}";
+    private async void OnJoinPressed()
+    {
+        MultiplayerManager.Instance.ClientBroadcast();
 
-			HostList.AddItem(hostLink, null, true);
-		}
-		// if (hostReady && clientReady) { // BECAME A FUNCTION
-		// 	if (!Multiplayer.IsServer()) {
-		// 		GD.Print("About to join as Host");
-		// 		Mult.USERNAME = usernameLine.Text; // Access usernames from here
-		// 	}
-		// 	GetTree().ChangeSceneToFile(GAME_SCENE);
-		// }
-	}
+        // ------------ Credit to Dave Zych and Henrik Poulsen at https://stackoverflow.com/a/12535731
 
+        broadcastTimer = new System.Timers.Timer();
+        broadcastTimer.Elapsed += ResendBroadcast;
+        broadcastTimer.Interval = 3000; // 3 Seconds
+        broadcastTimer.Enabled = true;
+
+        //----------------------------------------------------------------------------------------------
+
+        clientReady = true;
+        GD.Print("Client is ready\n");
+        UpdateClientUI();
+    }
+
+    private static void ResendBroadcast(Object source, System.Timers.ElapsedEventArgs e)
+    {
+        GD.Print("Resending Broadcast\n");
+        MultiplayerManager.Instance.CheckForHosts(); // Sends another broadcast out -- will receive any new hosts
+    }
+
+    private void JoinHostButtonPressed()
+    {
+        if (hostAds.Count > 0 && HostList.IsAnythingSelected())
+        {
+            var a = HostList.GetSelectedItems();
+            int index = a[0];
+            OnHostListPressed(index);
+        }
+    }
+
+    private void HostCancel()
+    {
+        MultiplayerManager.Instance.CancelBroadcast();
+        GD.Print("Host broadcast Cancel");
+        buttonContainer.Visible = true;
+        hostLoading.Visible = false;
+        hostControl.Visible = true;
+        hostReady = false;
+        clientReady = false;
+    }
+
+    private void JoinCancel()
+    {
+        MultiplayerManager.Instance.CancelBroadcast();
+        hostAds = new List<string>();
+        broadcastTimer.Enabled = false;
+        hostReady = false;
+        clientReady = false;
+    }
+
+    private void OnCancelPressed()
+    {
+        var Mult = MultiplayerManager.Instance;
+        Mult.CancelBroadcast(); // Both
+
+        buttonContainer.Visible = true; // Host
+
+        hostLoading.Visible = false; // Host
+
+        hostAds = new List<string>(); // Join
+        if (broadcastTimer != null)
+        {
+            broadcastTimer.Enabled = false; // Join
+        }
+
+        hostReady = false; // Both
+        clientReady = false; // Both
+    }
+
+    private void UpdateHostUI()
+    {
+        buttonContainer.Visible = false;
+        hostControl.Visible = false;
+        hostLoading.Visible = true;
+    }
+
+    private void UpdateClientUI()
+    {
+        listLabel.Text = "Select an available host to join";
+    }
+
+    private void OnPlayerConnected(long id)
+    { // When someone connected to me
+        RpcId(id, MethodName.NewJoin);
+        TryStartGame();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void NewJoin()
+    {
+        MultiplayerManager.Instance.EndBroadcast(); // close udp & background thread
+        int newPlayerId = Multiplayer.GetRemoteSenderId();
+        GD.Print($"new connection: {newPlayerId}\n");
+        EmitSignal(SignalName.PlayerConnected, newPlayerId);
+        clientReady = true;
+        GD.Print("Client is ready\n");
+        TryStartGame();
+    }
+
+    private void OnConnectOk()
+    { // When I (client) connect to host machine
+        int peerId = Multiplayer.GetUniqueId();
+        GD.Print($"connected to host: {peerId}\n");
+        EmitSignal(SignalName.PlayerConnected, peerId);
+        hostReady = true;
+        GD.Print("Host is ready\n");
+        TryStartGame();
+    }
+
+    private void OnHostListPressed(long index)
+    {
+        // string hostIP = HostList.GetItemText((int)index);
+        string hostIP = hostAds[(int)index];
+        GD.Print($"Attempting to join {hostIP}\n");
+        MultiplayerManager.Instance.SendToHost(hostIP);
+        MultiplayerManager.Instance.Joining(hostIP);
+    }
+
+    private void TryStartGame()
+    {
+        if (hostReady && clientReady)
+        {
+            GD.Print("inside the start game\n");
+            if (!Multiplayer.IsServer())
+            {
+                Rpc("StartHostGame");
+                broadcastTimer.Enabled = false;
+                MultiplayerManager.Instance.USERNAME = joinUsername.Text; // Access usernames from here
+            }
+            GetTree().ChangeSceneToFile(GAME_SCENE);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
+    private void StartHostGame()
+    {
+        GD.Print("This is client telling host to start the game\n");
+        hostReady = true;
+        clientReady = true;
+        TryStartGame();
+    }
+
+    // Called every frame. 'delta' is the elapsed time since the previous frame.
+    public override void _Process(double delta)
+    {
+        var Mult = MultiplayerManager.Instance;
+
+        if (!hostAds.Contains(Mult.IPA) && Mult.IPA != "")
+        { // Need to check if IP is already in the Item List
+            GD.Print($"New Host Found! Username: {Mult.USERNAME} IP Address: {Mult.IPA}\n");
+
+            username = Mult.USERNAME;
+            IPAddress = Mult.IPA; // Remove
+            hostAds.Add(Mult.IPA);
+            string hostLink = $"{Mult.USERNAME}, {IPAddress}";
+
+            HostList.AddItem(hostLink, null, true);
+        }
+    }
 }

@@ -64,6 +64,15 @@ public partial class GameBoard : Node2D
 	[Export] public AudioStreamPlayer CaptureNewAudio4 = default!;
 
 	[Export] public AudioStreamPlayer CaptureOppAudio1 = default!;
+
+	[Export] public AudioStreamPlayer CapturePinAudio1 = default!;
+	[Export] public AudioStreamPlayer CapturePinAudio2 = default!;
+
+	[Export] public AudioStreamPlayer GreenDeathAudio1 = default!;
+	[Export] public AudioStreamPlayer GreenDeathAudio2 = default!;
+	[Export] public AudioStreamPlayer PurpleDeathAudio1 = default!;
+
+	bool AudioPerTurn = false; // For RefreshOctagonTilesFromGame(), so only one audio is triggered inside the looping.
 	
 	// --- Fields ---
 
@@ -418,6 +427,7 @@ public partial class GameBoard : Node2D
 		UpdateUndoButtonState();
 	}
 
+	// This is called whenever a pin is selected, but not given a move yet
 	public void PlayPinAudio() {
 		RandomNumberGenerator rng = new RandomNumberGenerator();
 		rng.Randomize();
@@ -451,6 +461,7 @@ public partial class GameBoard : Node2D
 		}
 	}
 
+	// This is called whenever a pin is moved
 	public void PlayMoveAudio() {
 		RandomNumberGenerator rng = new RandomNumberGenerator();
 		rng.Randomize();
@@ -473,25 +484,55 @@ public partial class GameBoard : Node2D
 		}
 	}
 
+	// This is called whenever a diagnal jump occurs
 	public void CaptureNewAudio() {
 		RandomNumberGenerator rng = new RandomNumberGenerator();
 		rng.Randomize();
 		if (rng.Randf() < 0.25) { // 25% chance
+			GD.Print("NewAudio1");
 			CaptureNewAudio1.Play();
 		}
 		else if (rng.Randf() < 0.50) {
+			GD.Print("NewAudio2");
 			CaptureNewAudio2.Play();
 		}
 		else if (rng.Randf() < 0.75) {
+			GD.Print("NewAudio3");
 			CaptureNewAudio3.Play();
 		}
 		else {
+			GD.Print("NewAudio4");
 			CaptureNewAudio4.Play();
 		}
 	}
 
+	// I am not currently calling this, I wasn't able to get it to work
 	public void CaptureOppAudio() {
+		GD.Print("OppAudio1");
 		CaptureOppAudio1.Play();
+	}
+
+	// This is called when a pin is jumped and removed from the game
+	public async void CapturePinAudio(bool gp) {
+		
+		if (gp) {
+			GD.Print("Green Jumps Purple");
+			CapturePinAudio1.Play();
+			PurpleDeathAudio1.Play();
+		}
+		else {
+			GD.Print("Purple Jumps Green");
+			CapturePinAudio2.Play();
+			await ToSignal(CapturePinAudio2, AudioStreamPlayer.SignalName.Finished); // Wait for audio to finish : ChatGPT
+			RandomNumberGenerator rng = new RandomNumberGenerator();
+			rng.Randomize();
+			if (rng.Randf() < 0.5) { // 50% chance
+				GreenDeathAudio1.Play();
+			}
+			else {
+				GreenDeathAudio2.Play();
+			}
+		}
 	}
 
 	protected void UpdateGameOverState()
@@ -563,7 +604,7 @@ public partial class GameBoard : Node2D
 
 	protected Vector2 GetTileWorldCenter(int octIndex)
 	{
-		return GetOctagonWorldCenter(octIndex) + TileWorldOffset;
+		return GetOctagonWorldCenter(octIndex) + TileWorldOffset; 
 	}
 
 
@@ -735,6 +776,7 @@ public partial class GameBoard : Node2D
 	/// <summary>Player1 pin plays its "Capture" animation, then a bullet flies to the captured Player2 pin.</summary>
 	protected virtual async Task AnimatePlayer1Capture(Pin capturingPin, Node2D capturedNode)
 	{
+		CapturePinAudio(true); // True means we're green player
 		bool facingLeft = capturedNode.GlobalPosition.X < capturingPin.GlobalPosition.X;
 		if (capturingPin.Sprite != null)
 			capturingPin.Sprite.FlipH = facingLeft;
@@ -764,6 +806,7 @@ public partial class GameBoard : Node2D
 	/// <summary>Player2 pin runs up to the captured pin, stops short, plays Capture, then continues to the destination hole.</summary>
 	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode, int destinationHole)
 	{
+		CapturePinAudio(false); // False means we're purple player
 		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole));
 	}
 
