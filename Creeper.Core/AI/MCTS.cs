@@ -449,8 +449,19 @@ namespace AI.MCTS {
                 double r = node.rollout(rootPlayer, 80, difficulty);
                 node.backpropagate(r);
             }
-
-            Node? best = root.children.OrderByDescending(c => c.visits).FirstOrDefault();
+            
+            Node? best;
+            if (difficulty == Difficulty.Easy)
+            {
+                var bestIEnum = root.children.OrderByDescending(c => c.visits);
+                var bestList = bestIEnum.ToList();
+                var bl = bestList.Slice(0, bestList.Count / 2);
+                best = bl[Random.Shared.Next(bl.Count)];
+            }
+            else
+            {
+                best = root.children.OrderByDescending(c => c.visits).FirstOrDefault();
+            }
             //Console.WriteLine($"{best.action.Value.From},  {best.action.Value.To} -> {SoftserveCodec.EncodeAction(best.action.Value.From, best.action.Value.To)} Type: {best.action.Value.Type}");
             return best == null ? null : best.action;
         }
