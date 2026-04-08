@@ -456,7 +456,9 @@ namespace AI.MCTS {
                 var bestIEnum = root.children.OrderByDescending(c => c.visits);
                 var bestList = bestIEnum.ToList();
                 var bl = bestList.Slice(0, bestList.Count / 2);
-                best = bl[Random.Shared.Next(bl.Count)];
+                Random.Shared.Shuffle(bl.ToArray());
+                bestList = bl.ToList();
+                best = bestList.FirstOrDefault();
             }
             else
             {
