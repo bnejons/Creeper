@@ -12,11 +12,16 @@ public partial class AIGameBoard : GameBoard
 {
 	private CancellationTokenSource _cts;
 
+	Difficulty difficulty;
+
+
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
 	int AIPlayer;
 
 	Label AILoadingLabel;
+
+	Godot.Timer MoveDelay;
 
 	public override void _Ready()
 	{
@@ -27,7 +32,9 @@ public partial class AIGameBoard : GameBoard
 		AILoadingLabel = GetNode<Label>("Loading");
 		AILoadingLabel.Visible = false;
 
-		
+		difficulty = GetNode<GameData>("../GameData").Difficulty;
+
+		MoveDelay = GetNode<Godot.Timer>("EasyMoveDelay");
 
 		if(_game.State.ActivePlayer == AIPlayer)
 		{
@@ -61,7 +68,13 @@ public partial class AIGameBoard : GameBoard
 		if (_game.State.Phase == Phase.Playing && _game.State.ActivePlayer == AIPlayer)
 		{
 			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-			MakeAIMove();
+			if (difficulty == Difficulty.Easy)
+			{
+				MoveDelay.Start();
+			}
+			else {
+				MakeAIMove();
+			}
 			
 		}
 	}
@@ -71,7 +84,6 @@ public partial class AIGameBoard : GameBoard
 		AILoadingLabel.Visible = true;
 		if (_game.State.Phase == Phase.Playing)
 		{
-			var difficulty = GetNode<GameData>("../GameData").Difficulty;
 			var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
 			_game.Move(move.Value.From,move.Value.To);
 

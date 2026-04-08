@@ -15,3 +15,8 @@ offset_top = 559.0
 offset_right = 654.0
 offset_bottom = 582.0
 text = "AI is making its move..."
+
+[node name="EasyMoveDelay" type="Timer" parent="." index="11"]
+one_shot = true
+
+[connection signal="timeout" from="EasyMoveDelay" to="." method="MakeAIMove"]
