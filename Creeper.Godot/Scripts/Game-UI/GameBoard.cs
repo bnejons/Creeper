@@ -92,6 +92,8 @@ public partial class GameBoard : Node2D
 
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
+	
+	protected Control _settingsPopup;
 
 	private CancellationTokenSource _cts;
 
@@ -127,8 +129,17 @@ public partial class GameBoard : Node2D
 
 		_pauseMenu = GetNode<Control>("UI/PauseMenu");
 
+		_settingsPopup = GetNode<Control>("UI/SettingsPopup");
+
 		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
 		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
+
+		var settingsButton = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/SettingsButton");
+		settingsButton.Pressed += () =>
+		{
+			_pauseMenu.Visible = false;
+			_settingsPopup.Visible = true;
+		};
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
@@ -187,7 +198,11 @@ public partial class GameBoard : Node2D
 
 	protected void OnResumePressed()
 	{
-		TogglePause();
+		GetTree().Paused = false;
+		_isPaused = false;
+
+		_pauseMenu.Visible = false;
+		_settingsPopup.Visible = false;
 	}
 
 	protected void OnMainMenuPausePressed()
@@ -307,6 +322,13 @@ public partial class GameBoard : Node2D
 		{
 			if (_game.State.Phase == Phase.GameOver)
 				return;
+
+			if (_settingsPopup != null && _settingsPopup.Visible)
+			{
+				_settingsPopup.Visible = false;
+				_pauseMenu.Visible = true;
+				return;
+			}
 
 			TogglePause();
 			return;
@@ -946,6 +968,9 @@ public partial class GameBoard : Node2D
 
 		if (_pauseMenu != null)
 			_pauseMenu.Visible = _isPaused;
+
+		if (_settingsPopup != null)
+			_settingsPopup.Visible = false;
 	}
 
 	public virtual void ShowGameOverMenu()
