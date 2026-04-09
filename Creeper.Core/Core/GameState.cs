@@ -8,7 +8,7 @@ public sealed class GameState
 
     public int ActivePlayer { get; set; } = 0; // 0 = Light, 1 = Dark
     // For AI and networked play
-    public int MachinePlayer { get; set; } = -1; // -1 = human vs human, 0 = machine is Light, 1 = machine is Dark
+    public int UserPlayer { get; set; } = -1; // -1 = human vs human, 0 = User is Light, 1 = User is Dark
     public Shade[] PlayerShade { get; } = { Shade.Light, Shade.Dark };
 
     public PinState[] Pins { get; set; } = System.Array.Empty<PinState>(); // both players' pins

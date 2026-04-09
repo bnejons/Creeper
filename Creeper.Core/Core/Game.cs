@@ -44,7 +44,7 @@ public sealed class Game
         {
             Phase = Phase.Playing,
             ActivePlayer = 0,
-            MachinePlayer = -1,
+            UserPlayer = -1,
             Pins = new PinState[16],
             HoleOccupantPinId = new int?[45],
             OctagonTop = new Shade?[32]
@@ -71,9 +71,9 @@ public sealed class Game
 
     // --- Public API ---
 
-    public void SetMachinePlayer(Shade shade)
+    public void SetUserPlayer(Shade shade)
     {
-        State.MachinePlayer = shade == Shade.Light ? 0 : 1;
+        State.UserPlayer = shade == Shade.Light ? 0 : 1;
     }
 
     public MoveResult Move(int fromHole, int toHole)
@@ -196,7 +196,7 @@ public sealed class Game
         {
             Phase = source.Phase,
             ActivePlayer = source.ActivePlayer,
-            MachinePlayer = source.MachinePlayer,
+            UserPlayer = source.UserPlayer,
             Pins = new PinState[source.Pins.Length],
             HoleOccupantPinId = new int?[source.HoleOccupantPinId.Length],
             OctagonTop = new Shade?[source.OctagonTop.Length],
@@ -423,7 +423,7 @@ public sealed class Game
             // capture the jumped pin
             int overHole = m.OverHoleId;
             int? overPinId = s.HoleOccupantPinId[overHole];
-            if (overPinId is not null) 
+            if (overPinId is not null)
             {
                 var captured = s.Pins[overPinId.Value];
                 captured.Captured = true;

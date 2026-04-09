@@ -1,0 +1,92 @@
+[gd_scene load_steps=6 format=3 uid="uid://dudd44mujvfqa"]
+
+[ext_resource type="Script" uid="uid://cr1lv1f8oqblv" path="res://Scripts/Menu/PlayerSelection.cs" id="1_lb2tn"]
+[ext_resource type="Texture2D" uid="uid://dbp2ldw64w4qx" path="res://Assets/TeamSelection.png" id="1_nb861"]
+[ext_resource type="Texture2D" uid="uid://cbru433pjyae1" path="res://Assets/Sprites/Chief6.png" id="2_k8yif"]
+[ext_resource type="Texture2D" uid="uid://cmicblkfjrfdu" path="res://Assets/Sprites/Elite1.png" id="3_lb2tn"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="5_7s4g7"]
+
+[node name="Node2D" type="Control" node_paths=PackedStringArray("_player1", "_player2", "_difficultySelection")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lb2tn")
+_player1 = NodePath("Player1")
+_player2 = NodePath("Player2")
+_difficultySelection = NodePath("DifficultySelection")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_nb861")
+expand_mode = 2
+
+[node name="BackButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = -16.0
+offset_top = 13.0
+offset_right = 171.0
+offset_bottom = 70.0
+theme = ExtResource("5_7s4g7")
+theme_type_variation = &"FlatButton"
+text = "BACK"
+
+[node name="Player1" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 73.0
+offset_right = 131.0
+offset_bottom = 201.0
+scale = Vector2(4, 4)
+texture_normal = ExtResource("2_k8yif")
+stretch_mode = 0
+
+[node name="Player2" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 76.0
+offset_right = 768.0
+offset_bottom = 204.0
+scale = Vector2(4, 4)
+texture_normal = ExtResource("3_lb2tn")
+stretch_mode = 0
+
+[node name="DifficultySelection" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -31.0
+grow_horizontal = 2
+grow_vertical = 0
+size_flags_vertical = 10
+
+[node name="EasyAIButton" type="Button" parent="DifficultySelection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_7s4g7")
+theme_type_variation = &"FlatButton"
+text = "Easy"
+
+[node name="MediumAIButton" type="Button" parent="DifficultySelection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_7s4g7")
+theme_type_variation = &"FlatButton"
+text = "Medium"
+
+[node name="HardAIButton" type="Button" parent="DifficultySelection"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme = ExtResource("5_7s4g7")
+theme_type_variation = &"FlatButton"
+text = "Hard"

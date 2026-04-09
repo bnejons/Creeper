@@ -27,12 +27,14 @@ public partial class AIGameBoard : GameBoard
 	{
 		base._Ready();
 
-		AIPlayer = 1;
+		var gameData = GetNode<GameData>("/root/GameData");
+		int userPlayer = gameData.UserPlayer;
+		AIPlayer = userPlayer == 0 ? 1 : 0;
 
 		AILoadingLabel = GetNode<Label>("Loading");
 		AILoadingLabel.Visible = false;
 
-		difficulty = GetNode<GameData>("../GameData").Difficulty;
+		difficulty = gameData.Difficulty;
 
 		MoveDelay = GetNode<Godot.Timer>("EasyMoveDelay");
 

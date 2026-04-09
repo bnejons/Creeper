@@ -4,12 +4,11 @@ using AI.MCTS;
 
 public partial class MainMenu : Control
 {
-	private const string GAME_SCENE     = "res://Scenes/Game/GameBoard.tscn";
-
-	private const string AI_GAME_SCENE = "res://Scenes/AI/AIGameBoard.tscn";
+	private const string GAME_SCENE = "res://Scenes/Game/GameBoard.tscn";
 	private const string SETTINGS_SCENE = "res://Scenes/Menu/Settings.tscn";
-	private const string HELP_SCENE     = "res://Scenes/Menu/Help.tscn";
+	private const string HELP_SCENE = "res://Scenes/Menu/Help.tscn";
 	private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
+	private const string PLAYER_SELECTION_SCENE = "res://Scenes/Menu/PlayerSelection.tscn";
 
 	private Control _mainPage;
 	private Control _modePage;
@@ -31,11 +30,7 @@ public partial class MainMenu : Control
 		// Mode select buttons
 		var local = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/LocalButton");
 		var multiplayer = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/MultiplayerButton");
-		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/AIButton");
-		var AIOptions = GetNode<HBoxContainer>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer");
-		var easyAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/EasyAIButton");
-		var mediumAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/MediumAIButton");
-		var hardAI = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIModes/HBoxContainer/HardAIButton");
+		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIButton");
 		var back = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/ModeBackButton");
 
 		// Wire up main menu
@@ -59,36 +54,21 @@ public partial class MainMenu : Control
 
 		ai.Pressed += () =>
 		{
-			AIOptions.Visible = !AIOptions.Visible;
-		};
-
-		easyAI.Pressed += () =>
-		{
-			GD.Print("AI selected");
-			GetNode<GameData>("../GameData").Difficulty = Difficulty.Easy;
-			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
-
-		};
-
-		mediumAI.Pressed += () =>
-		{
-			GD.Print("AI selected");
-			GetNode<GameData>("../GameData").Difficulty = Difficulty.Medium;
-			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
-
-		};
-
-		hardAI.Pressed += () =>
-		{
-			GD.Print("AI selected");
-			GetNode<GameData>("../GameData").Difficulty = Difficulty.Hard;
-			GetTree().ChangeSceneToFile(AI_GAME_SCENE);
-
+			GetTree().ChangeSceneToFile(PLAYER_SELECTION_SCENE);
 		};
 
 		back.Pressed += ShowMainPage;
 
-		ShowMainPage();
+		var gameData = GetNode<GameData>("/root/GameData");
+		if (gameData.ReturnToModePage)
+		{
+			gameData.ReturnToModePage = false;
+			ShowModePage();
+		}
+		else
+		{
+			ShowMainPage();
+		}
 	}
 
 	private void ShowMainPage()

@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://dj2vvll1cts4m"]
+[gd_scene load_steps=4 format=3 uid="uid://b8gthrebri5bs"]
 
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="1_p3h7a"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="2_5kbul"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_p4pvn"]
 font = ExtResource("1_p3h7a")
@@ -36,51 +37,30 @@ custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="LocalButton" type="Button" parent="."]
+[node name="AIButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_p3h7a")
-theme_override_font_sizes/font_size = 35
-text = "LOCAL"
+theme = ExtResource("2_5kbul")
+theme_type_variation = &"FlatButton"
+text = "SINGLE PLAYER"
 
 [node name="MultiplayerButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_p3h7a")
-theme_override_font_sizes/font_size = 35
+theme = ExtResource("2_5kbul")
+theme_type_variation = &"FlatButton"
 text = "MULTIPLAYER"
 
-[node name="AIModes" type="VBoxContainer" parent="."]
-layout_mode = 2
-
-[node name="AIButton" type="Button" parent="AIModes"]
+[node name="LocalButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_p3h7a")
-theme_override_font_sizes/font_size = 35
-text = "VS AI"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="AIModes"]
-layout_mode = 2
-
-[node name="EasyAIButton" type="Button" parent="AIModes/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Easy"
-
-[node name="MediumAIButton" type="Button" parent="AIModes/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Medium"
-
-[node name="HardAIButton" type="Button" parent="AIModes/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Hard"
+theme = ExtResource("2_5kbul")
+theme_type_variation = &"FlatButton"
+text = "PASS & PLAY"
 
 [node name="ModeBackButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("1_p3h7a")
-theme_override_font_sizes/font_size = 35
+theme = ExtResource("2_5kbul")
+theme_type_variation = &"FlatButton"
 text = "BACK"

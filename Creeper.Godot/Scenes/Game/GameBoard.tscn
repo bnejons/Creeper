@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=42 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
+[ext_resource type="PackedScene" uid="uid://ch0ny36vpcijr" path="res://Scenes/Game/Bullet.tscn" id="8_i030o"]
 [ext_resource type="PackedScene" uid="uid://cuscphbwfi7rx" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
 [ext_resource type="AudioStream" uid="uid://dro0iia3dqxao" path="res://Assets/Sounds/tz_super_laser_beew_011.mp3" id="10_qklx3"]
 [ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
@@ -152,7 +153,7 @@ tile_size = Vector2i(128, 64)
 sources/1 = SubResource("TileSetAtlasSource_3j2wt")
 tile_proxies/coords_level = [[0, Vector2i(0, 0)], [1, Vector2i(0, 0)], [5, Vector2i(0, 0)], [1, Vector2i(1, 0)]]
 
-[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "GreenHoleAudio1", "GreenHoleAudio2", "GreenHoleAudio3", "GreenHoleAudio4", "GreenPinAudio1", "GreenPinAudio2", "GreenPinAudio3", "GreenPinAudio4", "PurplePinAudio1", "PurplePinAudio2", "PurplePinAudio3", "PurplePinAudio4", "PurpleHoleAudio", "CaptureNewAudio1", "CaptureNewAudio2", "CaptureNewAudio3", "CaptureNewAudio4", "CaptureOppAudio1", "CapturePinAudio1", "CapturePinAudio2", "GreenDeathAudio1", "GreenDeathAudio2", "PurpleDeathAudio1")]
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "GreenHoleAudio1", "GreenHoleAudio2", "GreenHoleAudio3", "GreenHoleAudio4", "GreenPinAudio1", "GreenPinAudio2", "GreenPinAudio3", "GreenPinAudio4", "PurplePinAudio1", "PurplePinAudio2", "PurplePinAudio3", "PurplePinAudio4", "PurpleHoleAudio", "CaptureNewAudio1", "CaptureNewAudio2", "CaptureNewAudio3", "CaptureNewAudio4", "CaptureOppAudio1")]
 process_mode = 3
 script = ExtResource("1_fkmb8")
 HolesLayer = NodePath("Holes")
@@ -163,6 +164,7 @@ Player1TileScene = ExtResource("5_p6xeg")
 Player2TileScene = ExtResource("6_u7cjo")
 ValidMoveHighlightScene = ExtResource("4_7bmm7")
 HintHighlightScene = ExtResource("7_0xuwn")
+BulletScene = ExtResource("8_i030o")
 UndoButton = NodePath("Undo")
 GreenHoleAudio1 = NodePath("Holes/GreenHoleAudio1")
 GreenHoleAudio2 = NodePath("Holes/GreenHoleAudio2")
@@ -182,11 +184,6 @@ CaptureNewAudio2 = NodePath("Tiles/CaptureNewAudio2")
 CaptureNewAudio3 = NodePath("Tiles/CaptureNewAudio3")
 CaptureNewAudio4 = NodePath("Tiles/CaptureNewAudio4")
 CaptureOppAudio1 = NodePath("Tiles/CaptureOppAudio1")
-CapturePinAudio1 = NodePath("Holes/JumpPinAudio1")
-CapturePinAudio2 = NodePath("Holes/JumpPinAudio2")
-GreenDeathAudio1 = NodePath("Holes/GreenDeathAudio1")
-GreenDeathAudio2 = NodePath("Holes/GreenDeathAudio2")
-PurpleDeathAudio1 = NodePath("Holes/PurpleDeathAudio1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 z_index = -100
