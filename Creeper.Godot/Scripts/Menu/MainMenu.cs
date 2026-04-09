@@ -60,6 +60,8 @@ public partial class MainMenu : Control
 		back.Pressed += ShowMainPage;
 
 		var gameData = GetNode<GameData>("/root/GameData");
+		gameData.SavedGame = null;
+		gameData.ReturnScene = null;
 		if (gameData.ReturnToModePage)
 		{
 			gameData.ReturnToModePage = false;

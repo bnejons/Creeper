@@ -8,6 +8,7 @@ using System;
 public partial class GameBoard : Node2D
 {
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+	private const string HELP_SCENE = "res://Scenes/Menu/Help.tscn";
 
 	// --- Exports: Layers ---
 
@@ -108,7 +109,17 @@ public partial class GameBoard : Node2D
 
 	public override void _Ready()
 	{
-		_game = new Game();
+		var gameData = GetNode<GameData>("/root/GameData");
+		if (gameData.SavedGame != null)
+		{
+			_game = gameData.SavedGame;
+			gameData.SavedGame = null;
+			gameData.ReturnScene = null;
+		}
+		else
+		{
+			_game = new Game();
+		}
 
 		if (HolesLayer == null)
 			HolesLayer = GetNode<TileMapLayer>("Holes");
@@ -148,6 +159,18 @@ public partial class GameBoard : Node2D
 		{
 			_pauseMenu.Visible = false;
 			_settingsPopup.Visible = true;
+		};
+
+		var helpButton = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/HelpButton");
+		helpButton.Pressed += () =>
+		{
+			_cts?.Cancel();
+			var gd = GetNode<GameData>("/root/GameData");
+			gd.SavedGame = _game;
+			gd.ReturnScene = SceneFilePath;
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ChangeSceneToFile(HELP_SCENE);
 		};
 
 		resume.Pressed += OnResumePressed;
@@ -198,6 +221,11 @@ public partial class GameBoard : Node2D
 		RefreshOctagonTilesFromGame();
 		UpdateGameOverState();
 		UpdateUndoButtonState();
+	}
+
+	public override void _ExitTree()
+	{
+		_game.MoveExecuted -= MakeMove;
 	}
 
 	public virtual void OnMainMenuPressed()
@@ -425,9 +453,11 @@ public partial class GameBoard : Node2D
 		// If this is a capture: shoot from source, wait for target to die, then run to destination.
 		// If not a capture: AnimateCaptureSequence returns immediately, then normal slide plays.
 		await AnimateCaptureSequence(fromHole, toHole);
+		if (!IsInstanceValid(this)) return;
 
 		// Animate the moved pin sliding to destination
 		await AnimateMove(fromHole, toHole);
+		if (!IsInstanceValid(this)) return;
 		PlayMoveAudio();
 
 		// Clear selection
@@ -739,6 +769,8 @@ public partial class GameBoard : Node2D
 			return;
 		}
 
+		if (!IsInstanceValid(pinNode)) return;
+
 		bool previousZAsRelative = pinNode.ZAsRelative;
 		int previousZIndex = pinNode.ZIndex;
 
@@ -751,8 +783,11 @@ public partial class GameBoard : Node2D
 		}
 		finally
 		{
-			pinNode.ZAsRelative = previousZAsRelative;
-			pinNode.ZIndex = previousZIndex;
+			if (IsInstanceValid(pinNode))
+			{
+				pinNode.ZAsRelative = previousZAsRelative;
+				pinNode.ZIndex = previousZIndex;
+			}
 		}
 	}
 

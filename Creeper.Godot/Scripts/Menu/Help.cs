@@ -51,7 +51,12 @@ public partial class Help : Control
 
 		_prevButton.Pressed += PrevSlide;
 		_nextButton.Pressed += NextSlide;
-		_backButton.Pressed += () => GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+		_backButton.Pressed += () =>
+		{
+			var gameData = GetNode<GameData>("/root/GameData");
+			var returnScene = gameData.ReturnScene ?? MAIN_MENU_SCENE;
+			GetTree().ChangeSceneToFile(returnScene);
+		};
 		_tutorialsButton.Pressed += PlayTutorial;
 
 		_slides = new List<Slide>
