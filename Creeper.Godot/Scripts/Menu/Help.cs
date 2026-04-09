@@ -17,7 +17,8 @@ public partial class Help : Control
 	private Label _counterLabel;
 	private Label _titleLabel;
 
-	private TextureRect _slideImage;
+	private TextureRect _slideImage1;
+	private TextureRect _slideImage2;
 	private RichTextLabel _slideText;
 
 	public static int StartSlide = 0;
@@ -28,7 +29,8 @@ public partial class Help : Control
 	{
 		public string Title;
 		public string Body;
-		public Texture2D Image;
+		public Texture2D Image1;
+		public Texture2D Image2;
 	}
 
 	private List<Slide> _slides;
@@ -43,7 +45,8 @@ public partial class Help : Control
 		_counterLabel = GetNode<Label>("Center/Panel/Margins/VBox/HeaderRow/CounterLabel");
 		_titleLabel = GetNode<Label>("Center/Panel/Margins/VBox/HeaderRow/TitleLabel");
 
-		_slideImage = GetNode<TextureRect>("Center/Panel/Margins/VBox/ContentRow/SlideBox/SlideImage");
+		_slideImage1 = GetNode<TextureRect>("Center/Panel/Margins/VBox/ContentRow/SlideBox/ImagesRow/SlideImage1");
+		_slideImage2 = GetNode<TextureRect>("Center/Panel/Margins/VBox/ContentRow/SlideBox/ImagesRow/SlideImage2");
 		_slideText = GetNode<RichTextLabel>("Center/Panel/Margins/VBox/ContentRow/SlideBox/SlideText");
 
 		_prevButton.Pressed += PrevSlide;
@@ -56,17 +59,20 @@ public partial class Help : Control
 			new Slide {
 				Title = "Using Pins",
 				Body = "Pins can be moved orthogonally or diagonally.\nJumping diagonally over a tile claims it for your own.\n",
-				Image = null
+				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help1.png"),
+				Image2 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help2.png")
 			},
 			new Slide {
 				Title = "Combating Opponents",
 				Body = "Pins can jump opponent tiles and convert them.\nPins can also orthogonally jump opponent pins to remove them.",
-				Image = null
+				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help3.png"),
+				Image2 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help5.png")
 			},
 			new Slide {
 				Title = "Winning",
 				Body = "You win when your bases are connected by your tiles.\nTiles must be connected orthogonally not diagonally.\n",
-				Image = null
+				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help7.png"),
+				Image2 = null
 			},
 		};
 
@@ -101,7 +107,14 @@ public partial class Help : Control
 
 		_slideText.Text = slide.Body;
 
-		_slideImage.Texture = slide.Image;
+		_slideImage1.Texture = slide.Image1;
+		_slideImage2.Texture = slide.Image2;
+
+		bool hasImage1 = slide.Image1 != null;
+		bool hasImage2 = slide.Image2 != null;
+
+		_slideImage1.Visible = hasImage1;
+		_slideImage2.Visible = hasImage2;
 
 
 		_prevButton.Disabled = (_index == 0);
