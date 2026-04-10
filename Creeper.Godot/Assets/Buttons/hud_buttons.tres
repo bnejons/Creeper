@@ -1,0 +1,33 @@
+[gd_resource type="Theme" load_steps=5 format=3 uid="uid://5ixw7doq8bag"]
+
+[ext_resource type="Texture2D" uid="uid://p4go64pm54uj" path="res://Assets/Buttons/btn_hover_glow.svg" id="1_glow"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_spkd1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_glow")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_lkiub"]
+
+[resource]
+Button/colors/font_color = Color(0.8, 0.8, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.4, 0.4, 0.4, 1)
+Button/colors/font_focus_color = Color(0.9490196, 0.9490196, 0.9490196, 0)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 0)
+Button/colors/font_outline_color = Color(0, 0, 0, 0)
+Button/colors/font_pressed_color = Color(1, 1, 1, 0)
+Button/colors/icon_focus_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_color = Color(1, 1, 1, 1)
+Button/colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/icon_normal_color = Color(1, 1, 1, 1)
+Button/colors/icon_pressed_color = Color(1, 1, 1, 1)
+Button/constants/icon_max_width = 64
+Button/styles/focus = SubResource("StyleBoxEmpty_spkd1")
+Button/styles/hover = SubResource("StyleBoxTexture_hover")
+Button/styles/normal = SubResource("StyleBoxEmpty_spkd1")
+Button/styles/pressed = SubResource("StyleBoxEmpty_lkiub")

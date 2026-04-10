@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=46 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
-[ext_resource type="PackedScene" path="res://Scenes/Game/Bullet.tscn" id="8_i030o"]
+[ext_resource type="PackedScene" uid="uid://ch0ny36vpcijr" path="res://Scenes/Game/Bullet.tscn" id="8_i030o"]
 [ext_resource type="PackedScene" uid="uid://cuscphbwfi7rx" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
 [ext_resource type="AudioStream" uid="uid://dro0iia3dqxao" path="res://Assets/Sounds/tz_super_laser_beew_011.mp3" id="10_qklx3"]
 [ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
@@ -33,6 +33,10 @@
 [ext_resource type="AudioStream" uid="uid://33kfkuk1vf61" path="res://Assets/Sounds/soundscrate-man-injured-scream-05.wav" id="29_8y1jf"]
 [ext_resource type="AudioStream" uid="uid://dbgtvr6gdvb26" path="res://Assets/Sounds/zapsplat_human_male_man_grunt_huh_as_if_straning_or_light_pain_003_74275.mp3" id="30_7mgph"]
 [ext_resource type="AudioStream" uid="uid://bd11kn2bwh2gu" path="res://Assets/Sounds/zapsplat_science_fiction_alien_scream_pain_light_distortion_001_87451.mp3" id="31_irify"]
+[ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="33_ukqqs"]
+[ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="34_gjyfa"]
+[ext_resource type="Texture2D" uid="uid://npdcjgrdrr2d" path="res://Assets/Buttons/btn_undo.svg" id="34_qkiql"]
+[ext_resource type="Texture2D" uid="uid://durqgv0f5pa3d" path="res://Assets/Buttons/btn_hint.svg" id="37_qkiql"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
 texture = ExtResource("7_a1jyt")
@@ -287,28 +291,35 @@ stream = ExtResource("30_7mgph")
 stream = ExtResource("31_irify")
 
 [node name="Undo" type="Button" parent="."]
-offset_left = 831.0
-offset_top = 69.0
-offset_right = 920.0
-offset_bottom = 111.0
-text = "UNDO"
+offset_left = 103.99999
+offset_top = 103.999985
+offset_right = 176.0
+offset_bottom = 175.99998
+rotation = -0.00042307377
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("34_qkiql")
 
 [node name="PauseButton" type="Button" parent="."]
-custom_minimum_size = Vector2(75, 30)
-offset_right = 8.0
-offset_bottom = 8.0
+offset_left = 32.0
+offset_top = 104.0
+offset_right = 104.0
+offset_bottom = 176.0
 focus_mode = 0
-text = "⏸ ESC"
-flat = true
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("34_gjyfa")
 
 [node name="UI" parent="." instance=ExtResource("10_2urhg")]
 
 [node name="Hint" type="Button" parent="."]
-offset_left = 937.0
-offset_top = 69.0
-offset_right = 1010.0
-offset_bottom = 110.0
-text = "Hint"
+offset_left = 1056.0
+offset_top = 104.0
+offset_right = 1129.0
+offset_bottom = 176.0
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("37_qkiql")
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 10.0

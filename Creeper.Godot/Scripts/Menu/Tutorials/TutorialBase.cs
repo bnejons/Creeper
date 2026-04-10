@@ -66,14 +66,12 @@ public partial class TutorialBase : GameBoard
         _tutorialOverMenu = GetNode<Control>("UI/TutorialOverMenu");
 
         var restartBtn = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/RestartButton");
-        var nextBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/NextButton");
-        var helpBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/HelpButton");
-        var mainBtn    = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/MainMenuButton");
+        var nextBtn = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/NextButton");
+        var helpBtn = _tutorialOverMenu.GetNode<Button>("Center/MenuPanel/VBox/HelpButton");
 
         restartBtn.Pressed += () => { GetTree().Paused = false; GetTree().ReloadCurrentScene(); };
-        nextBtn.Pressed    += () => { GetTree().Paused = false; GetTree().ChangeSceneToFile(NextScenePath); };
-        helpBtn.Pressed    += () => { GetTree().Paused = false; OnQuitPressed(); };
-        mainBtn.Pressed    += () => { GetTree().Paused = false; GetTree().ChangeSceneToFile(MAIN_MENU_SCENE); };
+        nextBtn.Pressed += () => { GetTree().Paused = false; GetTree().ChangeSceneToFile(NextScenePath); };
+        helpBtn.Pressed += () => { GetTree().Paused = false; OnQuitPressed(); };
 
         // Hide the Next button on the last tutorial (no next scene).
         if (string.IsNullOrEmpty(NextScenePath))
@@ -130,6 +128,12 @@ public partial class TutorialBase : GameBoard
     protected virtual bool IsMoveAllowed(int fromHole, int toHole) => true;
 
     // ── Input ─────────────────────────────────────────────────────────────────
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (_sceneComplete) return;
+        base._UnhandledInput(e);
+    }
 
     public override void OnHoleClicked(int holeIndex)
     {

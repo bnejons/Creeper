@@ -53,11 +53,11 @@ custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme = ExtResource("3_saev6")
 theme_type_variation = &"FlatButton"
-text = "HELP"
+text = "HOW TO PLAY"
 
 [node name="QuitButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme = ExtResource("3_saev6")
 theme_type_variation = &"FlatButton"
-text = "QUIT"
+text = "EXIT GAME"

@@ -44,19 +44,19 @@ theme = ExtResource("2_5kbul")
 theme_type_variation = &"FlatButton"
 text = "SINGLE PLAYER"
 
-[node name="MultiplayerButton" type="Button" parent="."]
-custom_minimum_size = Vector2(260, 48)
-layout_mode = 2
-theme = ExtResource("2_5kbul")
-theme_type_variation = &"FlatButton"
-text = "MULTIPLAYER"
-
 [node name="LocalButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
 theme = ExtResource("2_5kbul")
 theme_type_variation = &"FlatButton"
-text = "PASS & PLAY"
+text = "TWO PLAYER"
+
+[node name="MultiplayerButton" type="Button" parent="."]
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+theme = ExtResource("2_5kbul")
+theme_type_variation = &"FlatButton"
+text = "ONLINE PLAY"
 
 [node name="ModeBackButton" type="Button" parent="."]
 custom_minimum_size = Vector2(260, 48)

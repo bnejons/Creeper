@@ -63,19 +63,19 @@ public partial class Help : Control
 		{
 			new Slide {
 				Title = "Using Pins",
-				Body = "Pins can be moved orthogonally or diagonally.\nJumping diagonally over a tile claims it for your own.\n",
+				Body = "Pins can be moved vertically, horizontally or diagonally.\nJumping diagonally over a tile claims it for your own.\n",
 				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help1.png"),
 				Image2 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help2.png")
 			},
 			new Slide {
 				Title = "Combating Opponents",
-				Body = "Pins can jump opponent tiles and convert them.\nPins can also orthogonally jump opponent pins to remove them.",
+				Body = "Pins can jump opponent tiles and convert them.\nPins can also vertically or horizontally jump opponent pins to remove them.\nCapturing all opponent pins results in a draw.\n",
 				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help3.png"),
 				Image2 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help5.png")
 			},
 			new Slide {
 				Title = "Winning",
-				Body = "You win when your bases are connected by your tiles.\nTiles must be connected orthogonally not diagonally.\n",
+				Body = "You win when your bases are connected by your tiles.\nTiles must be connected vertically or horizontally, not diagonally.\n",
 				Image1 = GD.Load<Texture2D>("res://Assets/Menus/HelpMenu/help7.png"),
 				Image2 = null
 			},
