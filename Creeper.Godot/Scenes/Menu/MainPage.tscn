@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3 uid="uid://dertoo0m4guiq"]
+[gd_scene load_steps=6 format=3 uid="uid://dertoo0m4guiq"]
 
+[ext_resource type="Texture2D" uid="uid://cr0w54klpmt1u" path="res://Assets/Menus/Title.png" id="1_ltqq2"]
 [ext_resource type="FontFile" uid="uid://drexl6ksbs1tr" path="res://Assets/Halo.ttf" id="1_x7f1h"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="2_saev6"]
 [ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="3_saev6"]
@@ -22,7 +23,13 @@ grow_horizontal = 2
 grow_vertical = 2
 alignment = 1
 
+[node name="Title" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(0, 75)
+layout_mode = 2
+texture = ExtResource("1_ltqq2")
+
 [node name="TitleLabel" type="Label" parent="."]
+visible = false
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_x7f1h")
 theme_override_font_sizes/font_size = 55
