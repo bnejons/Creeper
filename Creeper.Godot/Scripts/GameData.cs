@@ -15,4 +15,5 @@ public partial class GameData : Node
     public bool TurnTimerEnabled = false;
     public int TurnTimerSeconds = 15;
     public int AnimationSpeed = 1; // 0 = Off, 1 = Normal, 2 = Fast
+    public bool isFullScreen = false;
 }
