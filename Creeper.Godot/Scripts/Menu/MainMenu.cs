@@ -17,6 +17,9 @@ public partial class MainMenu : Control
 	{
 		MusicPlayer.PlayMusic();
 
+		var videoPlayer = GetNode<VideoStreamPlayer>("VideoStreamPlayer");
+		videoPlayer.Finished += () => videoPlayer.Play();
+
 		// Pages
 		_mainPage = GetNode<Control>("Center/MenuPanel/Margins/Pages/MainPage");
 		_modePage = GetNode<Control>("Center/MenuPanel/Margins/Pages/ModePage");
@@ -59,7 +62,13 @@ public partial class MainMenu : Control
 
 		back.Pressed += ShowMainPage;
 
+		// Text glow on hover
+		foreach (var btn in new[] { play, settings, help, quit, local, multiplayer, ai, back })
+			AddTextGlowOnHover(btn);
+
 		var gameData = GetNode<GameData>("/root/GameData");
+		gameData.SavedGame = null;
+		gameData.ReturnScene = null;
 		if (gameData.ReturnToModePage)
 		{
 			gameData.ReturnToModePage = false;
@@ -69,6 +78,20 @@ public partial class MainMenu : Control
 		{
 			ShowMainPage();
 		}
+	}
+
+	private static void AddTextGlowOnHover(Button button)
+	{
+		button.MouseEntered += () =>
+		{
+			button.AddThemeColorOverride("font_outline_color", new Color(0f, 0.85f, 1f, 0.65f));
+			button.AddThemeConstantOverride("outline_size", 10);
+		};
+		button.MouseExited += () =>
+		{
+			button.RemoveThemeColorOverride("font_outline_color");
+			button.RemoveThemeConstantOverride("outline_size");
+		};
 	}
 
 	private void ShowMainPage()

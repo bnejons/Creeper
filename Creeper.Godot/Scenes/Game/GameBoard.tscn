@@ -1,4 +1,4 @@
-[gd_scene load_steps=42 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=50 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -24,8 +24,10 @@
 [ext_resource type="AudioStream" uid="uid://cnf7naijn8ibt" path="res://Assets/Sounds/EDIT_Fight_5.wav" id="14_qklx3"]
 [ext_resource type="AudioStream" uid="uid://cdk01c4pypuqy" path="res://Assets/Sounds/zapsplat_cartoon_anime_laser_blip_buzzing_harsh_92471.mp3" id="14_uxfnj"]
 [ext_resource type="AudioStream" uid="uid://d6sq6502qvky" path="res://Assets/Sounds/zapsplat_horror_monster_ogre_single_short_grunt_002_97939.mp3" id="15_b5qx1"]
+[ext_resource type="Texture2D" uid="uid://dsetqyftl515e" path="res://Assets/Board/GreenHomeBase.png" id="15_ueobx"]
 [ext_resource type="AudioStream" uid="uid://8chyjdlijoqu" path="res://Assets/Sounds/zapsplat_horror_monster_ogre_single_short_grunt_003_97940.mp3" id="16_hpuet"]
 [ext_resource type="AudioStream" uid="uid://ce4rktagqh11m" path="res://Assets/Sounds/EDIT_Fight_2.wav" id="16_qklx3"]
+[ext_resource type="Texture2D" uid="uid://db7jlo5q7er58" path="res://Assets/Board/PurpleHomeBase.png" id="16_woaq0"]
 [ext_resource type="AudioStream" uid="uid://b6bxo1etfkirs" path="res://Assets/Sounds/zapsplat_horror_monster_ogre_single_short_grunt_004_97941.mp3" id="17_hpuet"]
 [ext_resource type="AudioStream" uid="uid://ctbh0pwmrkhb" path="res://Assets/Sounds/zapsplat_horror_monster_medium_nasty_growl_grunt_deep_113954.mp3" id="18_qxxnw"]
 [ext_resource type="AudioStream" uid="uid://bbkx58vjsad4s" path="res://Assets/Sounds/EDIT_Fight_6.wav" id="18_ux8me"]
@@ -33,6 +35,10 @@
 [ext_resource type="AudioStream" uid="uid://33kfkuk1vf61" path="res://Assets/Sounds/soundscrate-man-injured-scream-05.wav" id="29_8y1jf"]
 [ext_resource type="AudioStream" uid="uid://dbgtvr6gdvb26" path="res://Assets/Sounds/zapsplat_human_male_man_grunt_huh_as_if_straning_or_light_pain_003_74275.mp3" id="30_7mgph"]
 [ext_resource type="AudioStream" uid="uid://bd11kn2bwh2gu" path="res://Assets/Sounds/zapsplat_science_fiction_alien_scream_pain_light_distortion_001_87451.mp3" id="31_irify"]
+[ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="33_ukqqs"]
+[ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="34_gjyfa"]
+[ext_resource type="Texture2D" uid="uid://npdcjgrdrr2d" path="res://Assets/Buttons/btn_undo.svg" id="34_qkiql"]
+[ext_resource type="Texture2D" uid="uid://durqgv0f5pa3d" path="res://Assets/Buttons/btn_hint.svg" id="37_qkiql"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
 texture = ExtResource("7_a1jyt")
@@ -132,11 +138,25 @@ texture_region_size = Vector2i(128, 128)
 4:2/0 = 0
 5:2/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_foxrn"]
+texture = ExtResource("15_ueobx")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -8)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_w2omh"]
+texture = ExtResource("16_woaq0")
+texture_region_size = Vector2i(128, 128)
+0:0/0 = 0
+0:0/0/texture_origin = Vector2i(0, -10)
+
 [sub_resource type="TileSet" id="TileSet_u7cjo"]
 tile_shape = 1
 tile_layout = 5
 tile_size = Vector2i(128, 64)
 sources/0 = SubResource("TileSetAtlasSource_vc83r")
+sources/2 = SubResource("TileSetAtlasSource_foxrn")
+sources/3 = SubResource("TileSetAtlasSource_w2omh")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3j2wt"]
 texture = ExtResource("11_0xuwn")
@@ -153,7 +173,7 @@ tile_size = Vector2i(128, 64)
 sources/1 = SubResource("TileSetAtlasSource_3j2wt")
 tile_proxies/coords_level = [[0, Vector2i(0, 0)], [1, Vector2i(0, 0)], [5, Vector2i(0, 0)], [1, Vector2i(1, 0)]]
 
-[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "GreenHoleAudio1", "GreenHoleAudio2", "GreenHoleAudio3", "GreenHoleAudio4", "GreenPinAudio1", "GreenPinAudio2", "GreenPinAudio3", "GreenPinAudio4", "PurplePinAudio1", "PurplePinAudio2", "PurplePinAudio3", "PurplePinAudio4", "PurpleHoleAudio", "CaptureNewAudio1", "CaptureNewAudio2", "CaptureNewAudio3", "CaptureNewAudio4", "CaptureOppAudio1")]
+[node name="GameBoard" type="Node2D" node_paths=PackedStringArray("HolesLayer", "TilesLayer", "UndoButton", "GreenHoleAudio1", "GreenHoleAudio2", "GreenHoleAudio3", "GreenHoleAudio4", "GreenPinAudio1", "GreenPinAudio2", "GreenPinAudio3", "GreenPinAudio4", "PurplePinAudio1", "PurplePinAudio2", "PurplePinAudio3", "PurplePinAudio4", "PurpleHoleAudio", "CaptureNewAudio1", "CaptureNewAudio2", "CaptureNewAudio3", "CaptureNewAudio4", "CaptureOppAudio1", "CapturePinAudio1", "CapturePinAudio2", "GreenDeathAudio1", "GreenDeathAudio2", "PurpleDeathAudio1")]
 process_mode = 3
 script = ExtResource("1_fkmb8")
 HolesLayer = NodePath("Holes")
@@ -184,6 +204,11 @@ CaptureNewAudio2 = NodePath("Tiles/CaptureNewAudio2")
 CaptureNewAudio3 = NodePath("Tiles/CaptureNewAudio3")
 CaptureNewAudio4 = NodePath("Tiles/CaptureNewAudio4")
 CaptureOppAudio1 = NodePath("Tiles/CaptureOppAudio1")
+CapturePinAudio1 = NodePath("Holes/JumpPinAudio1")
+CapturePinAudio2 = NodePath("Holes/JumpPinAudio2")
+GreenDeathAudio1 = NodePath("Holes/GreenDeathAudio1")
+GreenDeathAudio2 = NodePath("Holes/GreenDeathAudio2")
+PurpleDeathAudio1 = NodePath("Holes/PurpleDeathAudio1")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 z_index = -100
@@ -219,7 +244,7 @@ stream = ExtResource("14_uxfnj")
 
 [node name="HomeBases" type="TileMapLayer" parent="."]
 position = Vector2(500, 100)
-tile_map_data = PackedByteArray("AAAAAAUAAAAFAAAAAAAFAAAAAAAFAAAAAAAFAAUAAAAFAAEAAAAAAAAAAAAFAAEAAAA=")
+tile_map_data = PackedByteArray("AAAAAAUAAgAAAAAAAAAFAAAAAgAAAAAAAAAFAAUAAwAAAAAAAAAAAAAAAwAAAAAAAAA=")
 tile_set = SubResource("TileSet_u7cjo")
 
 [node name="Holes" type="TileMapLayer" parent="."]
@@ -282,28 +307,35 @@ stream = ExtResource("30_7mgph")
 stream = ExtResource("31_irify")
 
 [node name="Undo" type="Button" parent="."]
-offset_left = 831.0
-offset_top = 69.0
-offset_right = 920.0
-offset_bottom = 111.0
-text = "UNDO"
+offset_left = 103.99999
+offset_top = 103.999985
+offset_right = 176.0
+offset_bottom = 175.99998
+rotation = -0.00042307377
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("34_qkiql")
 
 [node name="PauseButton" type="Button" parent="."]
-custom_minimum_size = Vector2(75, 30)
-offset_right = 8.0
-offset_bottom = 8.0
+offset_left = 32.0
+offset_top = 104.0
+offset_right = 104.0
+offset_bottom = 176.0
 focus_mode = 0
-text = "⏸ ESC"
-flat = true
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("34_gjyfa")
 
 [node name="UI" parent="." instance=ExtResource("10_2urhg")]
 
 [node name="Hint" type="Button" parent="."]
-offset_left = 937.0
-offset_top = 69.0
-offset_right = 1010.0
-offset_bottom = 110.0
-text = "Hint"
+offset_left = 1056.0
+offset_top = 104.0
+offset_right = 1129.0
+offset_bottom = 176.0
+theme = ExtResource("33_ukqqs")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("37_qkiql")
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 10.0

@@ -10,7 +10,7 @@ public partial class PlayerSelection : Control
 
     [Export] TextureButton _player1;
     [Export] TextureButton _player2;
-    [Export] HBoxContainer _difficultySelection = null!;
+    [Export] VBoxContainer _difficultySelection = null!;
 
     private static readonly Color SelectedColor = new(1, 1, 1);
     private static readonly Color UnselectedColor = new(0.5f, 0.5f, 0.5f);

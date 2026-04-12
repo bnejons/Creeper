@@ -70,6 +70,7 @@ public partial class AIGameBoard : GameBoard
 		if (_game.State.Phase == Phase.Playing && _game.State.ActivePlayer == AIPlayer)
 		{
 			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			if (!IsInstanceValid(this)) return;
 			if (difficulty == Difficulty.Easy)
 			{
 				MoveDelay.Start();
@@ -77,7 +78,7 @@ public partial class AIGameBoard : GameBoard
 			else {
 				MakeAIMove();
 			}
-			
+
 		}
 	}
 
@@ -87,6 +88,7 @@ public partial class AIGameBoard : GameBoard
 		if (_game.State.Phase == Phase.Playing)
 		{
 			var move = await Task.Run(()=> MCTS.mctsSearch(_game.State, _game.BoardDef, difficulty));
+			if (!IsInstanceValid(this)) return;
 			_game.Move(move.Value.From,move.Value.To);
 
 			HintTimer.Stop();

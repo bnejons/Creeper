@@ -7,4 +7,6 @@ public partial class GameData : Node
     public Difficulty Difficulty = Difficulty.Easy;
     public int UserPlayer = 0; // 0 = Light, 1 = Dark
     public bool ReturnToModePage = false;
+    public Game SavedGame = null;
+    public string ReturnScene = null;
 }
