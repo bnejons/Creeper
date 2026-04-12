@@ -9,4 +9,5 @@ public partial class GameData : Node
     public bool ReturnToModePage = false;
     public Game SavedGame = null;
     public string ReturnScene = null;
+    public bool isFullScreen = false;
 }
