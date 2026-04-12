@@ -5,13 +5,13 @@ using AI.MCTS;
 public partial class MainMenu : Control
 {
 	private const string GAME_SCENE = "res://Scenes/Game/GameBoard.tscn";
-	private const string SETTINGS_SCENE = "res://Scenes/Menu/Settings.tscn";
-	private const string HELP_SCENE = "res://Scenes/Menu/Help.tscn";
-	private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
+private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 	private const string PLAYER_SELECTION_SCENE = "res://Scenes/Menu/PlayerSelection.tscn";
 
 	private Control _mainPage;
 	private Control _modePage;
+	private Control _settingsPage;
+	private Control _helpPage;
 
 	public override void _Ready()
 	{
@@ -21,25 +21,33 @@ public partial class MainMenu : Control
 		videoPlayer.Finished += () => videoPlayer.Play();
 
 		// Pages
-		_mainPage = GetNode<Control>("Center/MenuPanel/Margins/Pages/MainPage");
-		_modePage = GetNode<Control>("Center/MenuPanel/Margins/Pages/ModePage");
+		_mainPage = GetNode<Control>("MainPage");
+		_modePage = GetNode<Control>("ModePage");
+		_settingsPage = GetNode<Control>("Settings");
+		_helpPage = GetNode<Control>("Help");
 
 		// Main menu buttons
-		var play = GetNode<Button>("Center/MenuPanel/Margins/Pages/MainPage/PlayButton");
-		var settings = GetNode<Button>("Center/MenuPanel/Margins/Pages/MainPage/SettingsButton");
-		var help = GetNode<Button>("Center/MenuPanel/Margins/Pages/MainPage/HelpButton");
-		var quit = GetNode<Button>("Center/MenuPanel/Margins/Pages/MainPage/QuitButton");
+		var play = GetNode<Button>("MainPage/PlayButton");
+		var settings = GetNode<Button>("MainPage/SettingsButton");
+		var help = GetNode<Button>("MainPage/HelpButton");
+		var quit = GetNode<Button>("MainPage/QuitButton");
 
 		// Mode select buttons
-		var local = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/LocalButton");
-		var multiplayer = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/MultiplayerButton");
-		var ai = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/AIButton");
-		var back = GetNode<Button>("Center/MenuPanel/Margins/Pages/ModePage/ModeBackButton");
+		var local = GetNode<Button>("ModePage/LocalButton");
+		var multiplayer = GetNode<Button>("ModePage/MultiplayerButton");
+		var ai = GetNode<Button>("ModePage/AIButton");
+		var back = GetNode<Button>("ModePage/ModeBackButton");
+
+		var settingsBack = GetNode<Button>("Settings/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
+		settingsBack.Pressed += ShowMainPage;
+
+		var helpBack = GetNode<Button>("Help/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
+		helpBack.Pressed += ShowMainPage;
 
 		// Wire up main menu
 		play.Pressed += ShowModePage;
-		settings.Pressed += () => GetTree().ChangeSceneToFile(SETTINGS_SCENE);
-		help.Pressed += () => GetTree().ChangeSceneToFile(HELP_SCENE);
+		settings.Pressed += ShowSettingsPage;
+		help.Pressed += ShowHelpPage;
 		quit.Pressed += () => GetTree().Quit();
 
 		// Wire up mode page (for now: just print, or go to game)
@@ -82,15 +90,15 @@ public partial class MainMenu : Control
 
 	private static void AddTextGlowOnHover(Button button)
 	{
+		button.AddThemeConstantOverride("outline_size", 10);
+		button.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0f));
 		button.MouseEntered += () =>
 		{
 			button.AddThemeColorOverride("font_outline_color", new Color(0f, 0.85f, 1f, 0.65f));
-			button.AddThemeConstantOverride("outline_size", 10);
 		};
 		button.MouseExited += () =>
 		{
-			button.RemoveThemeColorOverride("font_outline_color");
-			button.RemoveThemeConstantOverride("outline_size");
+			button.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0f));
 		};
 	}
 
@@ -98,12 +106,32 @@ public partial class MainMenu : Control
 	{
 		_mainPage.Visible = true;
 		_modePage.Visible = false;
+		_settingsPage.Visible = false;
+		_helpPage.Visible = false;
 	}
 
 	private void ShowModePage()
 	{
 		_mainPage.Visible = false;
 		_modePage.Visible = true;
+		_settingsPage.Visible = false;
+		_helpPage.Visible = false;
+	}
+
+	private void ShowSettingsPage()
+	{
+		_mainPage.Visible = false;
+		_modePage.Visible = false;
+		_settingsPage.Visible = true;
+		_helpPage.Visible = false;
+	}
+
+	private void ShowHelpPage()
+	{
+		_mainPage.Visible = false;
+		_modePage.Visible = false;
+		_settingsPage.Visible = false;
+		_helpPage.Visible = true;
 	}
 
 }

@@ -1,9 +1,19 @@
-[gd_scene load_steps=8 format=3 uid="uid://cvpiihally6a3"]
+[gd_scene load_steps=12 format=3 uid="uid://cvpiihally6a3"]
 
 [ext_resource type="Script" uid="uid://3p3epvk8wuu2" path="res://Scripts/Menu/Settings.cs" id="1_bhyuu"]
 [ext_resource type="Texture2D" uid="uid://deispcs30uopk" path="res://Assets/Menus/Small Back(1).png" id="2_lnv33"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_lnv33"]
 [ext_resource type="PackedScene" uid="uid://b2jes3bbx2ehs" path="res://VolumeSlider.tscn" id="4_ng16n"]
+
+[sub_resource type="Theme" id="Theme_ng16n"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7rr2e"]
+bg_color = Color(0, 0.20784314, 0.43137255, 0.6509804)
+
+[sub_resource type="Theme" id="Theme_f2des"]
+Panel/styles/panel = SubResource("StyleBoxFlat_7rr2e")
+
+[sub_resource type="Theme" id="Theme_os8bt"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_ng16n"]
 font = ExtResource("3_lnv33")
@@ -45,12 +55,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_ng16n")
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 layout_mode = 2
+theme = SubResource("Theme_f2des")
 
 [node name="Margins" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2
+theme = SubResource("Theme_os8bt")
 theme_override_constants/margin_left = 40
 theme_override_constants/margin_top = 40
 theme_override_constants/margin_right = 40

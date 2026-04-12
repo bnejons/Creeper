@@ -1,0 +1,396 @@
+[gd_scene load_steps=7 format=3 uid="uid://dk3tnkcgxe467"]
+
+[ext_resource type="Theme" uid="uid://d0dfm5pn1nlq5" path="res://Assets/Menus/UI.tres" id="1_6sws0"]
+[ext_resource type="Texture2D" uid="uid://bhci0y75ll1jk" path="res://Assets/Menus/HelpMenu/help7.png" id="2_bidus"]
+[ext_resource type="Script" uid="uid://cku6myd1ol13h" path="res://Scripts/Menu/HelpPanel.cs" id="3_help0"]
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_spavf"]
+color = Color(0, 0, 0, 0)
+thickness = 8
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_ypy64"]
+color = Color(0.22745098, 0.2784314, 0.85882354, 1)
+thickness = 2
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_d1kn3"]
+color = Color(0, 0, 0, 0)
+thickness = 14
+
+[node name="Help" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_6sws0")
+alignment = 1
+script = ExtResource("3_help0")
+
+[node name="HSeparator2" type="HSeparator" parent="."]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+theme = ExtResource("1_6sws0")
+
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(0, 450)
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("1_6sws0")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme = ExtResource("1_6sws0")
+theme_override_font_sizes/font_size = 42
+text = "HOW TO PLAY"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("1_6sws0")
+theme_override_constants/separation = 4
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_spavf")
+
+[node name="GoalButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+custom_minimum_size = Vector2(125, 0)
+layout_mode = 2
+theme = ExtResource("1_6sws0")
+text = "   AIM OF THE GAME"
+alignment = 0
+
+[node name="PiecesButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+text = "   GAME PIECES"
+alignment = 0
+
+[node name="MovesButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+text = "   LEGAL MOVES"
+alignment = 0
+
+[node name="WinningButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+text = "   HOW TO WIN"
+alignment = 0
+
+[node name="DrawsButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+text = "   DRAWS"
+alignment = 0
+
+[node name="BackButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
+layout_mode = 2
+text = "   BACK"
+alignment = 0
+
+[node name="VSeparator" type="VSeparator" parent="Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+theme = ExtResource("1_6sws0")
+
+[node name="Content" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margins" type="MarginContainer" parent="Panel/VBoxContainer/HBoxContainer/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="GoalPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+layout_mode = 2
+
+[node name="GoalPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 1
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "  Aim of the Game"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+
+[node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+
+[node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "To form an unbroken path of tiles that form a line between your two home bases. Note: diagonal connections do not count.
+"
+autowrap_mode = 3
+
+[node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="PiecesPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
+layout_mode = 2
+
+[node name="PiecesPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 1
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "  Game Pieces"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+
+[node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+
+[node name="Tiles" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "1. Tiles: 
+The  board is made up of tiles that can be captured to form your path from corner to corner. 
+Once a tile is captured, it never moves position. However, it may be recaptured by your opponent.
+There are no discs on the board at the start of the game.
+"
+autowrap_mode = 3
+
+[node name="Tiles2" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="Pins" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "1. Pins: 
+The pins are placed in the holes as shown in the set-up diagram.
+They may only move to other holes. They are used:
+  a. To capture an unclaimed tile.
+  b. To capture an opponent's pin.
+  c. To recapture an already tile owned by your opponent.
+The player trying to connect the green bases uses the green pins and the green tiles. And vice versa.
+"
+autowrap_mode = 3
+
+[node name="SettupDiagram" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="MovesPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
+layout_mode = 2
+
+[node name="MovesPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 1
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "  Legal Moves"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+
+[node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+
+[node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+text = "The player using the green components starts. Players in turn move one of their pins. It is only the pins that move position.
+There are 3 possible pin moves:
+"
+autowrap_mode = 3
+
+[node name="1" type="HBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/1"]
+layout_mode = 2
+text = "1. Jumping diagonally 
+over an tile to an 
+empty hole."
+
+[node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/1"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="Text2" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+text = "
+If the tile was unclaimed, the player making the move claims the tile.
+A pin may also jump diagonally over an tile that has already been claimed. If it is a tile you already own, it does not change. But if it is a tile owned by your opponent, the tile is captured over to your color.
+Pins may also jump over any of the four home bases, but no tiles may be changed on these.
+
+"
+autowrap_mode = 3
+
+[node name="2" type="HBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/2"]
+layout_mode = 2
+text = "2. A pin may move to 
+an adjacent empty 
+hole, along any 
+horizontal or vertical 
+line."
+
+[node name="Image2" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/2"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="Text3" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+text = "
+No tiles are claimed when this action is carried out.
+"
+autowrap_mode = 3
+
+[node name="3" type="HBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/3"]
+layout_mode = 2
+text = "3. A pin may capture 
+a single opponent's 
+pin along a horizontal 
+or vertical line, by 
+jumping over it, so 
+long as the hole 
+beyond is empty."
+
+[node name="Image3" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/3"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="Text4" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+text = "
+The captured pin is removed from the board and takes no further part in the game.
+Multiple captures are not permitted.
+Players may not jump over their own pins."
+autowrap_mode = 3
+
+[node name="WinningPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
+layout_mode = 2
+
+[node name="WinningPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 1
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "  How to Win"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+
+[node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+
+[node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "A player must have an unbroken chain of claimed tiles, linking their two home bases. The claimed tiles must  be linked adjacently. Diagonal links are incomplete."
+autowrap_mode = 3
+
+[node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+texture = ExtResource("2_bidus")
+
+[node name="DrawsPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 1
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "  Draws"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+
+[node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+
+[node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "Players must move if possible. If no further effective movement can be made, the game is declared a draw.
+You do not win by capturing ALL of your opponent's pins – this results in a draw!
+A draw may be agreed should there be a series of repetitive moves."
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+theme = ExtResource("1_6sws0")

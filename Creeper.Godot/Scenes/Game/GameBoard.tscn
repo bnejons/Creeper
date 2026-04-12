@@ -1,4 +1,4 @@
-[gd_scene load_steps=50 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=51 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -39,6 +39,7 @@
 [ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="34_gjyfa"]
 [ext_resource type="Texture2D" uid="uid://npdcjgrdrr2d" path="res://Assets/Buttons/btn_undo.svg" id="34_qkiql"]
 [ext_resource type="Texture2D" uid="uid://durqgv0f5pa3d" path="res://Assets/Buttons/btn_hint.svg" id="37_qkiql"]
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="40_woaq0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
 texture = ExtResource("7_a1jyt")
@@ -340,6 +341,17 @@ icon = ExtResource("37_qkiql")
 [node name="Timer" type="Timer" parent="."]
 wait_time = 10.0
 one_shot = true
+
+[node name="TurnTimer" type="Label" parent="."]
+offset_left = 530.0
+offset_top = 554.0
+offset_right = 605.0
+offset_bottom = 629.0
+theme_override_fonts/font = ExtResource("40_woaq0")
+theme_override_font_sizes/font_size = 40
+text = "60"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [connection signal="Move" from="." to="." method="OnMove"]
 [connection signal="pressed" from="Hint" to="." method="HintMove"]

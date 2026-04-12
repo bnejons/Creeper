@@ -100,6 +100,16 @@ public partial class GameBoard : Node2D
 
 	protected Godot.Timer HintTimer;
 
+	// Turn timer
+	private Label _turnTimerLabel;
+	private bool _turnTimerEnabled;
+	private int _turnTimerSeconds;
+	private float _turnTimeLeft;
+	private bool _turnTimerRunning;
+
+	// Animation speed
+	private float _animMult;
+
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
 	
@@ -204,6 +214,18 @@ public partial class GameBoard : Node2D
 		PregeneratedMove();
 		HintTimer.Start();
 		Hint.Visible = false;
+
+		// Animation speed
+		var gd = GetNode<GameData>("/root/GameData");
+		_animMult = gd.AnimationSpeed switch { 0 => 0f, 2 => 0.5f, _ => 1f };
+
+		// Turn timer setup
+		_turnTimerEnabled = gd.TurnTimerEnabled;
+		_turnTimerSeconds = gd.TurnTimerSeconds;
+		_turnTimerLabel = GetNode<Label>("TurnTimer");
+		_turnTimerLabel.Visible = _turnTimerEnabled;
+		if (_turnTimerEnabled)
+			ResetTurnTimer();
 	}
 
 	protected void OnUndoPressed()
@@ -433,6 +455,7 @@ public partial class GameBoard : Node2D
 		HintTimer.Start();
 		Hint.Visible = false;
 		ClearHintHighlight();
+		StopTurnTimer();
 		_hintToHole = -1;
 		_hintFromHole = -1;
 		_hintPin = null;
@@ -477,6 +500,51 @@ public partial class GameBoard : Node2D
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
+
+		if (_turnTimerEnabled && _game.State.Phase == Phase.Playing)
+			ResetTurnTimer();
+	}
+
+	// --- Turn Timer ---
+
+	public override void _Process(double delta)
+	{
+		if (!_turnTimerRunning || _isPaused || _game?.State.Phase != Phase.Playing) return;
+
+		_turnTimeLeft -= (float)delta;
+		_turnTimerLabel.Text = Mathf.Max(0, Mathf.CeilToInt(_turnTimeLeft)).ToString();
+
+		if (_turnTimeLeft <= 0)
+		{
+			_turnTimerRunning = false;
+			ForceRandomMove();
+		}
+	}
+
+	private void ResetTurnTimer()
+	{
+		_turnTimeLeft = _turnTimerSeconds;
+		_turnTimerRunning = true;
+		_turnTimerLabel.Text = _turnTimerSeconds.ToString();
+	}
+
+	private void StopTurnTimer()
+	{
+		_turnTimerRunning = false;
+	}
+
+	private float D(float baseDuration) => _animMult < 0.05f ? 0.01f : baseDuration * _animMult;
+
+	private void ForceRandomMove()
+	{
+		var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
+		if (moves.Count == 0) return;
+
+		var rng = new RandomNumberGenerator();
+		rng.Randomize();
+		var move = moves[rng.RandiRange(0, moves.Count - 1)];
+		int fromHole = _game.State.Pins[move.PinId].HoleId;
+		_game.Move(fromHole, move.ToHoleId);
 	}
 
 	// This is called whenever a pin is selected, but not given a move yet
@@ -705,6 +773,9 @@ public partial class GameBoard : Node2D
 	{
 		ClearValidMoves();
 
+		var gameData = GetNode<GameData>("/root/GameData");
+		if (!gameData.ShowValidMoves) return;
+
 		var pinId = _game.State.HoleOccupantPinId[fromHole];
 		if (pinId == null) return;
 
@@ -779,7 +850,7 @@ public partial class GameBoard : Node2D
 
 		try
 		{
-			await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), 0.5f);
+			await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), D(0.5f));
 		}
 		finally
 		{
@@ -852,7 +923,7 @@ public partial class GameBoard : Node2D
 		var target = capturedNode is Pin capturedPin
 			? capturedPin.GetSpriteWorldCenter()
 			: capturedNode.GlobalPosition;
-		await bullet.FlyTo(target);
+		await bullet.FlyTo(target, D(0.35f));
 		bullet.QueueFree();
 
 		// Reset — AnimateToHole will set its own flip for the Run animation
@@ -864,7 +935,7 @@ public partial class GameBoard : Node2D
 	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode, int destinationHole)
 	{
 		CapturePinAudio(false); // False means we're purple player
-		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole));
+		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole), durationMult: _animMult);
 	}
 
 	protected void RefreshBoardFromGame()

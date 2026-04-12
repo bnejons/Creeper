@@ -9,4 +9,10 @@ public partial class GameData : Node
     public bool ReturnToModePage = false;
     public Game SavedGame = null;
     public string ReturnScene = null;
+
+    // Settings
+    public bool ShowValidMoves = true;
+    public bool TurnTimerEnabled = false;
+    public int TurnTimerSeconds = 15;
+    public int AnimationSpeed = 1; // 0 = Off, 1 = Normal, 2 = Fast
 }
