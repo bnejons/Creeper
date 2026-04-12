@@ -5,6 +5,7 @@
 
 [node name="AIGameBoard" instance=ExtResource("1_ut2tl")]
 script = ExtResource("1_u885u")
+BulletScene = null
 
 [node name="Undo" parent="." index="5"]
 visible = false
@@ -17,6 +18,7 @@ offset_bottom = 582.0
 text = "AI is making its move..."
 
 [node name="EasyMoveDelay" type="Timer" parent="." index="11"]
+wait_time = 2.0
 one_shot = true
 
 [connection signal="timeout" from="EasyMoveDelay" to="." method="MakeAIMove"]
