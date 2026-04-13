@@ -10,4 +10,8 @@ public partial class GameData : Node
     public Game SavedGame = null;
     public string ReturnScene = null;
     public bool isFullScreen = false;
+
+    public bool isHintEnabled = true;
+
+    public int hintDelay = 10;
 }

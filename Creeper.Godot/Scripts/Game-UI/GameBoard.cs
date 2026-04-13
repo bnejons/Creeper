@@ -107,9 +107,11 @@ public partial class GameBoard : Node2D
 
 	private CancellationTokenSource _cts;
 
+	GameData gameData;
+
 	public override void _Ready()
 	{
-		var gameData = GetNode<GameData>("/root/GameData");
+		gameData = GetNode<GameData>("/root/GameData");
 		if (gameData.SavedGame != null)
 		{
 			_game = gameData.SavedGame;
@@ -149,7 +151,7 @@ public partial class GameBoard : Node2D
 
 		_pauseMenu = GetNode<Control>("UI/PauseMenu");
 
-		_settingsPopup = GetNode<Control>("UI/SettingsPopup");
+		_settingsPopup = GetNode<Control>("UI/SettingsMenu");
 
 		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
 		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
@@ -201,6 +203,8 @@ public partial class GameBoard : Node2D
 
 		HintTimer = GetNode<Godot.Timer>("Timer");
 
+		HintTimer.WaitTime = gameData.hintDelay;
+
 		PregeneratedMove();
 		HintTimer.Start();
 		Hint.Visible = false;
@@ -237,6 +241,18 @@ public partial class GameBoard : Node2D
 	{
 		GetTree().Paused = false;
 		_isPaused = false;
+		
+		HintTimer.WaitTime = gameData.hintDelay;
+		if (!Hint.Visible && gameData.isHintEnabled)
+		{
+			PregeneratedMove();
+			HintTimer.Start();
+		}
+
+		if (Hint.Visible && !gameData.isHintEnabled)
+		{
+			Hint.Visible = false;
+		}
 
 		_pauseMenu.Visible = false;
 		_settingsPopup.Visible = false;
@@ -1093,6 +1109,8 @@ public partial class GameBoard : Node2D
 
 	public async void PregeneratedMove()
 	{
+		if (!gameData.isHintEnabled) { return; }
+
 		_cts?.Cancel();
 		_cts = new CancellationTokenSource();
 
@@ -1108,6 +1126,8 @@ public partial class GameBoard : Node2D
 
 	public async void ShowHint()
 	{
+		if (!gameData.isHintEnabled) { return; }
+
 		if (_pregeneratedMove.HasValue)
 		{
 			_hintToHole = _pregeneratedMove.Value.To;
@@ -1118,6 +1138,8 @@ public partial class GameBoard : Node2D
 
 	private void SpawnHintHighlight(int toHole)
 	{
+		if (!gameData.isHintEnabled) { return; }
+
 		if (HintHighlightScene == null)
 		{
 			GD.PrintErr("Assign HintHighlightScene in the Inspector!");

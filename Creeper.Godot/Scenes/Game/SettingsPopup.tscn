@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://sbf7wsuoi8ii"]
+[gd_scene load_steps=8 format=3 uid="uid://cesxkmgfgffnw"]
 
 [ext_resource type="Script" uid="uid://bv0f1ilkv7p2e" path="res://Scripts/Game-UI/SettingsPopup.cs" id="1_j1ht4"]
 [ext_resource type="Texture2D" uid="uid://deispcs30uopk" path="res://Assets/Menus/Small Back(1).png" id="2_lkp53"]
@@ -19,7 +19,6 @@ font_size = 20
 
 [node name="SettingsPopup" type="Control"]
 process_mode = 3
-visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
