@@ -8,6 +8,7 @@ using System;
 public partial class GameBoard : Node2D
 {
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
+	private const string HELP_SCENE = "res://Scenes/Menu/Help.tscn";
 
 	// --- Exports: Layers ---
 
@@ -94,29 +95,15 @@ public partial class GameBoard : Node2D
 	protected int? _selectedFrom = null;
 	private Pin? _selectedPin = null;
 	private bool _gameOverAnnounced = false;
-	private bool _viewingBoardAfterGameOver = false;
 
 	Button Hint;
-	Button _pauseButton;
 
 	protected Godot.Timer HintTimer;
 
-	protected virtual bool IsAITurn => false;
-
-	// Turn timer
-	private Label _turnTimerLabel;
-
-	private float _turnTimeLeft;
-	private bool _turnTimerRunning;
-
-	// Animation speed — read live so mid-game changes take effect immediately
-	private float AnimMult => GetNode<GameData>("/root/GameData").AnimationSpeed switch { 0 => 0f, 2 => 0.5f, _ => 1f };
-
 	protected Control _pauseMenu;
 	protected bool _isPaused = false;
-
+	
 	protected Control _settingsPopup;
-	protected Control _helpPopup;
 
 	private CancellationTokenSource _cts;
 
@@ -162,48 +149,37 @@ public partial class GameBoard : Node2D
 		UpdateGameOverState();
 		UpdateUndoButtonState();
 
-		_pauseMenu = GetNode<Control>("UI/Pause");
+		_pauseMenu = GetNode<Control>("UI/PauseMenu");
 
 		_settingsPopup = GetNode<Control>("UI/SettingsMenu");
-		_helpPopup = GetNode<Control>("UI/HelpPopup");
 
-		var resume = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/ResumeButton");
-		var mainMenuPause = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/MainMenuButton");
+		var resume = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/ResumeButton");
+		var mainMenuPause = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/MainMenuButton");
 
-		var settingsButton = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/SettingsButton");
+		var settingsButton = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/SettingsButton");
 		settingsButton.Pressed += () =>
 		{
 			_pauseMenu.Visible = false;
 			_settingsPopup.Visible = true;
 		};
 
-		var helpButton = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/HelpButton");
+		var helpButton = GetNode<Button>("UI/PauseMenu/Center/MenuPanel/VBox/HelpButton");
 		helpButton.Pressed += () =>
 		{
-			_pauseMenu.Visible = false;
-			_helpPopup.Visible = true;
-		};
-
-		var settingsBack = GetNode<Button>("UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
-		settingsBack.Pressed += () =>
-		{
-			_settingsPopup.Visible = false;
-			_pauseMenu.Visible = true;
-		};
-
-		var helpBack = GetNode<Button>("UI/HelpPopup/Help/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
-		helpBack.Pressed += () =>
-		{
-			_helpPopup.Visible = false;
-			_pauseMenu.Visible = true;
+			_cts?.Cancel();
+			var gd = GetNode<GameData>("/root/GameData");
+			gd.SavedGame = _game;
+			gd.ReturnScene = SceneFilePath;
+			GetTree().Paused = false;
+			_isPaused = false;
+			GetTree().ChangeSceneToFile(HELP_SCENE);
 		};
 
 		resume.Pressed += OnResumePressed;
 		mainMenuPause.Pressed += OnMainMenuPausePressed;
 
-		var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
-		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
-		var viewBoardButton = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/ViewBoardButton");
+		var restartGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton");
+		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton");
 
 		restartGameOver.Pressed += () =>
 		{
@@ -220,23 +196,8 @@ public partial class GameBoard : Node2D
 			GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
 		};
 
-		viewBoardButton.Pressed += () =>
-		{
-			GetNode<Control>("UI/GameOverMenu").Visible = false;
-			_viewingBoardAfterGameOver = true;
-			if (_pauseButton != null) _pauseButton.Visible = true;
-			if (UndoButton != null) UndoButton.Visible = false;
-			if (Hint != null) Hint.Visible = false;
-		};
-
-		_pauseButton = GetNode<Button>("PauseButton");
-		_pauseButton.Pressed += () =>
-		{
-			if (_viewingBoardAfterGameOver)
-				ShowGameOverMenu();
-			else
-				TogglePause();
-		};
+		var pauseButton = GetNode<Button>("PauseButton");
+		pauseButton.Pressed += TogglePause;
 
 		Hint = GetNode<Button>("Hint");
 
@@ -247,14 +208,6 @@ public partial class GameBoard : Node2D
 		PregeneratedMove();
 		HintTimer.Start();
 		Hint.Visible = false;
-
-
-		// Turn timer setup
-		var gd = GetNode<GameData>("/root/GameData");
-		_turnTimerLabel = GetNode<Label>("TurnTimer");
-		_turnTimerLabel.Visible = gd.TurnTimerEnabled;
-		if (gd.TurnTimerEnabled)
-			ResetTurnTimer();
 	}
 
 	protected void OnUndoPressed()
@@ -303,8 +256,6 @@ public partial class GameBoard : Node2D
 
 		_pauseMenu.Visible = false;
 		_settingsPopup.Visible = false;
-		_helpPopup.Visible = false;
-		TogglePause();
 	}
 
 	protected void OnMainMenuPausePressed()
@@ -423,18 +374,7 @@ public partial class GameBoard : Node2D
 		if (e.IsActionPressed("ui_cancel"))
 		{
 			if (_game.State.Phase == Phase.GameOver)
-			{
-				if (_viewingBoardAfterGameOver)
-					ShowGameOverMenu();
 				return;
-			}
-
-			if (_helpPopup != null && _helpPopup.Visible)
-			{
-				_helpPopup.Visible = false;
-				_pauseMenu.Visible = true;
-				return;
-			}
 
 			if (_settingsPopup != null && _settingsPopup.Visible)
 			{
@@ -509,7 +449,6 @@ public partial class GameBoard : Node2D
 		HintTimer.Start();
 		Hint.Visible = false;
 		ClearHintHighlight();
-		StopTurnTimer();
 		_hintToHole = -1;
 		_hintFromHole = -1;
 		_hintPin = null;
@@ -554,60 +493,6 @@ public partial class GameBoard : Node2D
 
 		UpdateGameOverState();
 		UpdateUndoButtonState();
-
-		if (GetNode<GameData>("/root/GameData").TurnTimerEnabled && !IsAITurn && _game.State.Phase == Phase.Playing)
-			ResetTurnTimer();
-	}
-
-	// --- Turn Timer ---
-
-	public override void _Process(double delta)
-	{
-		var timerEnabled = GetNode<GameData>("/root/GameData").TurnTimerEnabled && !IsAITurn;
-		_turnTimerLabel.Visible = timerEnabled;
-		if (!timerEnabled)
-		{
-			_turnTimerRunning = false;
-			return;
-		}
-
-		if (!_turnTimerRunning || _isPaused || _game?.State.Phase != Phase.Playing) return;
-
-		_turnTimeLeft -= (float)delta;
-		_turnTimerLabel.Text = Mathf.Max(0, Mathf.CeilToInt(_turnTimeLeft)).ToString();
-
-		if (_turnTimeLeft <= 0)
-		{
-			_turnTimerRunning = false;
-			ForceRandomMove();
-		}
-	}
-
-	private void ResetTurnTimer()
-	{
-		var seconds = GetNode<GameData>("/root/GameData").TurnTimerSeconds;
-		_turnTimeLeft = seconds;
-		_turnTimerRunning = true;
-		_turnTimerLabel.Text = seconds.ToString();
-	}
-
-	private void StopTurnTimer()
-	{
-		_turnTimerRunning = false;
-	}
-
-	private float D(float baseDuration) => AnimMult < 0.05f ? 0.01f : baseDuration * AnimMult;
-
-	private void ForceRandomMove()
-	{
-		var moves = _game.GetLegalMoves(_game.State.ActivePlayer);
-		if (moves.Count == 0) return;
-
-		var rng = new RandomNumberGenerator();
-		rng.Randomize();
-		var move = moves[rng.RandiRange(0, moves.Count - 1)];
-		int fromHole = _game.State.Pins[move.PinId].HoleId;
-		_game.Move(fromHole, move.ToHoleId);
 	}
 
 	// This is called whenever a pin is selected, but not given a move yet
@@ -836,9 +721,6 @@ public partial class GameBoard : Node2D
 	{
 		ClearValidMoves();
 
-		var gameData = GetNode<GameData>("/root/GameData");
-		if (!gameData.ShowValidMoves) return;
-
 		var pinId = _game.State.HoleOccupantPinId[fromHole];
 		if (pinId == null) return;
 
@@ -913,7 +795,7 @@ public partial class GameBoard : Node2D
 
 		try
 		{
-			await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), D(0.5f));
+			await pinNode.AnimateToHole(toHole, GetPinWorldCenter(toHole), 0.5f);
 		}
 		finally
 		{
@@ -986,7 +868,7 @@ public partial class GameBoard : Node2D
 		var target = capturedNode is Pin capturedPin
 			? capturedPin.GetSpriteWorldCenter()
 			: capturedNode.GlobalPosition;
-		await bullet.FlyTo(target, D(0.35f));
+		await bullet.FlyTo(target);
 		bullet.QueueFree();
 
 		// Reset — AnimateToHole will set its own flip for the Run animation
@@ -998,7 +880,7 @@ public partial class GameBoard : Node2D
 	protected virtual async Task AnimatePlayer2Capture(Pin capturingPin, Node2D capturedNode, int destinationHole)
 	{
 		CapturePinAudio(false); // False means we're purple player
-		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole), durationMult: AnimMult);
+		await capturingPin.RunCaptureContinue(capturedNode.GlobalPosition, GetPinWorldCenter(destinationHole));
 	}
 
 	protected void RefreshBoardFromGame()
@@ -1183,23 +1065,17 @@ public partial class GameBoard : Node2D
 
 		if (_settingsPopup != null)
 			_settingsPopup.Visible = false;
-
-		bool showHud = !_isPaused;
-		if (_pauseButton != null) _pauseButton.Visible = showHud;
-		if (UndoButton != null) UndoButton.Visible = showHud;
-		if (Hint != null) Hint.Visible = showHud && _hintToHole >= 0;
 	}
 
 	public virtual void ShowGameOverMenu()
 	{
 		var menu = GetNode<Control>("UI/GameOverMenu");
-		var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
+		var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");
 
 		if (_game.State.WinnerPlayer.HasValue)
 		{
-			var gameData = GetNode<GameData>("/root/GameData");
-			string winner = _game.State.WinnerPlayer.Value == 0 ? gameData.Player1Name : gameData.Player2Name;
-			label.Text = $"{winner} WINS!";
+			string winner = _game.State.WinnerPlayer.Value == 0 ? "Player 1" : "Player 2";
+			label.Text = $"{winner} Wins!";
 		}
 		else
 		{
@@ -1207,9 +1083,6 @@ public partial class GameBoard : Node2D
 		}
 
 
-		_viewingBoardAfterGameOver = false;
-		_pauseMenu.Visible = false;
-		if (_pauseButton != null) _pauseButton.Visible = false;
 		menu.Visible = true;
 		GetTree().Paused = true;
 		_isPaused = true;
@@ -1254,9 +1127,6 @@ public partial class GameBoard : Node2D
 	public async void ShowHint()
 	{
 		if (!gameData.isHintEnabled) { return; }
-
-		if (_game.State.Phase == Phase.GameOver)
-			return;
 
 		if (_pregeneratedMove.HasValue)
 		{
