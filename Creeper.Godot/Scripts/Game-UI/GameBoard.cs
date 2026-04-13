@@ -122,6 +122,8 @@ public partial class GameBoard : Node2D
 
 	public override void _Ready()
 	{
+		MusicPlayer.PlayGameMusic();
+
 		var gameData = GetNode<GameData>("/root/GameData");
 		if (gameData.SavedGame != null)
 		{
@@ -1179,6 +1181,7 @@ public partial class GameBoard : Node2D
 		{
 			var gameData = GetNode<GameData>("/root/GameData");
 			string winner = _game.State.WinnerPlayer.Value == 0 ? gameData.Player1Name : gameData.Player2Name;
+			gameData.win = true;
 			label.Text = $"{winner} WINS!";
 		}
 		else

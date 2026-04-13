@@ -12,6 +12,11 @@ stream_1 = ExtResource("3_sd74s")
 [node name="MusicPlayer" type="Node"]
 script = ExtResource("1_kwwjb")
 
-[node name="BGMusic" type="AudioStreamPlayer" parent="."]
+[node name="MainMenuMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sd74s")
+bus = &"Music"
+parameters/looping = false
+
+[node name="GameMusic" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamPlaylist_sd74s")
 bus = &"Music"

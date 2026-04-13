@@ -15,7 +15,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 
 	public override void _Ready()
 	{
-		MusicPlayer.PlayMusic();
+		MusicPlayer.PlayMainMenuMusic();
 
 		var videoPlayer = GetNode<VideoStreamPlayer>("VideoStreamPlayer");
 		videoPlayer.Finished += () => videoPlayer.Play();
