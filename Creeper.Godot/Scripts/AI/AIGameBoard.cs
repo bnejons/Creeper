@@ -18,9 +18,6 @@ public partial class AIGameBoard : GameBoard
 	private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
 
 	int AIPlayer;
-	int _userPlayer;
-
-	protected override bool IsAITurn => _game.State.ActivePlayer == AIPlayer;
 
 	Label AILoadingLabel;
 
@@ -32,7 +29,6 @@ public partial class AIGameBoard : GameBoard
 
 		var gameData = GetNode<GameData>("/root/GameData");
 		int userPlayer = gameData.UserPlayer;
-		_userPlayer = userPlayer;
 		AIPlayer = userPlayer == 0 ? 1 : 0;
 
 		AILoadingLabel = GetNode<Label>("Loading");
@@ -84,46 +80,6 @@ public partial class AIGameBoard : GameBoard
 			}
 
 		}
-	}
-
-	public override void ShowGameOverMenu()
-	{
-		base.ShowGameOverMenu();
-
-		if (_game.State.WinnerPlayer.HasValue)
-		{
-			var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
-			label.Text = _game.State.WinnerPlayer.Value == _userPlayer ? "YOU WIN!" : "YOU LOSE";
-		}
-	}
-
-	public override void _UnhandledInput(InputEvent e)
-	{
-		if (e is InputEventKey key && key.Pressed && key.CtrlPressed && _game.State.Phase == Phase.Playing)
-		{
-			if (key.Keycode == Key.W)
-			{
-				GetViewport().SetInputAsHandled();
-				_game.State.WinnerPlayer = _userPlayer;
-				_game.State.Phase = Phase.GameOver;
-				_game.State.EndReason = "WinConditionMet";
-				_cts?.Cancel();
-				UpdateGameOverState();
-				return;
-			}
-			if (key.Keycode == Key.L)
-			{
-				GetViewport().SetInputAsHandled();
-				_game.State.WinnerPlayer = AIPlayer;
-				_game.State.Phase = Phase.GameOver;
-				_game.State.EndReason = "WinConditionMet";
-				_cts?.Cancel();
-				UpdateGameOverState();
-				return;
-			}
-		}
-
-		base._UnhandledInput(e);
 	}
 
 	private async void MakeAIMove()

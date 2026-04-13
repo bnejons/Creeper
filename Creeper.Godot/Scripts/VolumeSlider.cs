@@ -9,22 +9,15 @@ public partial class VolumeSlider : HSlider
 	public int BusIndex;
 
 
+	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-		BusIndex = AudioServer.GetBusIndex(BusName);
-
-		if (BusIndex == -1)
-		{
-			int count = AudioServer.BusCount;
-			var names = new string[count];
-			for (int i = 0; i < count; i++)
-				names[i] = AudioServer.GetBusName(i);
-			GD.PrintErr($"VolumeSlider: bus '{BusName}' not found. Available buses: {string.Join(", ", names)}");
-			return;
-		}
-
+		BusIndex =  AudioServer.GetBusIndex(BusName);
 		ValueChanged += OnValueChanged;
-		Value = Mathf.DbToLinear(AudioServer.GetBusVolumeDb(BusIndex));
+
+		Value = Mathf.DbToLinear(
+			AudioServer.GetBusVolumeDb(BusIndex)
+		);
 	}
 
 	public void OnValueChanged(double value)

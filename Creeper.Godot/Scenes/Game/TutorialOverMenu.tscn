@@ -1,0 +1,97 @@
+[gd_scene load_steps=3 format=3 uid="uid://mvvwbednef60"]
+
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="1_ehoa0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2urhg"]
+bg_color = Color(0.12225223, 0.12225225, 0.12225217, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.21957967, 0.24705195, 0.25495103, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="TutorialOverMenu" type="Control"]
+process_mode = 2
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DarkOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6666667)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuPanel" type="Panel" parent="Center"]
+custom_minimum_size = Vector2(350, 400)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2urhg")
+
+[node name="VBox" type="VBoxContainer" parent="Center/MenuPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="WinnerLabel" type="Label" parent="Center/MenuPanel/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_ehoa0")
+theme_override_font_sizes/font_size = 35
+text = "Tutorial Complete!"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/MenuPanel/VBox"]
+layout_mode = 2
+
+[node name="RestartButton" type="Button" parent="Center/MenuPanel/VBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_ehoa0")
+theme_override_font_sizes/font_size = 30
+text = "PLAY AGAIN"
+
+[node name="Spacer2" type="Control" parent="Center/MenuPanel/VBox"]
+layout_mode = 2
+
+[node name="NextButton" type="Button" parent="Center/MenuPanel/VBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_ehoa0")
+theme_override_font_sizes/font_size = 30
+text = "NEXT TUTORIAL"
+
+[node name="NextSpacer" type="Control" parent="Center/MenuPanel/VBox"]
+layout_mode = 2
+
+[node name="HelpButton" type="Button" parent="Center/MenuPanel/VBox"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("1_ehoa0")
+theme_override_font_sizes/font_size = 30
+text = "BACK"

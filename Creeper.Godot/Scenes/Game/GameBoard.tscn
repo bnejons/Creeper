@@ -1,4 +1,4 @@
-[gd_scene load_steps=51 format=4 uid="uid://1e8mu20i6k8b"]
+[gd_scene load_steps=50 format=4 uid="uid://1e8mu20i6k8b"]
 
 [ext_resource type="Script" uid="uid://bfv21cc3q8lrs" path="res://Scripts/Game-UI/GameBoard.cs" id="1_fkmb8"]
 [ext_resource type="PackedScene" uid="uid://xtkksyfrx214" path="res://Scenes/Game/Player1Pin.tscn" id="2_ontlx"]
@@ -7,10 +7,10 @@
 [ext_resource type="PackedScene" uid="uid://bawsmysqo75w8" path="res://Scenes/Game/Player1Tile.tscn" id="5_p6xeg"]
 [ext_resource type="PackedScene" uid="uid://dkr45jgwef2g7" path="res://Scenes/Game/Player2Tile.tscn" id="6_u7cjo"]
 [ext_resource type="PackedScene" uid="uid://7jnsdr6aidy7" path="res://Assets/Menus/HintHighlight.tscn" id="7_0xuwn"]
+[ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="7_15aqr"]
 [ext_resource type="Texture2D" uid="uid://peglw7kgkxh4" path="res://Assets/Board/Edges.png" id="7_a1jyt"]
 [ext_resource type="Texture2D" uid="uid://cdwnqb2t5b5yy" path="res://Assets/Board/Tiles.png" id="8_15aqr"]
 [ext_resource type="PackedScene" uid="uid://ch0ny36vpcijr" path="res://Scenes/Game/Bullet.tscn" id="8_i030o"]
-[ext_resource type="VideoStream" uid="uid://dh1fdyb0kxt6q" path="res://Assets/Board/GameBoardBackground.ogv" id="9_foxrn"]
 [ext_resource type="PackedScene" uid="uid://cuscphbwfi7rx" path="res://Scenes/Game/UI.tscn" id="10_2urhg"]
 [ext_resource type="AudioStream" uid="uid://dro0iia3dqxao" path="res://Assets/Sounds/tz_super_laser_beew_011.mp3" id="10_qklx3"]
 [ext_resource type="Texture2D" uid="uid://ck2j0rvoo4cng" path="res://Assets/Board/Holes.png" id="11_0xuwn"]
@@ -39,7 +39,6 @@
 [ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="34_gjyfa"]
 [ext_resource type="Texture2D" uid="uid://npdcjgrdrr2d" path="res://Assets/Buttons/btn_undo.svg" id="34_qkiql"]
 [ext_resource type="Texture2D" uid="uid://durqgv0f5pa3d" path="res://Assets/Buttons/btn_hint.svg" id="37_qkiql"]
-[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="40_woaq0"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6lnnu"]
 texture = ExtResource("7_a1jyt")
@@ -211,32 +210,12 @@ GreenDeathAudio1 = NodePath("Holes/GreenDeathAudio1")
 GreenDeathAudio2 = NodePath("Holes/GreenDeathAudio2")
 PurpleDeathAudio1 = NodePath("Holes/PurpleDeathAudio1")
 
-[node name="Control" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 1152.0
-offset_bottom = 648.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="Control"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
-mouse_filter = 2
-stream = ExtResource("9_foxrn")
-autoplay = true
-expand = true
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = -100
+z_as_relative = false
+position = Vector2(576, 324)
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("7_15aqr")
 
 [node name="Board" type="TileMapLayer" parent="."]
 position = Vector2(500, 100)
@@ -328,10 +307,10 @@ stream = ExtResource("30_7mgph")
 stream = ExtResource("31_irify")
 
 [node name="Undo" type="Button" parent="."]
-offset_left = 96.0
-offset_top = 23.999998
-offset_right = 168.0
-offset_bottom = 96.0
+offset_left = 103.99999
+offset_top = 103.999985
+offset_right = 176.0
+offset_bottom = 175.99998
 rotation = -0.00042307377
 theme = ExtResource("33_ukqqs")
 theme_type_variation = &"FlatButton"
@@ -339,9 +318,9 @@ icon = ExtResource("34_qkiql")
 
 [node name="PauseButton" type="Button" parent="."]
 offset_left = 32.0
-offset_top = 24.0
+offset_top = 104.0
 offset_right = 104.0
-offset_bottom = 96.0
+offset_bottom = 176.0
 focus_mode = 0
 theme = ExtResource("33_ukqqs")
 theme_type_variation = &"FlatButton"
@@ -351,9 +330,9 @@ icon = ExtResource("34_gjyfa")
 
 [node name="Hint" type="Button" parent="."]
 offset_left = 1056.0
-offset_top = 16.0
+offset_top = 104.0
 offset_right = 1129.0
-offset_bottom = 88.0
+offset_bottom = 176.0
 theme = ExtResource("33_ukqqs")
 theme_type_variation = &"FlatButton"
 icon = ExtResource("37_qkiql")
@@ -361,17 +340,6 @@ icon = ExtResource("37_qkiql")
 [node name="Timer" type="Timer" parent="."]
 wait_time = 10.0
 one_shot = true
-
-[node name="TurnTimer" type="Label" parent="."]
-offset_left = 530.0
-offset_top = 554.0
-offset_right = 605.0
-offset_bottom = 629.0
-theme_override_fonts/font = ExtResource("40_woaq0")
-theme_override_font_sizes/font_size = 40
-text = "60"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [connection signal="Move" from="." to="." method="OnMove"]
 [connection signal="pressed" from="Hint" to="." method="HintMove"]
