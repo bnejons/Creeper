@@ -1,13 +1,11 @@
 [gd_scene load_steps=7 format=3 uid="uid://b07bs3ptdb3mb"]
 
 [ext_resource type="Script" uid="uid://bn8y2vft3up6c" path="res://Scripts/Menu/MainMenu.cs" id="1_mj0i0"]
-[ext_resource type="Texture2D" uid="uid://kh8i5d4sjjmx" path="res://Assets/Menus/Back(1).png" id="2_p4pvn"]
 [ext_resource type="PackedScene" uid="uid://b8gthrebri5bs" path="res://Scenes/Menu/ModePage.tscn" id="3_p4pvn"]
 [ext_resource type="VideoStream" uid="uid://bhqvtg772loan" path="res://Assets/Menus/menu_720.ogv" id="3_s3ie0"]
 [ext_resource type="PackedScene" uid="uid://dertoo0m4guiq" path="res://Scenes/Menu/MainPage.tscn" id="4_s3ie0"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s3ie0"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
+[ext_resource type="PackedScene" uid="uid://cpkl17od6wpqc" path="res://Scenes/Menu/Settings(U).tscn" id="6_rsxkb"]
+[ext_resource type="PackedScene" uid="uid://dk3tnkcgxe467" path="res://Scenes/Menu/Help(U).tscn" id="6_shv8k"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -17,18 +15,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mj0i0")
-
-[node name="Background" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("2_p4pvn")
-expand_mode = 1
-stretch_mode = 6
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="."]
 layout_mode = 1
@@ -41,33 +27,20 @@ stream = ExtResource("3_s3ie0")
 autoplay = true
 expand = true
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="PanelContainer" parent="Center"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_s3ie0")
-
-[node name="Margins" type="MarginContainer" parent="Center/MenuPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
-
-[node name="Pages" type="Control" parent="Center/MenuPanel/Margins"]
-layout_mode = 2
-
-[node name="ModePage" parent="Center/MenuPanel/Margins/Pages" instance=ExtResource("3_p4pvn")]
+[node name="ModePage" parent="." instance=ExtResource("3_p4pvn")]
 visible = false
 layout_mode = 1
 
-[node name="MainPage" parent="Center/MenuPanel/Margins/Pages" instance=ExtResource("4_s3ie0")]
+[node name="MainPage" parent="." instance=ExtResource("4_s3ie0")]
 layout_mode = 1
+offset_left = -335.0
 offset_top = -299.0
-offset_right = 268.0
+offset_right = 370.0
+
+[node name="Settings" parent="." instance=ExtResource("6_rsxkb")]
+visible = false
+layout_mode = 1
+
+[node name="Help" parent="." instance=ExtResource("6_shv8k")]
+visible = false
+layout_mode = 1

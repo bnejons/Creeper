@@ -104,15 +104,22 @@ public partial class Pin : Node2D
 	}
 
 	/// <summary>Plays the "Capture" animation on this pin (e.g. Player1 firing a shot). No-ops if the animation doesn't exist.</summary>
-	public async Task PlayCapture()
+	public async Task PlayCapture(bool instant = false)
 	{
+		if (instant)
+		{
+			Sprite?.Play("Capture");
+			return;
+		}
 		await PlayOptionalOneShotAnimation("Capture");
 	}
 
 
 	/// <summary>Runs toward the captured pin, stops short, plays Capture, then continues running to the destination.</summary>
-	public async Task RunCaptureContinue(Vector2 capturedPos, Vector2 destinationPos, float stopOffset = 35f)
+	public async Task RunCaptureContinue(Vector2 capturedPos, Vector2 destinationPos, float stopOffset = 35f, float durationMult = 1f)
 	{
+		bool instant = durationMult < 0.05f;
+
 		var toCapture = capturedPos - GlobalPosition;
 		var stopPos = toCapture.Length() > stopOffset
 			? GlobalPosition + toCapture.Normalized() * (toCapture.Length() - stopOffset)
@@ -122,14 +129,14 @@ public partial class Pin : Node2D
 		bool movingLeft = destinationPos.X < GlobalPosition.X;
 		bool persistedFlip = OwnedBy == PlayerId.Player1 ? movingLeft : !movingLeft;
 
-		await RunToPosition(stopPos, 0.3f);
+		await RunToPosition(stopPos, instant ? 0.01f : 0.3f * durationMult);
 
 		// RunToPosition resets FlipH — restore it until we reach the final destination
 		if (Sprite != null)
 			Sprite.FlipH = persistedFlip;
 
-		await PlayOptionalOneShotAnimation("Capture");
-		await RunToPosition(destinationPos, 0.3f);
+		await PlayCapture(instant);
+		await RunToPosition(destinationPos, instant ? 0.01f : 0.3f * durationMult);
 	}
 
 	protected async Task PlayOptionalOneShotAnimation(string animationName)
