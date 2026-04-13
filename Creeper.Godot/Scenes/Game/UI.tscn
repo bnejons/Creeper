@@ -1,17 +1,58 @@
 [gd_scene load_steps=5 format=3 uid="uid://cuscphbwfi7rx"]
 
-[ext_resource type="PackedScene" uid="uid://b4fa20cdvt1v1" path="res://Scenes/Game/PauseMenu.tscn" id="1_k4one"]
-[ext_resource type="PackedScene" uid="uid://2rkpouqrj41a" path="res://Scenes/Game/GameOverMenu.tscn" id="2_jm8b1"]
-[ext_resource type="PackedScene" uid="uid://mvvwbednef60" path="res://Scenes/Game/TutorialOverMenu.tscn" id="3_jm8b1"]
-[ext_resource type="PackedScene" uid="uid://sbf7wsuoi8ii" path="res://Scenes/Game/SettingsPopup.tscn" id="4_8mamu"]
+[ext_resource type="PackedScene" uid="uid://bv08ghu3ruy4f" path="res://Scenes/Game/Pause(U).tscn" id="5_6ij5o"]
+[ext_resource type="PackedScene" uid="uid://chgv0rkoregov" path="res://Scenes/Game/GameOver(U).tscn" id="6_bx6w5"]
+[ext_resource type="PackedScene" uid="uid://cpby7qbtl0pgs" path="res://Scenes/Game/SettingsPopup(U).tscn" id="7_ougl5"]
+[ext_resource type="PackedScene" uid="uid://bs876sxb2krfy" path="res://Scenes/Game/HelpPopup(U).tscn" id="8_m5nne"]
 
 [node name="UI" type="CanvasLayer"]
 process_mode = 2
 
-[node name="PauseMenu" parent="." instance=ExtResource("1_k4one")]
+[node name="Pause" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="GameOverMenu" parent="." instance=ExtResource("2_jm8b1")]
+[node name="Pause" parent="Pause" instance=ExtResource("5_6ij5o")]
+layout_mode = 1
 
-[node name="TutorialOverMenu" parent="." instance=ExtResource("3_jm8b1")]
+[node name="GameOverMenu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="SettingsPopup" parent="." instance=ExtResource("4_8mamu")]
+[node name="GameOver" parent="GameOverMenu" instance=ExtResource("6_bx6w5")]
+layout_mode = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="SettingsPopup" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Settings" parent="SettingsPopup" instance=ExtResource("7_ougl5")]
+layout_mode = 1
+
+[node name="HelpPopup" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Help" parent="HelpPopup" instance=ExtResource("8_m5nne")]
+layout_mode = 1

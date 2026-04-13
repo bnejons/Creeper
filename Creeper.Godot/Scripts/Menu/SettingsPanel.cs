@@ -29,11 +29,15 @@ public partial class SettingsPanel : VBoxContainer
 
 	private void SetupDisplay()
 	{
+		var gameData = GetNode<GameData>("/root/GameData");
 		var fullscreen = GetNode<CheckButton>(Content + "DisplayPanel/Fullscreen/CheckButton");
-		fullscreen.ButtonPressed = DisplayServer.WindowGetMode() == DisplayServer.WindowMode.Fullscreen;
+		fullscreen.ButtonPressed = gameData.isFullScreen;
 		fullscreen.Toggled += isOn =>
+		{
+			gameData.isFullScreen = isOn;
 			DisplayServer.WindowSetMode(
 				isOn ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+		};
 	}
 
 	// ── Audio ─────────────────────────────────────────────────────────────────

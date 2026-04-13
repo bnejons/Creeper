@@ -83,7 +83,7 @@ public partial class TutorialBase : GameBoard
 
     private void OnQuitPressed()
     {
-        Help.StartSlide = HelpSlideIndex;
+        HelpPanel.StartSlide = HelpSlideIndex;
         GetTree().ChangeSceneToFile(HELP_SCENE);
     }
 

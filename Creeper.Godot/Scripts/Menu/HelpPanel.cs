@@ -5,6 +5,8 @@ public partial class HelpPanel : VBoxContainer
 	private const string Buttons = "Panel/VBoxContainer/HBoxContainer/Buttons/";
 	private const string Content = "Panel/VBoxContainer/HBoxContainer/Content/Margins/";
 
+	public static int StartSlide = 0;
+
 	public override void _Ready()
 	{
 		var goalButton    = GetNode<Button>(Buttons + "GoalButton");
@@ -27,8 +29,10 @@ public partial class HelpPanel : VBoxContainer
 		winningButton.Pressed += () => ShowPanel(winningPanel, all);
 		drawsButton.Pressed   += () => ShowPanel(drawsPanel,   all);
 
-		// Start on the first tab
-		ShowPanel(goalPanel, all);
+		// Start on the slide requested (or first tab by default)
+		var startPanel = StartSlide < all.Length ? all[StartSlide] : goalPanel;
+		StartSlide = 0;
+		ShowPanel(startPanel, all);
 	}
 
 	private static void ShowPanel(Control show, Control[] all)
