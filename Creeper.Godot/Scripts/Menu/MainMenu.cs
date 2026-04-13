@@ -6,12 +6,12 @@ public partial class MainMenu : Control
 {
 	private const string GAME_SCENE = "res://Scenes/Game/GameBoard.tscn";
 private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
-	private const string PLAYER_SELECTION_SCENE = "res://Scenes/Menu/PlayerSelection.tscn";
 
 	private Control _mainPage;
 	private Control _modePage;
 	private Control _settingsPage;
 	private Control _helpPage;
+	private Control _teamSelectionPage;
 
 	public override void _Ready()
 	{
@@ -25,6 +25,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_modePage = GetNode<Control>("ModePage");
 		_settingsPage = GetNode<Control>("Settings");
 		_helpPage = GetNode<Control>("Help");
+		_teamSelectionPage = GetNode<Control>("TeamSelection");
 
 		// Main menu buttons
 		var play = GetNode<Button>("MainPage/PlayButton");
@@ -63,10 +64,10 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 			GetTree().ChangeSceneToFile(MULTIPLAYER_SCENE);
 		};
 
-		ai.Pressed += () =>
-		{
-			GetTree().ChangeSceneToFile(PLAYER_SELECTION_SCENE);
-		};
+		ai.Pressed += ShowTeamSelectionPage;
+
+		var teamSelectionBack = GetNode<Button>("TeamSelection/Panel/VBoxContainer/HBoxContainer2/BackButton");
+		teamSelectionBack.Pressed += ShowModePage;
 
 		back.Pressed += ShowMainPage;
 
@@ -108,6 +109,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_modePage.Visible = false;
 		_settingsPage.Visible = false;
 		_helpPage.Visible = false;
+		_teamSelectionPage.Visible = false;
 	}
 
 	private void ShowModePage()
@@ -116,6 +118,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_modePage.Visible = true;
 		_settingsPage.Visible = false;
 		_helpPage.Visible = false;
+		_teamSelectionPage.Visible = false;
 	}
 
 	private void ShowSettingsPage()
@@ -124,6 +127,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_modePage.Visible = false;
 		_settingsPage.Visible = true;
 		_helpPage.Visible = false;
+		_teamSelectionPage.Visible = false;
 	}
 
 	private void ShowHelpPage()
@@ -132,6 +136,16 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_modePage.Visible = false;
 		_settingsPage.Visible = false;
 		_helpPage.Visible = true;
+		_teamSelectionPage.Visible = false;
+	}
+
+	private void ShowTeamSelectionPage()
+	{
+		_mainPage.Visible = false;
+		_modePage.Visible = false;
+		_settingsPage.Visible = false;
+		_helpPage.Visible = false;
+		_teamSelectionPage.Visible = true;
 	}
 
 }

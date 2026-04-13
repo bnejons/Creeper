@@ -1,0 +1,223 @@
+[gd_scene load_steps=12 format=3 uid="uid://dgm8214maensl"]
+
+[ext_resource type="Theme" uid="uid://d0dfm5pn1nlq5" path="res://Assets/Menus/UI.tres" id="1_b6hkj"]
+[ext_resource type="Script" uid="uid://bjr1mb36fosqf" path="res://Scripts/Menu/TeamSelection.cs" id="2_tssel"]
+[ext_resource type="Texture2D" uid="uid://cmww4wkc6pak1" path="res://Assets/Menus/UNSC_Logo1.webp" id="3_egr5l"]
+[ext_resource type="Texture2D" uid="uid://5hmbd31rmulb" path="res://Assets/Menus/Covenant.webp" id="4_peauj"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xl5ht"]
+bg_color = Color(0.16862746, 0.38431373, 0.5372549, 0.44705883)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_sel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xgb15"]
+bg_color = Color(0.16862746, 0.38431373, 0.5372549, 0.44705883)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6bw7w"]
+bg_color = Color(0.16862746, 0.38431373, 0.5372549, 0.44705883)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b6hkj"]
+bg_color = Color(0.4509804, 0.5372549, 0.93333334, 0.54509807)
+border_width_left = 4
+border_width_right = 4
+border_color = Color(0.22745098, 0.2784314, 0.85882354, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_egr5l"]
+bg_color = Color(0.4509804, 0.5372549, 0.93333334, 0.54509807)
+border_width_left = 4
+border_width_right = 4
+border_color = Color(0.22745098, 0.2784314, 0.85882354, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_peauj"]
+bg_color = Color(0.4509804, 0.5372549, 0.93333334, 0.54509807)
+border_width_left = 4
+border_width_right = 4
+border_color = Color(0.22745098, 0.2784314, 0.85882354, 1)
+
+[node name="TeamSelection" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_b6hkj")
+alignment = 1
+script = ExtResource("2_tssel")
+
+[node name="HSeparator2" type="HSeparator" parent="."]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+theme = ExtResource("1_b6hkj")
+
+[node name="Panel" type="Panel" parent="."]
+custom_minimum_size = Vector2(0, 450)
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("1_b6hkj")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme = ExtResource("1_b6hkj")
+theme_override_font_sizes/font_size = 42
+text = "Select Your Team"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="UNSC" type="MarginContainer" parent="Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="UNSC" type="PanelContainer" parent="Panel/VBoxContainer/HBoxContainer/UNSC"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_xl5ht")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/UNSC/UNSC"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/UNSC/UNSC/VBoxContainer"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("3_egr5l")
+expand_mode = 3
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/HBoxContainer/UNSC/UNSC/VBoxContainer"]
+layout_mode = 2
+text = "UNSC"
+horizontal_alignment = 1
+
+[node name="Owner" type="Label" parent="Panel/VBoxContainer/HBoxContainer/UNSC/UNSC/VBoxContainer"]
+visible = false
+layout_mode = 2
+text = "Team Selected"
+horizontal_alignment = 1
+
+[node name="SelectButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/UNSC/UNSC"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_sel")
+
+[node name="Covenant" type="MarginContainer" parent="Panel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 20
+
+[node name="Covenant" type="PanelContainer" parent="Panel/VBoxContainer/HBoxContainer/Covenant"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_xgb15")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Covenant/Covenant"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Logo" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Covenant/Covenant/VBoxContainer"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("4_peauj")
+expand_mode = 3
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Covenant/Covenant/VBoxContainer"]
+layout_mode = 2
+text = "Covenant"
+horizontal_alignment = 1
+
+[node name="Owner" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Covenant/Covenant/VBoxContainer"]
+visible = false
+layout_mode = 2
+text = "Team Selected"
+horizontal_alignment = 1
+
+[node name="SelectButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Covenant/Covenant"]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_sel")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_sel")
+
+[node name="AIDifficulty" type="MarginContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 10
+
+[node name="AIDifficulty" type="PanelContainer" parent="Panel/VBoxContainer/AIDifficulty"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_6bw7w")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Panel/VBoxContainer/AIDifficulty/AIDifficulty"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="EasyButton" type="Button" parent="Panel/VBoxContainer/AIDifficulty/AIDifficulty/HBoxContainer"]
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxFlat_b6hkj")
+text = "  EASY  "
+
+[node name="MediumButton" type="Button" parent="Panel/VBoxContainer/AIDifficulty/AIDifficulty/HBoxContainer"]
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxFlat_egr5l")
+text = "  MEDIUM  "
+
+[node name="HardButton" type="Button" parent="Panel/VBoxContainer/AIDifficulty/AIDifficulty/HBoxContainer"]
+layout_mode = 2
+theme_override_styles/focus = SubResource("StyleBoxFlat_peauj")
+text = "  HARD  "
+
+[node name="HSeparator2" type="HSeparator" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="Spacer" type="Label" parent="Panel/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "  BACK  "
+
+[node name="ConfirmButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "  CONFIRM  "
+
+[node name="HSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+theme = ExtResource("1_b6hkj")

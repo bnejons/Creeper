@@ -2,7 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="1_y1ak1"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2p2ey"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y1ak1"]
 bg_color = Color(0.4509804, 0.5372549, 0.93333334, 0.54509807)
 border_width_left = 4
 border_color = Color(0.22745098, 0.2784314, 0.85882354, 1)
@@ -58,7 +58,7 @@ default_font = ExtResource("1_y1ak1")
 Button/colors/font_color = Color(0.9490196, 0.9490196, 0.9490196, 1)
 Button/colors/font_hover_color = Color(0.101960786, 0.6117647, 0.8627451, 1)
 Button/font_sizes/font_size = 20
-Button/styles/focus = SubResource("StyleBoxFlat_2p2ey")
+Button/styles/focus = SubResource("StyleBoxFlat_y1ak1")
 Button/styles/hover = SubResource("StyleBoxFlat_n2fkb")
 Button/styles/normal = SubResource("StyleBoxFlat_4tljy")
 Button/styles/pressed = SubResource("StyleBoxFlat_tlpnx")
