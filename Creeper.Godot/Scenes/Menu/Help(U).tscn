@@ -202,7 +202,7 @@ The pins are placed in the holes as shown in the set-up diagram.
 They may only move to other holes. They are used:
   a. To capture an unclaimed tile.
   b. To capture an opponent's pin.
-  c. To recapture an already tile owned by your opponent.
+  c. To recapture a tile already owned by your opponent.
 The player trying to connect the green bases uses the green pins and the green tiles. And vice versa.
 "
 autowrap_mode = 3
