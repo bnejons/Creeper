@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3 uid="uid://chgv0rkoregov"]
+[gd_scene load_steps=6 format=3 uid="uid://dd50ievaaayxc"]
 
-[ext_resource type="Theme" uid="uid://c4d84tyga2tj6" path="res://Assets/Menus/Popups.tres" id="1_73keb"]
+[ext_resource type="Theme" path="res://Assets/Menus/Popups.tres" id="1_73keb"]
+[ext_resource type="Script" uid="uid://d3m8kcfnyxjqw" path="res://Scripts/Game-UI/GameOver.cs" id="2_5krgf"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="2_sibrh"]
+[ext_resource type="AudioStream" uid="uid://dmkux75x1e6ld" path="res://Assets/Music/Creeper-Win_Condition-audio.mp3" id="4_ten0b"]
+[ext_resource type="AudioStream" uid="uid://cgsxnbadkqjy1" path="res://Assets/Music/Creeper-Lose_Condition-audio.mp3" id="5_3oaae"]
 
 [node name="GameOver" type="VBoxContainer"]
 anchors_preset = 15
@@ -11,6 +14,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_73keb")
 alignment = 1
+script = ExtResource("2_5krgf")
 
 [node name="HSeparator2" type="HSeparator" parent="."]
 custom_minimum_size = Vector2(0, 4)
@@ -32,6 +36,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="WinnerLabel" type="Label" parent="Panel/VBoxContainer"]
+unique_name_in_owner = true
 layout_mode = 2
 theme = ExtResource("1_73keb")
 theme_override_font_sizes/font_size = 42
@@ -86,3 +91,13 @@ layout_mode = 2
 [node name="HSeparator" type="HSeparator" parent="."]
 layout_mode = 2
 theme = ExtResource("1_73keb")
+
+[node name="WinAudio" type="AudioStreamPlayer2D" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("4_ten0b")
+bus = &"Music"
+
+[node name="LoseAudio" type="AudioStreamPlayer2D" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("5_3oaae")
+bus = &"Music"
