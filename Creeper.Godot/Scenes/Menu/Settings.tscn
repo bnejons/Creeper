@@ -1,0 +1,376 @@
+[gd_scene load_steps=13 format=3 uid="uid://cqu7432wm8mc4"]
+
+[ext_resource type="Script" path="res://Scripts/Menu/Settings.cs" id="1_bhyuu"]
+[ext_resource type="Texture2D" uid="uid://deispcs30uopk" path="res://Assets/Menus/Small Back(1).png" id="2_lnv33"]
+[ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="3_lnv33"]
+[ext_resource type="Texture2D" path="res://Assets/Screenshot 2026-04-12 162316.png" id="4_7rr2e"]
+[ext_resource type="PackedScene" uid="uid://b2jes3bbx2ehs" path="res://VolumeSlider.tscn" id="4_ng16n"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="5_f2des"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_ng16n"]
+font = ExtResource("3_lnv33")
+font_size = 61
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_f2des"]
+texture = ExtResource("4_7rr2e")
+expand_margin_top = 69.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_f2des"]
+font = ExtResource("3_lnv33")
+font_size = 26
+
+[sub_resource type="LabelSettings" id="LabelSettings_os8bt"]
+font = ExtResource("3_lnv33")
+font_size = 20
+
+[sub_resource type="LabelSettings" id="LabelSettings_7rr2e"]
+font = ExtResource("3_lnv33")
+font_size = 28
+
+[sub_resource type="LabelSettings" id="LabelSettings_dps5m"]
+font = ExtResource("3_lnv33")
+font_size = 18
+
+[node name="SettingsMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bhyuu")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -1328.0
+offset_top = -888.0
+offset_right = 1360.0
+offset_bottom = 624.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_lnv33")
+flip_v = true
+metadata/_edit_lock_ = true
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -144.0
+offset_top = 8.0
+offset_right = 133.0
+offset_bottom = 82.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 42
+text = "SETTINGS"
+label_settings = SubResource("LabelSettings_ng16n")
+horizontal_alignment = 1
+
+[node name="Hex1" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_top = -180.0
+offset_right = 384.0
+offset_bottom = 204.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_lock_ = true
+
+[node name="Hex2" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.31944445
+anchor_top = -0.06481481
+anchor_right = 0.31944445
+anchor_bottom = -0.06481481
+offset_left = 16.0
+offset_top = -138.0
+offset_right = 400.00012
+offset_bottom = 245.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex 3" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.6527778
+anchor_top = -0.06481481
+anchor_right = 0.6527778
+anchor_bottom = -0.06481481
+offset_left = 16.0
+offset_top = -138.0
+offset_right = 400.00012
+offset_bottom = 245.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex4" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.18055555
+anchor_top = 0.47839507
+anchor_right = -0.18055555
+anchor_bottom = 0.47839507
+offset_left = 16.0
+offset_top = -138.0
+offset_right = 400.00012
+offset_bottom = 245.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex5" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15277778
+anchor_top = 0.4691358
+anchor_right = 0.15277778
+anchor_bottom = 0.4691358
+offset_left = 16.0
+offset_top = -132.0
+offset_right = 400.0
+offset_bottom = 252.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex6" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.6614583
+anchor_top = -0.021604938
+anchor_right = 0.6614583
+anchor_bottom = -0.021604843
+offset_left = -186.0
+offset_top = 186.0
+offset_right = 198.00012
+offset_bottom = 569.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex7" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.9947917
+anchor_top = -0.021604938
+anchor_right = 0.9947917
+anchor_bottom = -0.021604843
+offset_left = -186.0
+offset_top = 186.0
+offset_right = 198.00012
+offset_bottom = 569.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex8" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.16145833
+anchor_top = 0.52160496
+anchor_right = 0.16145833
+anchor_bottom = 0.521605
+offset_left = -186.0
+offset_top = 186.0
+offset_right = 198.00012
+offset_bottom = 569.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex9" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.49479166
+anchor_top = 0.52160496
+anchor_right = 0.49479166
+anchor_bottom = 0.521605
+offset_left = -186.0
+offset_top = 186.0
+offset_right = 198.00012
+offset_bottom = 569.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="Hex10" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.828125
+anchor_top = 0.52160496
+anchor_right = 0.828125
+anchor_bottom = 0.521605
+offset_left = -186.0
+offset_top = 186.0
+offset_right = 198.00012
+offset_bottom = 569.99994
+theme_override_styles/panel = SubResource("StyleBoxTexture_f2des")
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="DisplayVBox" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 696.0
+offset_top = 208.0
+offset_right = 842.0
+offset_bottom = 278.0
+pivot_offset = Vector2(73, 35)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+size_flags_stretch_ratio = 9.26
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="DisplayHeader" type="Label" parent="DisplayVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "DISPLAY"
+label_settings = SubResource("LabelSettings_f2des")
+horizontal_alignment = 1
+
+[node name="DisplayRow" type="HBoxContainer" parent="DisplayVBox"]
+layout_mode = 2
+
+[node name="FullscreenLabel" type="Label" parent="DisplayVBox/DisplayRow"]
+layout_mode = 2
+text = "Fullscreen"
+label_settings = SubResource("LabelSettings_os8bt")
+
+[node name="FullScreenToggle" type="CheckButton" parent="DisplayVBox/DisplayRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SoundVBox" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 208.0
+offset_right = 520.0
+offset_bottom = 415.0
+size_flags_vertical = 0
+
+[node name="SoundSettingLabel" type="Label" parent="SoundVBox"]
+layout_mode = 2
+text = "Sound"
+label_settings = SubResource("LabelSettings_7rr2e")
+horizontal_alignment = 1
+
+[node name="VolumeLabelHBox" type="VBoxContainer" parent="SoundVBox"]
+layout_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="SoundVBox/VolumeLabelHBox"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MasterLabel" type="Label" parent="SoundVBox/VolumeLabelHBox"]
+layout_mode = 2
+text = "Master Volume"
+label_settings = SubResource("LabelSettings_dps5m")
+
+[node name="MasterSlider" parent="SoundVBox/VolumeLabelHBox" instance=ExtResource("4_ng16n")]
+layout_mode = 2
+size_flags_horizontal = 3
+BusName = "Master"
+
+[node name="HSeparator" type="HSeparator" parent="SoundVBox/VolumeLabelHBox"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MusicLabel" type="Label" parent="SoundVBox/VolumeLabelHBox"]
+layout_mode = 2
+text = "Music Volume"
+label_settings = SubResource("LabelSettings_dps5m")
+
+[node name="MusicSlider" parent="SoundVBox/VolumeLabelHBox" instance=ExtResource("4_ng16n")]
+layout_mode = 2
+size_flags_horizontal = 3
+BusName = "Music"
+
+[node name="HSeparator3" type="HSeparator" parent="SoundVBox/VolumeLabelHBox"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SfxLabel" type="Label" parent="SoundVBox/VolumeLabelHBox"]
+layout_mode = 2
+text = "Effects Volume"
+label_settings = SubResource("LabelSettings_dps5m")
+
+[node name="SfxSlider" parent="SoundVBox/VolumeLabelHBox" instance=ExtResource("4_ng16n")]
+layout_mode = 2
+BusName = "Sfx"
+
+[node name="HSeparator4" type="HSeparator" parent="SoundVBox/VolumeLabelHBox"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HintVBox" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 672.0
+offset_top = 309.0
+offset_right = 864.0
+offset_bottom = 404.0
+
+[node name="HintLabel" type="Label" parent="HintVBox"]
+layout_mode = 2
+size_flags_vertical = 1
+text = "Hint"
+label_settings = SubResource("LabelSettings_f2des")
+horizontal_alignment = 1
+
+[node name="HintToggleRow" type="HFlowContainer" parent="HintVBox"]
+layout_mode = 2
+tooltip_text = "Enables a hint button in single player and two player modes"
+alignment = 1
+
+[node name="HintToggleLabel" type="Label" parent="HintVBox/HintToggleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "Hint"
+label_settings = SubResource("LabelSettings_os8bt")
+
+[node name="HintToggle" type="CheckButton" parent="HintVBox/HintToggleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HintVBox"]
+layout_mode = 2
+tooltip_text = "The delay between the start of the turn and when the Hint button becomes visible"
+alignment = 1
+
+[node name="Label" type="Label" parent="HintVBox/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Delay"
+
+[node name="HintSpinBox" type="SpinBox" parent="HintVBox/HBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 4.0
+value = 4.0
+suffix = "sec"
+
+[node name="BackButton" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 0
+offset_left = 448.0
+offset_top = 524.0
+offset_right = 708.0
+offset_bottom = 572.0
+theme = ExtResource("5_f2des")
+theme_type_variation = &"FlatButton"
+theme_override_fonts/font = ExtResource("3_lnv33")
+theme_override_font_sizes/font_size = 20
+text = "BACK"
