@@ -338,7 +338,7 @@ offset_right = 200.0
 offset_bottom = 26.0
 text = " Hint Delay (Seconds)"
 
-[node name="CheckButton" type="SpinBox" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/HintTimer"]
+[node name="SpinBox" type="SpinBox" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/HintTimer"]
 layout_mode = 0
 offset_left = 204.0
 offset_right = 284.3125

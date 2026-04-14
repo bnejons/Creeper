@@ -120,11 +120,12 @@ public partial class GameBoard : Node2D
 
 	private CancellationTokenSource _cts;
 
+	private GameData gameData;
 	public override void _Ready()
 	{
 		MusicPlayer.PlayGameMusic();
 
-		var gameData = GetNode<GameData>("/root/GameData");
+		gameData = GetNode<GameData>("/root/GameData");
 		if (gameData.SavedGame != null)
 		{
 			_game = gameData.SavedGame;
@@ -242,6 +243,8 @@ public partial class GameBoard : Node2D
 
 		HintTimer = GetNode<Godot.Timer>("Timer");
 
+		HintTimer.WaitTime = gameData.HintDelay;
+
 		PregeneratedMove();
 		HintTimer.Start();
 		Hint.Visible = false;
@@ -286,6 +289,21 @@ public partial class GameBoard : Node2D
 	{
 		_settingsPopup.Visible = false;
 		_helpPopup.Visible = false;
+
+		HintTimer.WaitTime = gameData.HintDelay;
+        if (!Hint.Visible && gameData.HintEnabled)
+        {
+            PregeneratedMove();
+            HintTimer.Start();
+        }
+
+
+        if (Hint.Visible && !gameData.HintEnabled)
+        {
+            Hint.Visible = false;
+        }
+
+
 		TogglePause();
 	}
 
@@ -1169,7 +1187,7 @@ public partial class GameBoard : Node2D
 		bool showHud = !_isPaused;
 		if (_pauseButton != null) _pauseButton.Visible = showHud;
 		if (UndoButton != null) UndoButton.Visible = showHud;
-		if (Hint != null) Hint.Visible = showHud && _hintToHole >= 0;
+		if (Hint != null) Hint.Visible = showHud && _hintToHole >= 0 && gameData.HintEnabled;
 	}
 
 	public virtual void ShowGameOverMenu()
@@ -1200,6 +1218,8 @@ public partial class GameBoard : Node2D
 
 	private void HintMove()
 	{
+		if (!gameData.HintEnabled) { return; }
+
 		if (_hintToHole >= 0)
 		{
 			ClearHintHighlight();
@@ -1219,6 +1239,9 @@ public partial class GameBoard : Node2D
 
 	public async void PregeneratedMove()
 	{
+		if (!gameData.HintEnabled) { return; }
+
+
 		_cts?.Cancel();
 		_cts = new CancellationTokenSource();
 
@@ -1234,6 +1257,8 @@ public partial class GameBoard : Node2D
 
 	public async void ShowHint()
 	{
+		if (!gameData.HintEnabled) { return; }
+
 		if (_game.State.Phase == Phase.GameOver)
 			return;
 
