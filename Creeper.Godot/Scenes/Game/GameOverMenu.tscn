@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3 uid="uid://blm360u3k5jb8"]
+
+[ext_resource type="PackedScene" uid="uid://dd50ievaaayxc" path="res://Scenes/Game/GameOver(U).tscn" id="1_u0cna"]
+
+[node name="GameOverMenu" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameOver" parent="." instance=ExtResource("1_u0cna")]
+layout_mode = 1
+metadata/_edit_use_anchors_ = true

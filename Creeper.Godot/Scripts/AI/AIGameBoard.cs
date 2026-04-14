@@ -93,7 +93,10 @@ public partial class AIGameBoard : GameBoard
 		if (_game.State.WinnerPlayer.HasValue)
 		{
 			var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
+			var gameData = GetNode<GameData>("/root/GameData");
 			label.Text = _game.State.WinnerPlayer.Value == _userPlayer ? "YOU WIN!" : "YOU LOSE";
+			gameData.win = _game.State.WinnerPlayer.Value == _userPlayer;
+
 		}
 	}
 

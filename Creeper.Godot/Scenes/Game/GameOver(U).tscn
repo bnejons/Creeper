@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://dd50ievaaayxc"]
 
-[ext_resource type="Theme" path="res://Assets/Menus/Popups.tres" id="1_73keb"]
+[ext_resource type="Theme" uid="uid://cotkwd0jdhgab" path="res://Assets/Menus/Popups.tres" id="1_73keb"]
 [ext_resource type="Script" uid="uid://d3m8kcfnyxjqw" path="res://Scripts/Game-UI/GameOver.cs" id="2_5krgf"]
 [ext_resource type="FontFile" uid="uid://dtfmlp6u628hj" path="res://Assets/BAKSHEESHBoldItalic.ttf" id="2_sibrh"]
 [ext_resource type="AudioStream" uid="uid://dmkux75x1e6ld" path="res://Assets/Music/Creeper-Win_Condition-audio.mp3" id="4_ten0b"]

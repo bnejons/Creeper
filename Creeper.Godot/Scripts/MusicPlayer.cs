@@ -5,18 +5,30 @@ using System.Collections.Generic;
 public partial class MusicPlayer : Node
 {
 
-	public static AudioStreamPlayer BGMusic;
+	public static AudioStreamPlayer MMMusic;
+	public static AudioStreamPlayer GMusic;
 
 	public override void _Ready()
 	{
-		BGMusic = GetNode<AudioStreamPlayer>("BGMusic");
+		MMMusic = GetNode<AudioStreamPlayer>("MainMenuMusic");
+		GMusic = GetNode<AudioStreamPlayer>("GameMusic");
 	}
 
-	public static void PlayMusic()
+	public static void PlayGameMusic()
 	{
-		if(!BGMusic.Playing)
+		if(!GMusic.Playing)
 		{
-			BGMusic.Play();
+			MMMusic.Stop();
+			GMusic.Play();
+		}
+	}
+
+	public static void PlayMainMenuMusic()
+	{
+		if(!MMMusic.Playing)
+		{
+			GMusic.Stop();
+			MMMusic.Play();
 		}
 	}
 	
