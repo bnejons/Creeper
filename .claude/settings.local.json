@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -n \"TurnTimer\\\\|^$\" \"c:/Users/benow/OneDrive/Documents/Creeper/Creeper.Godot/Scenes/Game/GameBoard.tscn\")"
+      "Bash(grep -n \"TurnTimer\\\\|^$\" \"c:/Users/benow/OneDrive/Documents/Creeper/Creeper.Godot/Scenes/Game/GameBoard.tscn\")",
+      "Bash(python3 -)",
+      "Bash(python3 -c ':*)"
     ]
   }
 }

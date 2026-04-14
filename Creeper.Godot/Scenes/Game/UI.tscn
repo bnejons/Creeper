@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://cuscphbwfi7rx"]
 
 [ext_resource type="PackedScene" uid="uid://bv08ghu3ruy4f" path="res://Scenes/Game/Pause(U).tscn" id="5_6ij5o"]
-[ext_resource type="PackedScene" uid="uid://chgv0rkoregov" path="res://Scenes/Game/GameOver(U).tscn" id="6_bx6w5"]
+[ext_resource type="PackedScene" uid="uid://dd50ievaaayxc" path="res://Scenes/Game/GameOver(U).tscn" id="6_bx6w5"]
 [ext_resource type="PackedScene" uid="uid://cpby7qbtl0pgs" path="res://Scenes/Game/SettingsPopup(U).tscn" id="7_ougl5"]
 [ext_resource type="PackedScene" uid="uid://bs876sxb2krfy" path="res://Scenes/Game/HelpPopup(U).tscn" id="8_m5nne"]
 

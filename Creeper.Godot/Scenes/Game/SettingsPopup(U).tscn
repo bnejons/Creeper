@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3 uid="uid://cpby7qbtl0pgs"]
 
-[ext_resource type="Theme" uid="uid://d0dfm5pn1nlq5" path="res://Assets/Menus/UI.tres" id="1_fdhtm"]
+[ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="1_fdhtm"]
 [ext_resource type="Script" uid="uid://bd4y6acclfabh" path="res://Scripts/Menu/SettingsPanel.cs" id="2_u2eil"]
 [ext_resource type="PackedScene" uid="uid://b2jes3bbx2ehs" path="res://VolumeSlider.tscn" id="3_utlml"]
 
