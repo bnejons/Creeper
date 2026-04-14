@@ -1,18 +1,22 @@
-[gd_scene load_steps=7 format=3 uid="uid://bs876sxb2krfy"]
+[gd_scene load_steps=11 format=3 uid="uid://bs876sxb2krfy"]
 
-[ext_resource type="Theme" uid="uid://d0dfm5pn1nlq5" path="res://Assets/Menus/UI.tres" id="1_h2wiy"]
+[ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="1_h2wiy"]
 [ext_resource type="Script" uid="uid://cku6myd1ol13h" path="res://Scripts/Menu/HelpPanel.cs" id="2_84vo3"]
-[ext_resource type="Texture2D" uid="uid://bhci0y75ll1jk" path="res://Assets/Menus/HelpMenu/help7.png" id="3_fba4j"]
+[ext_resource type="Texture2D" uid="uid://cvkp78718erus" path="res://Assets/Menus/HelpMenu/WinningGame.png" id="3_to7yr"]
+[ext_resource type="Texture2D" uid="uid://cdos7nnm0wxo0" path="res://Assets/Menus/HelpMenu/SetupDiagram.png" id="4_c0sr1"]
+[ext_resource type="VideoStream" uid="uid://b0710f82mdsj7" path="res://Assets/Menus/HelpMenu/Move1.ogv" id="5_dggpp"]
+[ext_resource type="VideoStream" uid="uid://ci3k01amiq0dr" path="res://Assets/Menus/HelpMenu/Move2.ogv" id="6_3b223"]
+[ext_resource type="VideoStream" uid="uid://blvnk1comnoeh" path="res://Assets/Menus/HelpMenu/Move3.ogv" id="7_u408w"]
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_spavf"]
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_7a6xr"]
 color = Color(0, 0, 0, 0)
 thickness = 8
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_ypy64"]
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_am8m6"]
 color = Color(0.22745098, 0.2784314, 0.85882354, 1)
 thickness = 2
 
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_d1kn3"]
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_q6ktu"]
 color = Color(0, 0, 0, 0)
 thickness = 14
 
@@ -68,7 +72,7 @@ theme_override_constants/separation = 4
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_spavf")
+theme_override_styles/separator = SubResource("StyleBoxLine_7a6xr")
 
 [node name="GoalButton" type="Button" parent="Panel/VBoxContainer/HBoxContainer/Buttons"]
 custom_minimum_size = Vector2(125, 0)
@@ -134,11 +138,11 @@ text = "  Aim of the Game"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+theme_override_styles/separator = SubResource("StyleBoxLine_am8m6")
 
 [node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+theme_override_styles/separator = SubResource("StyleBoxLine_q6ktu")
 
 [node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
 custom_minimum_size = Vector2(0, 60)
@@ -148,11 +152,12 @@ text = "To form an unbroken path of tiles that form a line between your two home
 autowrap_mode = 3
 
 [node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GoalPanel/GoalPanel"]
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(800, 500)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+texture = ExtResource("3_to7yr")
+expand_mode = 2
 
 [node name="PiecesPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
 visible = false
@@ -171,28 +176,29 @@ text = "  Game Pieces"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+theme_override_styles/separator = SubResource("StyleBoxLine_am8m6")
 
 [node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+theme_override_styles/separator = SubResource("StyleBoxLine_q6ktu")
 
 [node name="Tiles" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 text = "1. Tiles: 
-The  board is made up of tiles that can be captured to form your path from corner to corner. 
-Once a tile is captured, it never moves position. However, it may be recaptured by your opponent.
-There are no discs on the board at the start of the game.
+The  board is made up of tiles that can be claimed to form your path from corner to corner. 
+Once a tile is claimed, it never moves position. However, it may be captured by your opponent.
+There are no claimed tiles at the start of the game.
 "
 autowrap_mode = 3
 
-[node name="Tiles2" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
-custom_minimum_size = Vector2(500, 0)
+[node name="SettupDiagram" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
+custom_minimum_size = Vector2(800, 500)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+texture = ExtResource("4_c0sr1")
+expand_mode = 2
 
 [node name="Pins" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
 custom_minimum_size = Vector2(0, 60)
@@ -200,19 +206,12 @@ layout_mode = 2
 text = "1. Pins: 
 The pins are placed in the holes as shown in the set-up diagram.
 They may only move to other holes. They are used:
-  a. To capture an unclaimed tile.
+  a. To claim an unclaimed tile.
   b. To capture an opponent's pin.
-  c. To recapture an already tile owned by your opponent.
+  c. To capture a tile already owned by your opponent.
 The player trying to connect the green bases uses the green pins and the green tiles. And vice versa.
 "
 autowrap_mode = 3
-
-[node name="SettupDiagram" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/PiecesPanel/PiecesPanel"]
-custom_minimum_size = Vector2(500, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
 
 [node name="MovesPanel" type="ScrollContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
 visible = false
@@ -230,11 +229,11 @@ text = "  Legal Moves"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+theme_override_styles/separator = SubResource("StyleBoxLine_am8m6")
 
 [node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+theme_override_styles/separator = SubResource("StyleBoxLine_q6ktu")
 
 [node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 custom_minimum_size = Vector2(0, 30)
@@ -254,12 +253,13 @@ text = "1. Jumping diagonally
 over an tile to an 
 empty hole."
 
-[node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/1"]
+[node name="Move1" type="VideoStreamPlayer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/1"]
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+stream = ExtResource("5_dggpp")
+autoplay = true
 
 [node name="Text2" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 custom_minimum_size = Vector2(0, 30)
@@ -284,12 +284,13 @@ hole, along any
 horizontal or vertical 
 line."
 
-[node name="Image2" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/2"]
+[node name="Move2" type="VideoStreamPlayer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/2"]
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+stream = ExtResource("6_3b223")
+autoplay = true
 
 [node name="Text3" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 custom_minimum_size = Vector2(0, 30)
@@ -312,12 +313,13 @@ jumping over it, so
 long as the hole 
 beyond is empty."
 
-[node name="Image3" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/3"]
+[node name="Move3" type="VideoStreamPlayer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel/3"]
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+stream = ExtResource("7_u408w")
+autoplay = true
 
 [node name="Text4" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/MovesPanel/MovesPanel"]
 custom_minimum_size = Vector2(0, 30)
@@ -345,11 +347,11 @@ text = "  How to Win"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+theme_override_styles/separator = SubResource("StyleBoxLine_am8m6")
 
 [node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+theme_override_styles/separator = SubResource("StyleBoxLine_q6ktu")
 
 [node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
 custom_minimum_size = Vector2(0, 60)
@@ -358,11 +360,12 @@ text = "A player must have an unbroken chain of claimed tiles, linking their two
 autowrap_mode = 3
 
 [node name="Image" type="TextureRect" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/WinningPanel/WinningPanel"]
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(800, 500)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-texture = ExtResource("3_fba4j")
+texture = ExtResource("3_to7yr")
+expand_mode = 2
 
 [node name="DrawsPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
 visible = false
@@ -377,11 +380,11 @@ text = "  Draws"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_ypy64")
+theme_override_styles/separator = SubResource("StyleBoxLine_am8m6")
 
 [node name="Spacer" type="HSeparator" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
 layout_mode = 2
-theme_override_styles/separator = SubResource("StyleBoxLine_d1kn3")
+theme_override_styles/separator = SubResource("StyleBoxLine_q6ktu")
 
 [node name="Text" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DrawsPanel"]
 custom_minimum_size = Vector2(0, 60)

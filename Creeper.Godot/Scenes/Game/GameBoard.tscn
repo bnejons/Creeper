@@ -350,6 +350,7 @@ icon = ExtResource("34_gjyfa")
 [node name="UI" parent="." instance=ExtResource("10_2urhg")]
 
 [node name="Hint" type="Button" parent="."]
+visible = false
 offset_left = 1056.0
 offset_top = 16.0
 offset_right = 1129.0
