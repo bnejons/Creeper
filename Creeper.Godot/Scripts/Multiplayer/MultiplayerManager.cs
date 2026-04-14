@@ -133,32 +133,18 @@ public partial class MultiplayerManager : Node
 	}
 
 	// Create server 
-	public Error Hosting() {	// (out string ip) 
-
-		//======================== SERVER BROADCAST
-		// udp = new UdpClient(3110);
-        // remoteEP = new IPEndPoint(IPAddress.Any, 0);
-
-        // GD.Print("Listening for broadcast...");
-        // Task.Run(() => ListenLoop());
-		
-		// udp.Close(); // Attempt to clean up
-		// udp.Dispose(); // Attempt to clean up
-		//========================
+	public Error Hosting() {
 
 		var peer = new ENetMultiplayerPeer();
 		Error error = peer.CreateServer(Port, 1); // max num of connections = 1
 
 		if (error != Error.Ok) {
 			GD.Print(error);
-			//ip = ""; // No longer needed??
 			return error;
 		}
 
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("You are hosting");
-
-		// ip = GetIP(); // No longer needed??
 
 		return Error.Ok;
 	}
@@ -194,26 +180,7 @@ public partial class MultiplayerManager : Node
 	// Create client
 	public Error Joining(string HostIP) {
 
-		//======================== CLIENT BROADCAST
-		// udp = new UdpClient();
-        // udp.EnableBroadcast = true;
-
-        // byte[] data = Encoding.UTF8.GetBytes("Hello from client!");
-
-        // endPoint = new IPEndPoint(IPAddress.Broadcast, 3110);
-
-        // udp.Send(data, data.Length, endPoint);
-
-        // GD.Print("Broadcast sent.");
-
-        // Task.Run(() => Listen());
-		//========================
-
-		// udp.Close(); // Attempt to clean up?
-		// udp.Dispose(); // Attempt to clean up?
-
 		var peer = new ENetMultiplayerPeer();
-		//IPAddress = GetIP();
 		Error error = peer.CreateClient(HostIP, Port);
 
 		if (error != Error.Ok) {
@@ -224,48 +191,5 @@ public partial class MultiplayerManager : Node
 		Multiplayer.MultiplayerPeer = peer;
 		GD.Print("You are joining");
 		return Error.Ok;
-	}
-
-
-	// softkitchen 08/2024 https://forum.godotengine.org/t/how-to-get-local-ip-address/10399/3
-	// Unsure if this function is needed anymore, keeping it here anyway for now
-	public string GetIP()
-	{
-    	return IP.GetLocalAddresses().First(IsLocalIP);
-    	bool IsLocalIP(string ip)
-    	{
-        	if (!ip.Contains('.'))
-        	{
-            	return false;
-        	}
-
-        	var segments = Array.ConvertAll(ip.Split('.'), int.Parse);
-        
-	        // 10.0.0.0 to 10.255.255.255
-    	    if (segments[0] == 10)
-        	{
-            	return true;
-	        }
-
-    	    // 172.16.0.0 to 172.31.255.255
-        	if (segments[0] == 172 &&
-            	segments[1] >= 16 && segments[1] <= 31)
-        	{
-            	return true;
-        	}
-        
-	        // 192.168.0.0 to 192.168.255.255 
-    	    if (segments[0] == 192 && segments[1] == 168)
-        	{
-            	return true;
-        	}
-
-        	return false;
-    	}
-	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
 	}
 }
