@@ -29,6 +29,14 @@ public partial class HelpPanel : VBoxContainer
 		winningButton.Pressed += () => ShowPanel(winningPanel, all);
 		drawsButton.Pressed   += () => ShowPanel(drawsPanel,   all);
 
+		// Loop legal move videos
+		const string movesContent = Content + "MovesPanel/MovesPanel/";
+		foreach (var name in new[] { "1/Move1", "2/Move2", "3/Move3" })
+		{
+			var video = GetNode<VideoStreamPlayer>(movesContent + name);
+			video.Finished += video.Play;
+		}
+
 		// Start on the slide requested (or first tab by default)
 		var startPanel = StartSlide < all.Length ? all[StartSlide] : goalPanel;
 		StartSlide = 0;

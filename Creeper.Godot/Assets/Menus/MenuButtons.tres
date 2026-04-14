@@ -89,6 +89,7 @@ Button/constants/outline_size = 10
 Button/styles/disabled = SubResource("StyleBoxEmpty_1pago")
 Button/styles/focus = SubResource("StyleBoxEmpty_6txdg")
 Button/styles/hover = SubResource("StyleBoxEmpty_53cjh")
+Button/styles/normal = SubResource("StyleBoxEmpty_6txdg")
 Button/styles/pressed = SubResource("StyleBoxEmpty_7hq6j")
 MenuButton/colors/font_color = Color(0, 0.8745098, 0.8745098, 1)
 MenuButton/colors/font_disabled_color = Color(1, 1, 1, 0.3)

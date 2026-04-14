@@ -129,6 +129,12 @@ public partial class AIGameBoard : GameBoard
 		base._UnhandledInput(e);
 	}
 
+	protected override void TogglePause()
+	{
+		base.TogglePause();
+		if (UndoButton != null) UndoButton.Visible = false;
+	}
+
 	private async void MakeAIMove()
 	{
 		AILoadingLabel.Visible = true;

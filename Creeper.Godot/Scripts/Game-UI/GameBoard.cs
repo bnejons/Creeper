@@ -104,7 +104,7 @@ public partial class GameBoard : Node2D
 	protected virtual bool IsAITurn => false;
 
 	// Turn timer
-	private Label _turnTimerLabel;
+	public Label _turnTimerLabel;
 
 	private float _turnTimeLeft;
 	private bool _turnTimerRunning;
@@ -565,7 +565,7 @@ public partial class GameBoard : Node2D
 		}
 	}
 
-	private void ResetTurnTimer()
+	public void ResetTurnTimer()
 	{
 		var seconds = GetNode<GameData>("/root/GameData").TurnTimerSeconds;
 		_turnTimeLeft = seconds;
@@ -1154,7 +1154,7 @@ public partial class GameBoard : Node2D
 
 	protected void HighlightIllegal(int holeIndex) { }
 
-	protected void TogglePause()
+	protected virtual void TogglePause()
 	{
 		_isPaused = !_isPaused;
 

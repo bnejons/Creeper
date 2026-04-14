@@ -45,13 +45,15 @@ public partial class MultiplayerBoard : GameBoard
     private bool ThisPlayerReady = false; // Set to true if we select rematch
     private bool OtherPlayerReady = false; // Set to true if other player want's to rematch
 
-    private string USERNAME = "Pop"; //MultiplayerManager.Instance.USERNAME;
+    private string USERNAME = "bob";//MultiplayerManager.Instance.USERNAME;
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
     private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
     public override void _Ready()
     {
         GetTree().Paused = false; // Game resumes after a rematch
+		
+		MusicPlayer.PlayGameMusic();
 
         _game = new Game();
 
@@ -86,13 +88,14 @@ public partial class MultiplayerBoard : GameBoard
 
         //----------------------------UI----------------------------------//
 
-        var restartGameOver = GetNode<Button>(
-            "UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton"
-        );
-        var mainMenuGameOver = GetNode<Button>(
-            "UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton"
-        );
-
+        // var restartGameOver = GetNode<Button>(
+        //     "UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton"
+        // );
+        // var mainMenuGameOver = GetNode<Button>(
+        //     "UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton"
+        // );
+		var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
+		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
         //----------------------------------------------------------------//
 
         //-------------------MULTIPLAYER--------------------//
@@ -129,7 +132,13 @@ public partial class MultiplayerBoard : GameBoard
         UpdateUsernameUI();
 
         //--------------------------------------------------//
-    }
+		// Turn timer setup
+		var gd = GetNode<GameData>("/root/GameData");
+		_turnTimerLabel = GetNode<Label>("TurnTimer");
+		_turnTimerLabel.Visible = gd.TurnTimerEnabled;
+		if (gd.TurnTimerEnabled)
+			ResetTurnTimer();
+	}
 
 	///==========================USERNAMES====================================///
 
@@ -267,9 +276,11 @@ public partial class MultiplayerBoard : GameBoard
         // If this is a capture: shoot from source, wait for target to die, then run to destination.
 		// If not a capture: AnimateCaptureSequence returns immediately, then normal slide plays.
 		await AnimateCaptureSequence(fromHole, toHole);
+		if (!IsInstanceValid(this)) return;
 
 		// Animate the moved pin sliding to destination
 		await AnimateMove(fromHole, toHole);
+		if (!IsInstanceValid(this)) return;
 		PlayMoveAudio();
 
         // Clear selection
