@@ -19,6 +19,8 @@ public partial class GameData : Node
     public int AnimationSpeed = 1; // 0 = Off, 1 = Normal, 2 = Fast
     public bool isFullScreen = true;
     public bool win = false;
+    public bool HintEnabled = true;
+    public int HintDelay = 10;
 
     // Multiplayer
     public string UserName = "";

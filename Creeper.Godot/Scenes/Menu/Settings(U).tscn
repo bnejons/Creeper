@@ -108,7 +108,6 @@ theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
 [node name="DisplayPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
-visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 1
@@ -235,6 +234,7 @@ theme_override_font_sizes/font_size = 20
 text = " 100%"
 
 [node name="GameplayPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 1
@@ -325,9 +325,9 @@ text = " Hints"
 
 [node name="CheckButton" type="CheckButton" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/Hint"]
 layout_mode = 2
+button_pressed = true
 
 [node name="HintTimer" type="Control" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel"]
-visible = false
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/HintTimer"]
@@ -338,7 +338,7 @@ offset_right = 200.0
 offset_bottom = 26.0
 text = " Hint Delay (Seconds)"
 
-[node name="CheckButton" type="SpinBox" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/HintTimer"]
+[node name="SpinBox" type="SpinBox" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/HintTimer"]
 layout_mode = 0
 offset_left = 204.0
 offset_right = 284.3125
