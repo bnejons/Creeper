@@ -1,23 +1,45 @@
-[gd_scene load_steps=9 format=3 uid="uid://8mbrdlxcay1a"]
+[gd_scene load_steps=10 format=3 uid="uid://8mbrdlxcay1a"]
 
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="1_4385f"]
+[ext_resource type="VideoStream" path="res://Assets/Board/GameBoardBackground.ogv" id="1_fxlm8"]
 [ext_resource type="Script" uid="uid://doy1fvfcn43ct" path="res://Scripts/Multiplayer/MultiplayerBoard.cs" id="2_pgm7p"]
 [ext_resource type="Script" uid="uid://l7g6bgqa2pqb" path="res://Scenes/Multiplayer/WhosTurnLabel.cs" id="4_4385f"]
+[ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="4_ot3q4"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4385f"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ot3q4"]
-bg_color = Color(0.105882354, 0.1882353, 0.27450982, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fxlm8"]
 bg_color = Color(0.09620472, 0.09620475, 0.09620469, 1)
 
 [node name="MultiplayerBoard" type="Node2D"]
 
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1111.0
+offset_bottom = 606.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
+mouse_filter = 2
+stream = ExtResource("1_fxlm8")
+autoplay = true
+expand = true
+
 [node name="Background" type="TextureRect" parent="."]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -108,7 +130,9 @@ offset_left = 997.0
 offset_top = 1.0
 offset_right = 1152.0
 offset_bottom = 45.0
-theme_override_styles/normal = SubResource("StyleBoxFlat_ot3q4")
+theme = ExtResource("4_ot3q4")
+theme_type_variation = &"FlatButton"
+theme_override_font_sizes/font_size = 25
 text = "EXIT MATCH"
 
 [node name="WhosTurnLabel" type="Label" parent="."]
