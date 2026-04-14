@@ -1154,7 +1154,7 @@ public partial class GameBoard : Node2D
 
 	protected void HighlightIllegal(int holeIndex) { }
 
-	protected void TogglePause()
+	protected virtual void TogglePause()
 	{
 		_isPaused = !_isPaused;
 

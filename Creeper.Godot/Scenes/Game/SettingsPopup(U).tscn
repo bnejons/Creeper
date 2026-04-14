@@ -135,6 +135,7 @@ text = "  Fullscreen"
 
 [node name="CheckButton" type="CheckButton" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DisplayPanel/Fullscreen"]
 layout_mode = 2
+button_pressed = true
 
 [node name="TextSize" type="HBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins/DisplayPanel"]
 visible = false
