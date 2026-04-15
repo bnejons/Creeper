@@ -348,27 +348,5 @@ public partial class Connect : Node
             HostList.AddItem(hostLink, null, true);
         }
     }
-
-
-    // private void OnCancelPressed() // is no one calling this??
-    // {
-    //     var Mult = MultiplayerManager.Instance;
-    //     Mult.CancelBroadcast(); // Both
-
-    //     buttonContainer.Visible = true; // Host
-
-    //     hostLoading.Visible = false; // Host
-
-    //     hostAds = new List<string>(); // Join
-    //     if (broadcastTimer != null)
-    //     {
-    //         broadcastTimer.Enabled = false; // Join
-    //     }
-
-    //     hostReady = false; // Both
-    //     clientReady = false; // Both
-    // }
-
-    // Called every frame. 'delta' is the elapsed time since the previous frame.
     
 }
