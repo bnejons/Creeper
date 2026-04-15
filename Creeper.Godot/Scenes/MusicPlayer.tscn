@@ -1,21 +1,27 @@
-[gd_scene load_steps=5 format=3 uid="uid://bmiqjsto7q8jq"]
+[gd_scene load_steps=8 format=3 uid="uid://bmiqjsto7q8jq"]
 
 [ext_resource type="Script" uid="uid://cdtuuvqdcr28m" path="res://Scripts/MusicPlayer.cs" id="1_kwwjb"]
 [ext_resource type="AudioStream" uid="uid://c7hrpn12sx8cp" path="res://Assets/Music/Creeper-audio.mp3" id="2_5b442"]
 [ext_resource type="AudioStream" uid="uid://divyc8xlawc55" path="res://Assets/Music/Halo.mp3" id="3_sd74s"]
+[ext_resource type="AudioStream" uid="uid://de1vt1eb5lr4y" path="res://Assets/Music/Brothers In Arms.mp3" id="4_gscs3"]
+[ext_resource type="AudioStream" uid="uid://d27xy2855hlus" path="res://Assets/Music/Overture.mp3" id="5_frlje"]
+
+[sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_mcmw5"]
+stream_count = 1
+stream_0 = ExtResource("3_sd74s")
 
 [sub_resource type="AudioStreamPlaylist" id="AudioStreamPlaylist_sd74s"]
-stream_count = 2
+stream_count = 3
 stream_0 = ExtResource("2_5b442")
-stream_1 = ExtResource("3_sd74s")
+stream_1 = ExtResource("4_gscs3")
+stream_2 = ExtResource("5_frlje")
 
 [node name="MusicPlayer" type="Node"]
 script = ExtResource("1_kwwjb")
 
 [node name="MainMenuMusic" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_sd74s")
+stream = SubResource("AudioStreamPlaylist_mcmw5")
 bus = &"Music"
-parameters/looping = false
 
 [node name="GameMusic" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamPlaylist_sd74s")

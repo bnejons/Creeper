@@ -11,6 +11,8 @@ public partial class GameOver : VBoxContainer
 	AudioStreamPlayer2D LoseAudioPlayer;
 
 	GameData gameData;
+
+	bool playedOnce = false;
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -25,7 +27,7 @@ public partial class GameOver : VBoxContainer
 
 	public void OnVisibilityChanged()
 	{
-		if (Visible) {
+		if (Visible && !playedOnce) {
 			if(gameData.win)
 			{
 				WinAudioPlayer.Play();
@@ -35,5 +37,6 @@ public partial class GameOver : VBoxContainer
 				LoseAudioPlayer.Play();
 			}
 		}
+		playedOnce = true;
 	}
 }

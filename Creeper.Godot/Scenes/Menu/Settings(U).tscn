@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://0w6ri6txe0kq"]
+[gd_scene load_steps=7 format=3 uid="uid://fbswfn6n8q3m"]
 
 [ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="1_spavf"]
 [ext_resource type="PackedScene" uid="uid://b2jes3bbx2ehs" path="res://VolumeSlider.tscn" id="2_qyng0"]
@@ -16,7 +16,7 @@ thickness = 2
 color = Color(0, 0, 0, 0)
 thickness = 14
 
-[node name="Settings" type="VBoxContainer"]
+[node name="Settings2" type="VBoxContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -108,6 +108,7 @@ theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
 [node name="DisplayPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 1
@@ -158,7 +159,6 @@ popup/item_2/text = "Large"
 popup/item_2/id = 2
 
 [node name="AudioPanel" type="VBoxContainer" parent="Panel/VBoxContainer/HBoxContainer/Content/Margins"]
-visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 1

@@ -88,16 +88,27 @@ public partial class AIGameBoard : GameBoard
 
 	public override void ShowGameOverMenu()
 	{
-		base.ShowGameOverMenu();
+		var menu = GetNode<Control>("UI/GameOverMenu");
+		var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
 
 		if (_game.State.WinnerPlayer.HasValue)
 		{
-			var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
 			var gameData = GetNode<GameData>("/root/GameData");
 			label.Text = _game.State.WinnerPlayer.Value == _userPlayer ? "YOU WIN!" : "YOU LOSE";
 			gameData.win = _game.State.WinnerPlayer.Value == _userPlayer;
 
 		}
+		else
+		{
+			label.Text = "Draw!";
+		}
+
+		_viewingBoardAfterGameOver = false;
+		_pauseMenu.Visible = false;
+		if (_pauseButton != null) _pauseButton.Visible = false;
+		menu.Visible = true;
+		GetTree().Paused = true;
+		_isPaused = true;
 	}
 
 	public override void _UnhandledInput(InputEvent e)
