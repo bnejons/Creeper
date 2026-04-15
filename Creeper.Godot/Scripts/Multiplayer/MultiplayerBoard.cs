@@ -45,7 +45,7 @@ public partial class MultiplayerBoard : GameBoard
     private bool ThisPlayerReady = false; // Set to true if we select rematch
     private bool OtherPlayerReady = false; // Set to true if other player want's to rematch
 
-    private string USERNAME = "bob";//MultiplayerManager.Instance.USERNAME;
+    private string USERNAME = MultiplayerManager.Instance.USERNAME;
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
     private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
@@ -59,6 +59,8 @@ public partial class MultiplayerBoard : GameBoard
 		tm.Visible = false;
 
 		MusicPlayer.PlayGameMusic();
+
+		gameData = GetNode<GameData>("/root/GameData");
 
         _game = new Game();
 
@@ -97,6 +99,21 @@ public partial class MultiplayerBoard : GameBoard
 		_pauseMenu = GetNode<Control>("UI/Pause");
 
 		_settingsPopup = GetNode<Control>("UI/SettingsPopup");
+
+		var _moveTimerCheck = GetNode<CheckButton>(
+			"UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/MoveTimer/CheckButton"
+		);
+		if (_moveTimerCheck != null)
+    		_moveTimerCheck.Disabled = true;
+			
+		var _hintCheck = GetNode<CheckButton>(
+			"UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/Hint/CheckButton"
+		);
+		if (_hintCheck != null) {
+			_hintCheck.ButtonPressed = false;
+			_hintCheck.Disabled = true;
+		}
+
 		_helpPopup = GetNode<Control>("UI/HelpPopup");
 
 		var resume = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/ResumeButton");
@@ -149,16 +166,30 @@ public partial class MultiplayerBoard : GameBoard
 		_pauseButton = GetNode<Button>("../MultPauseButton");
 		_pauseButton.Pressed += () =>
 		{
-			GD.Print("Testing beginning of lambda\n");
 			if (_viewingBoardAfterGameOver)
 				ShowGameOverMenu();
 			else
-				GD.Print("Testing before TogglePause Call\n");
 				TogglePause();
 		};
 
-		// var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
-		// var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
+		Hint = GetNode<Button>("Hint");
+
+		HintTimer = GetNode<Godot.Timer>("Timer");
+
+		HintTimer.WaitTime = gameData.HintDelay;
+
+		PregeneratedMove();
+		HintTimer.Start();
+		Hint.Visible = false;
+
+
+		// Turn timer setup
+		var gd = GetNode<GameData>("/root/GameData");
+		_turnTimerLabel = GetNode<Label>("TurnTimer");
+		_turnTimerLabel.Visible = gd.TurnTimerEnabled;
+		if (gd.TurnTimerEnabled)
+			ResetTurnTimer();
+
         //----------------------------------------------------------------//
 
         //-------------------MULTIPLAYER--------------------//
@@ -550,7 +581,7 @@ public partial class MultiplayerBoard : GameBoard
         }
     }
 
-    ///==========================OTHER====================================///
+    ///==========================PAUSING====================================///
 
 
 	public override void TogglePause()
@@ -568,6 +599,14 @@ public partial class MultiplayerBoard : GameBoard
 		bool showHud = !_isPaused;
 		if (_pauseButton != null) _pauseButton.Visible = showHud;
 		if (Hint != null) Hint.Visible = showHud && _hintToHole >= 0;
+	}
+
+	public virtual void OnResumePressed()
+	{
+		_settingsPopup.Visible = false;
+		_helpPopup.Visible = false;
+
+		TogglePause();
 	}
 
 	public override void _Process(double delta)

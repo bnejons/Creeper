@@ -75,7 +75,6 @@ public partial class Connect : Node
     bool hostReady = false;
     bool clientReady = false;
 
-    string IPAddress; // MIGHT REMOVE?
     List<string> hostAds = new List<string>();
     string username;
 
@@ -163,6 +162,9 @@ public partial class Connect : Node
 
     private void OnMainMenuPressed()
     {
+		if (hostLoading.Visible == true) {
+			HostCancel();
+		}
         GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
     }
 
@@ -232,7 +234,7 @@ public partial class Connect : Node
         clientReady = false;
     }
 
-    private void OnCancelPressed()
+    private void OnCancelPressed() // is no one calling this??
     {
         var Mult = MultiplayerManager.Instance;
         Mult.CancelBroadcast(); // Both
@@ -335,9 +337,8 @@ public partial class Connect : Node
             GD.Print($"New Host Found! Username: {Mult.USERNAME} IP Address: {Mult.IPA}\n");
 
             username = Mult.USERNAME;
-            IPAddress = Mult.IPA; // Remove
             hostAds.Add(Mult.IPA);
-            string hostLink = $"{Mult.USERNAME}, {IPAddress}";
+            string hostLink = $"{Mult.USERNAME}, {Mult.IPA}";
 
             HostList.AddItem(hostLink, null, true);
         }

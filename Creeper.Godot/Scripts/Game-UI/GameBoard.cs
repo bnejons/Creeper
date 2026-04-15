@@ -99,7 +99,7 @@ public partial class GameBoard : Node2D
 	protected Button Hint;
 	protected Button _pauseButton;
 
-	protected Godot.Timer HintTimer;
+	public Godot.Timer HintTimer;
 
 	protected virtual bool IsAITurn => false;
 
@@ -120,7 +120,7 @@ public partial class GameBoard : Node2D
 
 	protected CancellationTokenSource _cts;
 
-	private GameData gameData;
+	public GameData gameData;
 	public override void _Ready()
 	{
 		MusicPlayer.PlayGameMusic();
@@ -285,7 +285,7 @@ public partial class GameBoard : Node2D
 		GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
 	}
 
-	protected void OnResumePressed()
+	public virtual void OnResumePressed()
 	{
 		_settingsPopup.Visible = false;
 		_helpPopup.Visible = false;
