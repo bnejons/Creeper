@@ -31,6 +31,9 @@ public partial class MultiplayerBoard : GameBoard
     public Label notificationLabel;
 
     [Export]
+    public Label highNotificationLabel;
+
+    [Export]
     public Control notificationControl;
 
     [Export]
@@ -48,6 +51,8 @@ public partial class MultiplayerBoard : GameBoard
     private string USERNAME = MultiplayerManager.Instance.USERNAME;
     private const string MAIN_MENU_SCENE = "res://Scenes/Menu/MainMenu.tscn";
     private const string CONNECT_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
+
+    private Tween turnTween;
 
     public override void _Ready()
     {
@@ -100,8 +105,10 @@ public partial class MultiplayerBoard : GameBoard
 		var _moveTimerCheck = GetNode<CheckButton>(
 			"UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/MoveTimer/CheckButton"
 		);
-		if (_moveTimerCheck != null)
-    		_moveTimerCheck.Disabled = true;
+		if (_moveTimerCheck != null) {
+            _moveTimerCheck.ButtonPressed = false;
+        	_moveTimerCheck.Disabled = true;
+        }
 			
 		var _hintCheck = GetNode<CheckButton>(
 			"UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Content/Margins/GameplayPanel/Hint/CheckButton"
@@ -156,8 +163,11 @@ public partial class MultiplayerBoard : GameBoard
 			GetNode<Control>("UI/GameOverMenu").Visible = false;
 			_viewingBoardAfterGameOver = true;
 			if (_pauseButton != null) _pauseButton.Visible = true;
-			if (UndoButton != null) UndoButton.Visible = false;
-			if (Hint != null) Hint.Visible = false;
+
+            if (GetTree().Paused == true) {
+                GetTree().Paused = false;
+                _isPaused = false;
+            }
 		};
 
 		_pauseButton = GetNode<Button>("../MultPauseButton");
@@ -207,6 +217,9 @@ public partial class MultiplayerBoard : GameBoard
                 GD.Print("Your turn");
                 PlayTurnAnimation();
                 Rpc("SendUsernames", USERNAME);
+            }
+            else {
+                firstPlayer = false;
             }
         }
         else
@@ -415,20 +428,27 @@ public partial class MultiplayerBoard : GameBoard
     // ChatGPT also helped create this function to move a label across the screen
     public void PlayTurnAnimation()
     {
+
+        // Stop previous animation if it exists
+        if (turnTween != null && turnTween.IsRunning())
+        {
+            turnTween.Kill();
+        }
+
         // Reset starting position (off-screen left for example)
         turnLabel.Position = new Vector2(-300, Position.Y);
 
-        var tween = GetTree().CreateTween();
+        turnTween = GetTree().CreateTween();
 
         turnLabel.Modulate = new Color(1, 1, 1, 1);
 
         // Move across the screen
-        tween.TweenProperty(turnLabel, "position", new Vector2(300, turnLabel.Position.Y), 0.5f);
-        tween.TweenProperty(turnLabel, "position", new Vector2(325, turnLabel.Position.Y), 2.0f);
-        tween.TweenProperty(turnLabel, "position", new Vector2(950, turnLabel.Position.Y), 0.5f);
+        turnTween.TweenProperty(turnLabel, "position", new Vector2(300, turnLabel.Position.Y), 0.5f);
+        turnTween.TweenProperty(turnLabel, "position", new Vector2(325, turnLabel.Position.Y), 2.0f);
+        turnTween.TweenProperty(turnLabel, "position", new Vector2(950, turnLabel.Position.Y), 0.5f);
 
-        // Optional: fade out at the end
-        tween.TweenProperty(turnLabel, "modulate:a", 0.0f, 0.5f);
+        // Fade out at the end
+        turnTween.TweenProperty(turnLabel, "modulate:a", 0.0f, 0.5f);
     }
 
     ///=====================================================================///
@@ -480,6 +500,11 @@ public partial class MultiplayerBoard : GameBoard
         if (GetTree().Paused == true)
         {
             GetTree().Paused = false;
+        }
+
+        if (GetTree().Paused == true) {
+            GetTree().Paused = false;
+            _isPaused = false;
         }
         DisplayNotification($"{name} has disconnected");
     }
@@ -553,10 +578,6 @@ public partial class MultiplayerBoard : GameBoard
         // RPC call
         Rpc("ReadyForRematch");
 
-        // Remove from UI
-        var menu = GetNode<Control>("UI/GameOverMenu");
-        menu.Visible = false;
-
         // Confirm both players want to rematch
         if (OtherPlayerReady && ThisPlayerReady)
         {
@@ -566,7 +587,7 @@ public partial class MultiplayerBoard : GameBoard
         }
         else
         {
-            DisplayNotification("Waiting for Opponent to Ready Up");
+            highNotificationLabel.Visible = true;
         }
     }
 
@@ -580,6 +601,10 @@ public partial class MultiplayerBoard : GameBoard
             GetTree().Paused = false;
             firstGame = false;
             GetTree().ReloadCurrentScene();
+        }
+        else {
+            highNotificationLabel.Text = "Rematch Requested Received";
+            highNotificationLabel.Visible = true;
         }
     }
 

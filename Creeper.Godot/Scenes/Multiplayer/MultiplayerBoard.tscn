@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://8mbrdlxcay1a"]
+[gd_scene load_steps=13 format=3 uid="uid://8mbrdlxcay1a"]
 
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="1_4385f"]
@@ -8,6 +8,7 @@
 [ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="4_ot3q4"]
 [ext_resource type="Theme" uid="uid://dpj0camtk4x4g" path="res://Assets/Menus/MultiplayerButton.tres" id="5_fxlm8"]
 [ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="8_o4b5u"]
+[ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="9_ttqda"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]
 
@@ -54,7 +55,7 @@ texture = ExtResource("1_4385f")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer", "quitDialog", "turnLabel", "notificationLabel", "notificationControl", "notificationButton", "fullScreenControl", "MainMenuButton") instance=ExtResource("1_4nme5")]
+[node name="GameBoard" parent="." node_paths=PackedStringArray("SendButton", "Message", "Messages", "greenPlayer", "purplePlayer", "quitDialog", "turnLabel", "notificationLabel", "highNotificationLabel", "notificationControl", "notificationButton", "fullScreenControl", "MainMenuButton") instance=ExtResource("1_4nme5")]
 position = Vector2(-111, 29)
 script = ExtResource("2_pgm7p")
 SendButton = NodePath("../Send")
@@ -65,6 +66,7 @@ purplePlayer = NodePath("../PurpleName")
 quitDialog = NodePath("../ConfirmationDialog")
 turnLabel = NodePath("../WhosTurnLabel")
 notificationLabel = NodePath("../FullScreenControl/NotificationControl/NotificationLabel")
+highNotificationLabel = NodePath("../HighNotificationLabel")
 notificationControl = NodePath("../FullScreenControl/NotificationControl")
 notificationButton = NodePath("../FullScreenControl/NotificationControl/NotificationButton")
 fullScreenControl = NodePath("../FullScreenControl")
@@ -105,7 +107,7 @@ theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 1
 theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
-text = "test"
+text = "unknown"
 horizontal_alignment = 2
 
 [node name="PurpleName" type="RichTextLabel" parent="."]
@@ -118,7 +120,7 @@ theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 1
 theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
-text = "test"
+text = "unknown"
 
 [node name="ConfirmationDialog" type="ConfirmationDialog" parent="."]
 oversampling_override = 1.0
@@ -143,6 +145,7 @@ offset_left = -302.0
 offset_top = 145.0
 offset_right = 173.0
 offset_bottom = 215.0
+theme = ExtResource("9_ttqda")
 theme_override_font_sizes/font_size = 35
 text = "Your turn "
 script = ExtResource("4_4385f")
@@ -206,3 +209,12 @@ focus_mode = 0
 theme = ExtResource("4_ot3q4")
 theme_type_variation = &"FlatButton"
 icon = ExtResource("8_o4b5u")
+
+[node name="HighNotificationLabel" type="Label" parent="."]
+visible = false
+offset_left = 385.0
+offset_top = 1.0
+offset_right = 513.0
+offset_bottom = 65.0
+theme = ExtResource("9_ttqda")
+text = "Rematch Request Sent"
