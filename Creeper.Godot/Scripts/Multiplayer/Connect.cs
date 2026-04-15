@@ -134,6 +134,9 @@ public partial class Connect : Node
         }
     }
 
+	///==========================HOSTING====================================///
+
+    // Display or stop displaying Host Control
     private void ToggleHostControl(bool pressed)
     {
         joinControl.Visible = false;
@@ -143,7 +146,43 @@ public partial class Connect : Node
             HostList.Clear();
         }
     }
+    
+    // Become a host and start listening for clients
+    private void OnHostPressed()
+    {
+        // username = usernameLine.Text;
+        username = hostUsername.Text;
+        GetNode<GameData>("/root/GameData").UserName = username;
+        MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
+        MultiplayerManager.Instance.Hosting(); // Set me as host machine
+        UpdateHostUI();
+        hostReady = true;
+        GD.Print("Host is ready\n");
+    }
 
+    // Display the loading screen while host is listening for client
+    private void UpdateHostUI()
+    {
+        buttonContainer.Visible = false;
+        hostControl.Visible = false;
+        hostLoading.Visible = true;
+    }
+
+    // Stop being a listening host
+    private void HostCancel()
+    {
+        MultiplayerManager.Instance.CancelBroadcast();
+        GD.Print("Host broadcast Cancel");
+        buttonContainer.Visible = true;
+        hostLoading.Visible = false;
+        hostControl.Visible = true;
+        hostReady = false;
+        clientReady = false;
+    }
+
+	///==========================JOINING====================================///
+
+    // Display or stop displaying Join Control
     private void ToggleJoinControl(bool pressed)
     {
         hostControl.Visible = false;
@@ -160,26 +199,7 @@ public partial class Connect : Node
         }
     }
 
-    private void OnMainMenuPressed()
-    {
-		if (hostLoading.Visible == true) {
-			HostCancel();
-		}
-        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
-    }
-
-    private void OnHostPressed()
-    {
-        // username = usernameLine.Text;
-        username = hostUsername.Text;
-        GetNode<GameData>("/root/GameData").UserName = username;
-        MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
-        MultiplayerManager.Instance.Hosting(); // Set me as host machine
-        UpdateHostUI();
-        hostReady = true;
-        GD.Print("Host is ready\n");
-    }
-
+    // Become a client and start broadcasting
     private async void OnJoinPressed()
     {
         MultiplayerManager.Instance.ClientBroadcast();
@@ -197,13 +217,21 @@ public partial class Connect : Node
         GD.Print("Client is ready\n");
         UpdateClientUI();
     }
-
+    
+    // Resend a broadcast message
     private static void ResendBroadcast(Object source, System.Timers.ElapsedEventArgs e)
     {
         GD.Print("Resending Broadcast\n");
         MultiplayerManager.Instance.CheckForHosts(); // Sends another broadcast out -- will receive any new hosts
     }
 
+    // Updates client UI
+    private void UpdateClientUI()
+    {
+        listLabel.Text = "Select an available host to join";
+    }
+
+    // Selecting a host from the list of hosts addresses to join
     private void JoinHostButtonPressed()
     {
         if (hostAds.Count > 0 && HostList.IsAnythingSelected())
@@ -214,17 +242,16 @@ public partial class Connect : Node
         }
     }
 
-    private void HostCancel()
+    // Handle selecting a host from the list of hosts addresses, establishes connection
+    private void OnHostListPressed(long index)
     {
-        MultiplayerManager.Instance.CancelBroadcast();
-        GD.Print("Host broadcast Cancel");
-        buttonContainer.Visible = true;
-        hostLoading.Visible = false;
-        hostControl.Visible = true;
-        hostReady = false;
-        clientReady = false;
+        string hostIP = hostAds[(int)index];
+        GD.Print($"Attempting to join {hostIP}\n");
+        MultiplayerManager.Instance.SendToHost(hostIP);
+        MultiplayerManager.Instance.Joining(hostIP);
     }
 
+    // Stop being a broadcasting client
     private void JoinCancel()
     {
         MultiplayerManager.Instance.CancelBroadcast();
@@ -234,43 +261,27 @@ public partial class Connect : Node
         clientReady = false;
     }
 
-    private void OnCancelPressed() // is no one calling this??
-    {
-        var Mult = MultiplayerManager.Instance;
-        Mult.CancelBroadcast(); // Both
+	///==========================CONNECTIONS====================================///
 
-        buttonContainer.Visible = true; // Host
-
-        hostLoading.Visible = false; // Host
-
-        hostAds = new List<string>(); // Join
-        if (broadcastTimer != null)
-        {
-            broadcastTimer.Enabled = false; // Join
-        }
-
-        hostReady = false; // Both
-        clientReady = false; // Both
-    }
-
-    private void UpdateHostUI()
-    {
-        buttonContainer.Visible = false;
-        hostControl.Visible = false;
-        hostLoading.Visible = true;
-    }
-
-    private void UpdateClientUI()
-    {
-        listLabel.Text = "Select an available host to join";
-    }
-
+    // Someone connected to my machine
     private void OnPlayerConnected(long id)
-    { // When someone connected to me
+    { 
         RpcId(id, MethodName.NewJoin);
         TryStartGame();
     }
 
+    // When I (client) connect to host machine
+    private void OnConnectOk()
+    {
+        int peerId = Multiplayer.GetUniqueId();
+        GD.Print($"connected to host: {peerId}\n");
+        EmitSignal(SignalName.PlayerConnected, peerId);
+        hostReady = true;
+        GD.Print("Host is ready\n");
+        TryStartGame();
+    }
+
+    // Signal connected machine to try and start game
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void NewJoin()
     {
@@ -283,25 +294,9 @@ public partial class Connect : Node
         TryStartGame();
     }
 
-    private void OnConnectOk()
-    { // When I (client) connect to host machine
-        int peerId = Multiplayer.GetUniqueId();
-        GD.Print($"connected to host: {peerId}\n");
-        EmitSignal(SignalName.PlayerConnected, peerId);
-        hostReady = true;
-        GD.Print("Host is ready\n");
-        TryStartGame();
-    }
+	///==========================STARTING GAME====================================///
 
-    private void OnHostListPressed(long index)
-    {
-        // string hostIP = HostList.GetItemText((int)index);
-        string hostIP = hostAds[(int)index];
-        GD.Print($"Attempting to join {hostIP}\n");
-        MultiplayerManager.Instance.SendToHost(hostIP);
-        MultiplayerManager.Instance.Joining(hostIP);
-    }
-
+    // If both machines are ready, change to the game scene
     private void TryStartGame()
     {
         if (hostReady && clientReady)
@@ -316,8 +311,9 @@ public partial class Connect : Node
             }
             GetTree().ChangeSceneToFile(GAME_SCENE);
         }
-    }
-
+    }    
+    
+    // Client telling host to start their game
     [Rpc(MultiplayerApi.RpcMode.AnyPeer)]
     private void StartHostGame()
     {
@@ -327,7 +323,16 @@ public partial class Connect : Node
         TryStartGame();
     }
 
-    // Called every frame. 'delta' is the elapsed time since the previous frame.
+	///==========================OTHER====================================///
+
+    private void OnMainMenuPressed()
+    {
+		if (hostLoading.Visible == true) {
+			HostCancel();
+		}
+        GetTree().ChangeSceneToFile(MAIN_MENU_SCENE);
+    }
+    
     public override void _Process(double delta)
     {
         var Mult = MultiplayerManager.Instance;
@@ -343,4 +348,27 @@ public partial class Connect : Node
             HostList.AddItem(hostLink, null, true);
         }
     }
+
+
+    // private void OnCancelPressed() // is no one calling this??
+    // {
+    //     var Mult = MultiplayerManager.Instance;
+    //     Mult.CancelBroadcast(); // Both
+
+    //     buttonContainer.Visible = true; // Host
+
+    //     hostLoading.Visible = false; // Host
+
+    //     hostAds = new List<string>(); // Join
+    //     if (broadcastTimer != null)
+    //     {
+    //         broadcastTimer.Enabled = false; // Join
+    //     }
+
+    //     hostReady = false; // Both
+    //     clientReady = false; // Both
+    // }
+
+    // Called every frame. 'delta' is the elapsed time since the previous frame.
+    
 }
