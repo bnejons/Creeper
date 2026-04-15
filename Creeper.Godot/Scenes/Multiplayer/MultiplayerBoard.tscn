@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://doy1fvfcn43ct" path="res://Scripts/Multiplayer/MultiplayerBoard.cs" id="2_pgm7p"]
 [ext_resource type="Script" uid="uid://l7g6bgqa2pqb" path="res://Scenes/Multiplayer/WhosTurnLabel.cs" id="4_4385f"]
 [ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="4_ot3q4"]
-[ext_resource type="Theme" uid="uid://cq4bngb51lvvn" path="res://Assets/Menus/MultiplayerButton.tres" id="5_fxlm8"]
+[ext_resource type="Theme" uid="uid://dpj0camtk4x4g" path="res://Assets/Menus/MultiplayerButton.tres" id="5_fxlm8"]
 [ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="8_o4b5u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]

@@ -79,9 +79,6 @@ public partial class MultiplayerBoard : GameBoard
         BuildHoleMaps(); // Defined globally
         SpawnPinsFromGameState(); // Defined globally
 
-        if (MainMenuButton != null)
-            MainMenuButton.Pressed += OnMainMenuPressed;
-
         //-------------------MULTIPLAYER--------------------//
         UndoButton.QueueFree();
         if (SendButton != null)
@@ -148,7 +145,7 @@ public partial class MultiplayerBoard : GameBoard
 		};
 
 		resume.Pressed += OnResumePressed;
-		mainMenuPause.Pressed += OnMainMenuPausePressed;
+		mainMenuPause.Pressed += OnMainMenuPressed;
 
 		var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
 		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
@@ -440,6 +437,10 @@ public partial class MultiplayerBoard : GameBoard
 
     public override void OnMainMenuPressed()
     {
+		if (GetTree().Paused == true)
+        {
+            GetTree().Paused = false;
+        }
         quitDialog.PopupCentered();
     }
 
@@ -489,6 +490,7 @@ public partial class MultiplayerBoard : GameBoard
 		_isPaused = false;
 		_viewingBoardAfterGameOver = false;
 		_pauseMenu.Visible = false;
+		_pauseButton.Disabled = true;
 		GetNode<Control>("UI/GameOverMenu").Visible = false;
 
         fullScreenControl.Visible = true;
