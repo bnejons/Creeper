@@ -371,6 +371,9 @@ public sealed class Game
             return MoveResult.Ok();
         }
 
+        // Next player
+        s.ActivePlayer = (s.ActivePlayer + 1) % 2;
+
         // Check for threefold repetition
         if (IsThreefoldRepetition(s))
         {
@@ -379,9 +382,6 @@ public sealed class Game
             s.EndReason = "Draw_ThreefoldRepetition";
             return MoveResult.Ok();
         }
-
-        // Next player 
-        s.ActivePlayer = (s.ActivePlayer + 1) % 2;
 
         // Draw if next player has no moves
         var nextMoves = GetLegalMoves(s, b, s.ActivePlayer);

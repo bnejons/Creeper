@@ -103,9 +103,18 @@ public partial class Connect : Node
 
         buttonLabel.Text = "Select Host or Join";
 
-        // Generating a random username, got information from Guffa on Stack Overflow https://stackoverflow.com/a/2706537
-        Random rnd = new Random();
-        username = $"Guest{rnd.Next(100, 999)}";
+        // Load saved username from GameData, or generate a random guest name
+        var gameData = GetNode<GameData>("/root/GameData");
+        if (!string.IsNullOrEmpty(gameData.UserName))
+        {
+            username = gameData.UserName;
+        }
+        else
+        {
+            // Generating a random username, got information from Guffa on Stack Overflow https://stackoverflow.com/a/2706537
+            Random rnd = new();
+            username = $"Guest{rnd.Next(100, 999)}";
+        }
 
         hostUsername.Text = username;
         joinUsername.Text = username;
@@ -161,6 +170,7 @@ public partial class Connect : Node
     {
         // username = usernameLine.Text;
         username = hostUsername.Text;
+        GetNode<GameData>("/root/GameData").UserName = username;
         MultiplayerManager.Instance.HostBroadcast(username); // Listen for potential network peers
         MultiplayerManager.Instance.Hosting(); // Set me as host machine
         UpdateHostUI();
@@ -300,6 +310,7 @@ public partial class Connect : Node
                 Rpc("StartHostGame");
                 broadcastTimer.Enabled = false;
                 MultiplayerManager.Instance.USERNAME = joinUsername.Text; // Access usernames from here
+                GetNode<GameData>("/root/GameData").UserName = joinUsername.Text;
             }
             GetTree().ChangeSceneToFile(GAME_SCENE);
         }

@@ -94,6 +94,27 @@ public partial class SettingsPanel : VBoxContainer
 		timerLength.ItemSelected += idx =>
 			gameData.TurnTimerSeconds = idx switch { 1 => 30, 2 => 60, _ => 15 };
 
+		// Hint 
+
+		var hintToggle	   = GetNode<CheckButton>(Content + "GameplayPanel/Hint/CheckButton");
+		var hintTimer      = GetNode<Control>(Content + "GameplayPanel/HintTimer");
+		var hintDelay	   = GetNode<SpinBox>(Content + "GameplayPanel/HintTimer/SpinBox");
+
+		hintToggle.ButtonPressed   = gameData.HintEnabled;
+		hintTimer.Visible          = hintToggle.ButtonPressed;
+		hintDelay.Value 		   = gameData.HintDelay;
+
+		hintToggle.Toggled += isOn =>
+		{
+			gameData.HintEnabled = isOn;
+			hintTimer.Visible    = isOn;
+		};
+
+		hintDelay.ValueChanged += value =>
+		{
+			gameData.HintDelay = (int)value;
+		};
+
 		// Animation Speed
 		var animSpeed = GetNode<OptionButton>(Content + "GameplayPanel/AnimationSpeed/CheckButton");
 		animSpeed.Selected = gameData.AnimationSpeed;
