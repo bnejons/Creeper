@@ -100,8 +100,14 @@ public partial class MultiplayerManager : Node
 	public void EndBroadcast() {
 		GD.Print("Ending Broadcast\n");
 		// Get out of the listen loops
-		udp.Close(); 
-		udp.Dispose(); 
+		
+		try {
+			udp.Close(); 
+			udp.Dispose();
+		}
+		catch {
+			GD.Print("couldn't close and dispose udp in EndBroadcast\n");
+		} 
 	}
 
 	public void CancelBroadcast() {

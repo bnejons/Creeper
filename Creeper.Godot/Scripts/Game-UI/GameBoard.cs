@@ -94,10 +94,10 @@ public partial class GameBoard : Node2D
 	protected int? _selectedFrom = null;
 	private Pin? _selectedPin = null;
 	private bool _gameOverAnnounced = false;
-	private bool _viewingBoardAfterGameOver = false;
+	protected bool _viewingBoardAfterGameOver = false;
 
-	Button Hint;
-	Button _pauseButton;
+	protected Button Hint;
+	protected Button _pauseButton;
 
 	protected Godot.Timer HintTimer;
 
@@ -118,7 +118,7 @@ public partial class GameBoard : Node2D
 	protected Control _settingsPopup;
 	protected Control _helpPopup;
 
-	private CancellationTokenSource _cts;
+	protected CancellationTokenSource _cts;
 
 	public override void _Ready()
 	{
@@ -1154,7 +1154,7 @@ public partial class GameBoard : Node2D
 
 	protected void HighlightIllegal(int holeIndex) { }
 
-	protected void TogglePause()
+	public virtual void TogglePause()
 	{
 		_isPaused = !_isPaused;
 

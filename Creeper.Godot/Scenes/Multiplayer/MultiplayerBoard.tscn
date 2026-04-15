@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://8mbrdlxcay1a"]
+[gd_scene load_steps=12 format=3 uid="uid://8mbrdlxcay1a"]
 
 [ext_resource type="PackedScene" uid="uid://1e8mu20i6k8b" path="res://Scenes/Game/GameBoard.tscn" id="1_4nme5"]
 [ext_resource type="Texture2D" uid="uid://b1plugh5vprqb" path="res://Assets/Menus/Border(1).png" id="1_4385f"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://doy1fvfcn43ct" path="res://Scripts/Multiplayer/MultiplayerBoard.cs" id="2_pgm7p"]
 [ext_resource type="Script" uid="uid://l7g6bgqa2pqb" path="res://Scenes/Multiplayer/WhosTurnLabel.cs" id="4_4385f"]
 [ext_resource type="Theme" uid="uid://5ixw7doq8bag" path="res://Assets/Buttons/hud_buttons.tres" id="4_ot3q4"]
+[ext_resource type="Theme" uid="uid://cq4bngb51lvvn" path="res://Assets/Menus/MultiplayerButton.tres" id="5_fxlm8"]
+[ext_resource type="Texture2D" uid="uid://bmj0i1jxaromq" path="res://Assets/Buttons/btn_pause.svg" id="8_o4b5u"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pgm7p"]
 
@@ -16,13 +18,13 @@ bg_color = Color(0.09620472, 0.09620475, 0.09620469, 1)
 
 [node name="MultiplayerBoard" type="Node2D"]
 
-[node name="Control" type="Control" parent="."]
+[node name="BackgroundControl" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="Control"]
+[node name="BackgroundVideo" type="VideoStreamPlayer" parent="BackgroundControl"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -126,11 +128,12 @@ size = Vector2i(300, 150)
 ok_button_text = "Return to Main Menu"
 
 [node name="QuitToMainMenu" type="Button" parent="."]
+visible = false
 offset_left = 997.0
 offset_top = 1.0
 offset_right = 1152.0
 offset_bottom = 45.0
-theme = ExtResource("4_ot3q4")
+theme = ExtResource("5_fxlm8")
 theme_type_variation = &"FlatButton"
 theme_override_font_sizes/font_size = 25
 text = "EXIT MATCH"
@@ -193,3 +196,13 @@ offset_bottom = 349.0
 theme_override_font_sizes/font_size = 23
 theme_override_styles/normal = SubResource("StyleBoxFlat_fxlm8")
 text = "Return"
+
+[node name="MultPauseButton" type="Button" parent="."]
+offset_left = 38.0
+offset_top = 46.0
+offset_right = 110.0
+offset_bottom = 118.0
+focus_mode = 0
+theme = ExtResource("4_ot3q4")
+theme_type_variation = &"FlatButton"
+icon = ExtResource("8_o4b5u")

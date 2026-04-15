@@ -52,7 +52,12 @@ public partial class MultiplayerBoard : GameBoard
     public override void _Ready()
     {
         GetTree().Paused = false; // Game resumes after a rematch
-		
+
+		var nd = GetNode<VideoStreamPlayer>("Control/VideoStreamPlayer");
+		nd.Visible = false;
+		var tm = GetNode<Label>("TurnTimer");
+		tm.Visible = false;
+
 		MusicPlayer.PlayGameMusic();
 
         _game = new Game();
@@ -88,14 +93,72 @@ public partial class MultiplayerBoard : GameBoard
 
         //----------------------------UI----------------------------------//
 
-        // var restartGameOver = GetNode<Button>(
-        //     "UI/GameOverMenu/Center/MenuPanel/VBox/RestartButton"
-        // );
-        // var mainMenuGameOver = GetNode<Button>(
-        //     "UI/GameOverMenu/Center/MenuPanel/VBox/MainMenuButton"
-        // );
+		
+		_pauseMenu = GetNode<Control>("UI/Pause");
+
+		_settingsPopup = GetNode<Control>("UI/SettingsPopup");
+		_helpPopup = GetNode<Control>("UI/HelpPopup");
+
+		var resume = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/ResumeButton");
+		var mainMenuPause = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/MainMenuButton");
+
+		var settingsButton = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/SettingsButton");
+		settingsButton.Pressed += () =>
+		{
+			_pauseMenu.Visible = false;
+			_settingsPopup.Visible = true;
+		};
+
+		var helpButton = GetNode<Button>("UI/Pause/Pause/Panel/VBoxContainer/Buttons/HelpButton");
+		helpButton.Pressed += () =>
+		{
+			_pauseMenu.Visible = false;
+			_helpPopup.Visible = true;
+		};
+
+		var settingsBack = GetNode<Button>("UI/SettingsPopup/Settings/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
+		settingsBack.Pressed += () =>
+		{
+			_settingsPopup.Visible = false;
+			_pauseMenu.Visible = true;
+		};
+
+		var helpBack = GetNode<Button>("UI/HelpPopup/Help/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
+		helpBack.Pressed += () =>
+		{
+			_helpPopup.Visible = false;
+			_pauseMenu.Visible = true;
+		};
+
+		resume.Pressed += OnResumePressed;
+		mainMenuPause.Pressed += OnMainMenuPausePressed;
+
 		var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
 		var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
+		var viewBoardButton = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/ViewBoardButton");
+
+		viewBoardButton.Pressed += () =>
+		{
+			GetNode<Control>("UI/GameOverMenu").Visible = false;
+			_viewingBoardAfterGameOver = true;
+			if (_pauseButton != null) _pauseButton.Visible = true;
+			if (UndoButton != null) UndoButton.Visible = false;
+			if (Hint != null) Hint.Visible = false;
+		};
+
+		_pauseButton = GetNode<Button>("../MultPauseButton");
+		_pauseButton.Pressed += () =>
+		{
+			GD.Print("Testing beginning of lambda\n");
+			if (_viewingBoardAfterGameOver)
+				ShowGameOverMenu();
+			else
+				GD.Print("Testing before TogglePause Call\n");
+				TogglePause();
+		};
+
+		// var restartGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/RestartButton");
+		// var mainMenuGameOver = GetNode<Button>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/Buttons/MainMenuButton");
         //----------------------------------------------------------------//
 
         //-------------------MULTIPLAYER--------------------//
@@ -103,9 +166,9 @@ public partial class MultiplayerBoard : GameBoard
         restartGameOver.Pressed += RestartGame;
         mainMenuGameOver.Pressed += mainMenuGameOverPressed;
         quitDialog.Confirmed += OnQuitConfirmed;
-        Multiplayer.PeerDisconnected += OnPlayerDisconnected; // Handle disconnects
         notificationButton.Pressed += OnNotificationButtonPressed; // Return to menu after notifications
         Message.TextSubmitted += OnEnterMessage;
+        Multiplayer.PeerDisconnected += OnPlayerDisconnected; // Handle disconnects
 
         if (firstGame)
         { // Only called on the very first match, on rematch this is false
@@ -132,12 +195,6 @@ public partial class MultiplayerBoard : GameBoard
         UpdateUsernameUI();
 
         //--------------------------------------------------//
-		// Turn timer setup
-		var gd = GetNode<GameData>("/root/GameData");
-		_turnTimerLabel = GetNode<Label>("TurnTimer");
-		_turnTimerLabel.Visible = gd.TurnTimerEnabled;
-		if (gd.TurnTimerEnabled)
-			ResetTurnTimer();
 	}
 
 	///==========================USERNAMES====================================///
@@ -302,7 +359,13 @@ public partial class MultiplayerBoard : GameBoard
         //-----------------Multiplayer Additions----------------------//
         if (myTurn)
         {
-            Rpc("SendMove", fromHole, toHole);
+			if (Multiplayer.HasMultiplayerPeer())
+    		{
+        		Rpc("SendMove", fromHole, toHole);
+    		}
+			else {
+				GD.Print("Error Sending Move");
+			}
             myTurn = false;
         }
         else
@@ -391,6 +454,12 @@ public partial class MultiplayerBoard : GameBoard
 
     public void DisplayNotification(string note)
     {
+		// If game is paused/game over is visible, turn it off and only have this notification
+		_isPaused = false;
+		_viewingBoardAfterGameOver = false;
+		_pauseMenu.Visible = false;
+		GetNode<Control>("UI/GameOverMenu").Visible = false;
+
         fullScreenControl.Visible = true;
         fullScreenControl.MouseFilter = Control.MouseFilterEnum.Stop;
         notificationControl.Visible = true;
@@ -419,7 +488,7 @@ public partial class MultiplayerBoard : GameBoard
 	public override void ShowGameOverMenu()
     {
         var menu = GetNode<Control>("UI/GameOverMenu");
-        var label = GetNode<Label>("UI/GameOverMenu/Center/MenuPanel/VBox/WinnerLabel");
+        var label = GetNode<Label>("UI/GameOverMenu/GameOver/Panel/VBoxContainer/WinnerLabel");
 
         if (_game.State.WinnerPlayer.HasValue)
         {
@@ -434,6 +503,9 @@ public partial class MultiplayerBoard : GameBoard
             label.Text = "Draw!";
         }
 
+		_viewingBoardAfterGameOver = false;
+		_pauseMenu.Visible = false;
+		if (_pauseButton != null) _pauseButton.Visible = false;
         menu.Visible = true;
         GetTree().Paused = true;
         _isPaused = true;
@@ -477,4 +549,29 @@ public partial class MultiplayerBoard : GameBoard
             GetTree().ReloadCurrentScene();
         }
     }
+
+    ///==========================OTHER====================================///
+
+
+	public override void TogglePause()
+	{
+		_isPaused = !_isPaused;
+
+		GetTree().Paused = _isPaused;
+
+		if (_pauseMenu != null)
+			_pauseMenu.Visible = _isPaused;
+
+		if (_settingsPopup != null)
+			_settingsPopup.Visible = false;
+
+		bool showHud = !_isPaused;
+		if (_pauseButton != null) _pauseButton.Visible = showHud;
+		if (Hint != null) Hint.Visible = showHud && _hintToHole >= 0;
+	}
+
+	public override void _Process(double delta)
+	{
+		
+	}
 }
