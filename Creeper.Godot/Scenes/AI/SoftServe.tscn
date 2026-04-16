@@ -61,3 +61,21 @@ grow_vertical = 2
 theme = ExtResource("4_6c3k3")
 text = "Welcome to AI vs AI"
 horizontal_alignment = 1
+
+[node name="Team" type="TextEdit" parent="."]
+layout_mode = 0
+offset_left = 449.0
+offset_top = 449.0
+offset_right = 736.0
+offset_bottom = 489.0
+text = "team6-ai-final"
+placeholder_text = "Team Name"
+
+[node name="Event" type="TextEdit" parent="."]
+layout_mode = 0
+offset_left = 447.0
+offset_top = 511.0
+offset_right = 734.0
+offset_bottom = 551.0
+text = "final"
+placeholder_text = "Event"

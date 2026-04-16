@@ -12,9 +12,9 @@ using Godot;
 public class SoftServeRunner
 {
     private const string SOFTSERVE_URL = "https://softserve.harding.edu/";
-    private const string PLAYER_NAME = "team6-ai-final";
+    private static string PLAYER_NAME = "team6-ai";
     private const string PLAYER_EMAIL = "wheavin@harding.edu";
-    private const string EVENT_NAME = "final";
+    private static string EVENT_NAME = "final";
 
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -39,8 +39,12 @@ public class SoftServeRunner
         _ai = new AIHelper();
     }
 
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task StartAsync(CancellationToken cancellationToken, string teamName, string eventName)
     {
+        PLAYER_NAME = teamName;
+
+        EVENT_NAME = eventName;
+
         if (IsRunning)
             return;
 
@@ -141,7 +145,7 @@ public class SoftServeRunner
 
     private static async Task<string> GetOrCreateTokenAsync(System.Net.Http.HttpClient http)
     {
-        string tokenFile = ProjectSettings.GlobalizePath("user://team6-ai-final_token.txt");
+        string tokenFile = ProjectSettings.GlobalizePath($"team6-ai_token.txt");
 
         if (File.Exists(tokenFile))
         {

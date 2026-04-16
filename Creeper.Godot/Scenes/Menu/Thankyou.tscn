@@ -1,0 +1,88 @@
+[gd_scene load_steps=8 format=3 uid="uid://ba6q3bom6emyf"]
+
+[ext_resource type="VideoStream" path="res://Assets/Menus/menu_720.ogv" id="1_slts3"]
+[ext_resource type="Script" uid="uid://d4j4xkopccj21" path="res://Scripts/Game-UI/Thankyou.cs" id="1_tk65u"]
+[ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="2_if1n4"]
+[ext_resource type="Texture2D" uid="uid://cr0w54klpmt1u" path="res://Assets/Menus/Title.png" id="3_tk65u"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="5_utao6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_utao6"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_p4sim"]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tk65u")
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stream = ExtResource("1_slts3")
+autoplay = true
+expand = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -352.5
+offset_top = -55.0
+offset_right = 352.5
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme = ExtResource("2_if1n4")
+theme_override_font_sizes/font_size = 36
+text = "Thank you for playing"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+theme_override_styles/separator = SubResource("StyleBoxEmpty_utao6")
+
+[node name="Title" type="TextureRect" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 75)
+layout_mode = 2
+texture = ExtResource("3_tk65u")
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 30
+theme_override_styles/separator = SubResource("StyleBoxEmpty_p4sim")
+
+[node name="Label2" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+theme = ExtResource("2_if1n4")
+theme_override_font_sizes/font_size = 25
+text = "A special thank you to Mikey Lucich for composing the first song played in the gameplay."
+horizontal_alignment = 1
+
+[node name="HSeparator3" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 60
+theme_override_styles/separator = SubResource("StyleBoxEmpty_p4sim")
+
+[node name="BackButton" type="Button" parent="VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("5_utao6")
+text = "BACK"
+flat = true
+alignment = 0

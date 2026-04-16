@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://b07bs3ptdb3mb"]
+[gd_scene load_steps=9 format=3 uid="uid://b07bs3ptdb3mb"]
 
 [ext_resource type="Script" uid="uid://bn8y2vft3up6c" path="res://Scripts/Menu/MainMenu.cs" id="1_mj0i0"]
 [ext_resource type="PackedScene" uid="uid://dj2vvll1cts4m" path="res://Scenes/Menu/ModePage.tscn" id="3_p4pvn"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://fbswfn6n8q3m" path="res://Scenes/Menu/Settings(U).tscn" id="6_rsxkb"]
 [ext_resource type="PackedScene" path="res://Scenes/Menu/Help(U).tscn" id="6_shv8k"]
 [ext_resource type="PackedScene" path="res://Scenes/Menu/TeamSelection(U).tscn" id="7_shv8k"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="8_ykvod"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -49,3 +50,20 @@ layout_mode = 1
 [node name="TeamSelection" parent="." instance=ExtResource("7_shv8k")]
 visible = false
 layout_mode = 1
+
+[node name="ThankyouButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -115.5
+offset_top = -28.0
+offset_right = 115.5
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("8_ykvod")
+theme_override_font_sizes/font_size = 23
+text = "Thank you for playing"

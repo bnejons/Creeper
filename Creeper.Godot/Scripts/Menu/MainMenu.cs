@@ -6,6 +6,8 @@ using System.Threading;
 public partial class MainMenu : Control
 {
 	private const string GAME_SCENE = "res://Scenes/Game/GameBoard.tscn";
+
+	private const string TY_SCENE = "res://Scenes/Menu/Thankyou.tscn";
 private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn";
 
 	private Control _mainPage;
@@ -45,6 +47,13 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 
 		var helpBack = GetNode<Button>("Help/Panel/VBoxContainer/HBoxContainer/Buttons/BackButton");
 		helpBack.Pressed += ShowMainPage;
+
+		var tyButton = GetNode<Button>("ThankyouButton");
+
+		tyButton.Pressed += () =>
+		{
+			GetTree().ChangeSceneToFile(TY_SCENE);
+		};
 
 		// Wire up main menu
 		play.Pressed += ShowModePage;
