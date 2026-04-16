@@ -1,6 +1,7 @@
 using Godot;
 using Creeper.Core;
 using AI.MCTS;
+using System.Threading;
 
 public partial class MainMenu : Control
 {
@@ -12,7 +13,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 	private Control _settingsPage;
 	private Control _helpPage;
 	private Control _teamSelectionPage;
-
+	
 	public override void _Ready()
 	{
 		MusicPlayer.PlayMainMenuMusic();
@@ -87,6 +88,7 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		{
 			ShowMainPage();
 		}
+
 	}
 
 	private static void AddTextGlowOnHover(Button button)
@@ -146,6 +148,16 @@ private const string MULTIPLAYER_SCENE = "res://Scenes/Multiplayer/Connect.tscn"
 		_settingsPage.Visible = false;
 		_helpPage.Visible = false;
 		_teamSelectionPage.Visible = true;
+	}
+
+	public override void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("SoftServe"))
+        {
+            PackedScene softServe = GD.Load<PackedScene>("res://Scenes/AI/SoftServe.tscn");
+			GetTree().ChangeSceneToPacked(softServe);
+			DisplayServer.WindowSetMode(DisplayServer.WindowMode.Windowed);
+        }
 	}
 
 }

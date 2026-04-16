@@ -1,12 +1,12 @@
 [gd_scene load_steps=8 format=3 uid="uid://b07bs3ptdb3mb"]
 
 [ext_resource type="Script" uid="uid://bn8y2vft3up6c" path="res://Scripts/Menu/MainMenu.cs" id="1_mj0i0"]
-[ext_resource type="PackedScene" uid="uid://b8gthrebri5bs" path="res://Scenes/Menu/ModePage.tscn" id="3_p4pvn"]
-[ext_resource type="VideoStream" uid="uid://bhqvtg772loan" path="res://Assets/Menus/menu_720.ogv" id="3_s3ie0"]
+[ext_resource type="PackedScene" uid="uid://dj2vvll1cts4m" path="res://Scenes/Menu/ModePage.tscn" id="3_p4pvn"]
+[ext_resource type="VideoStream" path="res://Assets/Menus/menu_720.ogv" id="3_s3ie0"]
 [ext_resource type="PackedScene" uid="uid://dertoo0m4guiq" path="res://Scenes/Menu/MainPage.tscn" id="4_s3ie0"]
-[ext_resource type="PackedScene" uid="uid://cpkl17od6wpqc" path="res://Scenes/Menu/Settings(U).tscn" id="6_rsxkb"]
-[ext_resource type="PackedScene" uid="uid://dk3tnkcgxe467" path="res://Scenes/Menu/Help(U).tscn" id="6_shv8k"]
-[ext_resource type="PackedScene" uid="uid://dgm8214maensl" path="res://Scenes/Menu/TeamSelection(U).tscn" id="7_shv8k"]
+[ext_resource type="PackedScene" uid="uid://fbswfn6n8q3m" path="res://Scenes/Menu/Settings(U).tscn" id="6_rsxkb"]
+[ext_resource type="PackedScene" path="res://Scenes/Menu/Help(U).tscn" id="6_shv8k"]
+[ext_resource type="PackedScene" path="res://Scenes/Menu/TeamSelection(U).tscn" id="7_shv8k"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3

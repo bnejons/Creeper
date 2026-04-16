@@ -1,0 +1,63 @@
+[gd_scene load_steps=5 format=3 uid="uid://cnm4ev3gjnt2n"]
+
+[ext_resource type="Script" uid="uid://bxofwd0fvjpp8" path="res://Scripts/AI/SoftServe.cs" id="1_puyqb"]
+[ext_resource type="VideoStream" path="res://Assets/Board/GameBoardBackground.ogv" id="2_but0p"]
+[ext_resource type="Theme" uid="uid://xsfoqw4kmrcc" path="res://Assets/Menus/MenuButtons.tres" id="3_fv3vr"]
+[ext_resource type="Theme" uid="uid://b3tlodi2kd2ti" path="res://Assets/Menus/UI.tres" id="4_6c3k3"]
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_puyqb")
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
+mouse_filter = 2
+stream = ExtResource("2_but0p")
+autoplay = true
+expand = true
+
+[node name="StartButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 450.0
+offset_right = 340.0
+offset_bottom = 498.0
+theme = ExtResource("3_fv3vr")
+theme_type_variation = &"FlatButton"
+text = "Start"
+
+[node name="StopButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 815.0
+offset_top = 450.0
+offset_right = 915.0
+offset_bottom = 498.0
+theme = ExtResource("3_fv3vr")
+theme_type_variation = &"FlatButton"
+text = "Stop"
+
+[node name="StatusLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_6c3k3")
+text = "Welcome to AI vs AI"
+horizontal_alignment = 1
