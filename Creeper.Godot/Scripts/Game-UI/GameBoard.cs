@@ -96,6 +96,8 @@ public partial class GameBoard : Node2D
 	private bool _gameOverAnnounced = false;
 	protected bool _viewingBoardAfterGameOver = false;
 
+	protected bool _isAnimatingMove = false;
+
 	protected Button Hint;
 	protected Button _pauseButton;
 
@@ -474,6 +476,10 @@ public partial class GameBoard : Node2D
 		// If no selection yet, only allow selecting a hole with a pin
 		if (_selectedFrom == null)
 		{
+			if (_isAnimatingMove)
+			{
+				return;
+			}
 			if (!PinAtHole(holeIndex))
 				return;
 
@@ -527,6 +533,7 @@ public partial class GameBoard : Node2D
 
 	public virtual async void MakeMove(int fromHole, int toHole)
 	{
+		_isAnimatingMove = true;
 		// If this is a capture: shoot from source, wait for target to die, then run to destination.
 		// If not a capture: AnimateCaptureSequence returns immediately, then normal slide plays.
 		await AnimateCaptureSequence(fromHole, toHole);
@@ -536,6 +543,8 @@ public partial class GameBoard : Node2D
 		await AnimateMove(fromHole, toHole);
 		if (!IsInstanceValid(this)) return;
 		PlayMoveAudio();
+
+		_isAnimatingMove = false;
 
 		// Clear selection
 		_selectedFrom = null;

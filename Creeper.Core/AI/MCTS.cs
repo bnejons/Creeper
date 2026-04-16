@@ -132,6 +132,30 @@ namespace AI.MCTS {
 
             return "";
         }
+
+        static int CountLivePins(GameState s, int player)
+        {
+            int count = 0;
+            foreach (var pin in s.Pins)
+            {
+                if (pin.OwnerPlayer == player && !pin.Captured)
+                    count++;
+            }
+            return count;
+        }
+
+        static int CountOwnedOctagons(GameState s, int player)
+        {
+            Shade shade = s.PlayerShade[player];
+            int count = 0;
+
+            foreach (var oct in s.OctagonTop)
+            {
+                if (oct == shade) count++;
+            }
+
+            return count;
+        }
         
         public double rollout(int rootPlayer, int maxDepth, Difficulty difficulty) // Need to rewrite this
         {
@@ -191,6 +215,22 @@ namespace AI.MCTS {
                 // Convert to bounded score (bigger is better)
                 double myScore = 1.0 / (1.0 + myDist);
                 double oppScore = 1.0 / (1.0 + oppDist);
+
+                if (difficulty == Difficulty.Hard)
+                {
+
+                    int myPins = CountLivePins(s, me);
+                    int oppPins = CountLivePins(s, opp);
+
+                    int myOcts = CountOwnedOctagons(s, me);
+                    int oppOcts = CountOwnedOctagons(s, opp);
+
+                    double pathScore = (1.0 / (1.0 + myDist)) - (1.0 / (1.0 + oppDist));
+                    double pinScore = 0.12 * (myPins - oppPins);
+                    double octScore = 0.05 * (myOcts - oppOcts);
+
+                    return pathScore + pinScore + octScore;
+                }
 
                 return myScore - oppScore;
             }
@@ -316,11 +356,25 @@ namespace AI.MCTS {
             return best;
         }
 
+        static bool IsHoleThreatened(GameState s, BoardDefinition b, int holeId, int defenderPlayer)
+        {
+            int attacker = 1 - defenderPlayer;
+            var enemyMoves = Game.GetLegalMoves(s, b, attacker);
+
+            foreach (var m in enemyMoves)
+            {
+                if (m.Kind == MoveKind.CaptureJump && m.OverHoleId == holeId)
+                    return true;
+            }
+
+            return false;
+        }
+
         //Hard Move Playout
         Move playoutMoveSmart(GameState sim, BoardDefinition b, List<Move> moves, int rootPlayer)
         {
             // keep some randomness
-            if (Random.Shared.NextDouble() < 0.15)
+            if (Random.Shared.NextDouble() < 0.05) // was 0.15
                 return moves[Random.Shared.Next(moves.Count)];
 
             int opp = 1 - rootPlayer;
@@ -333,7 +387,7 @@ namespace AI.MCTS {
             Move best = moves[0];
 
             // evaluate more than 8 if you can afford it
-            int samples = Math.Min(12, moves.Count);
+            int samples = Math.Min(16, moves.Count);
 
             for (int i = 0; i < samples; i++)
             {
@@ -344,6 +398,9 @@ namespace AI.MCTS {
                 Game.ApplyAIMove(t, b, m);
                 //t.Move(t.GetPinHole(m.PinId), m.ToHoleId);
 
+                bool threatened = IsHoleThreatened(t, b, m.ToHoleId, rootPlayer);
+                double dangerPenalty = threatened ? -0.8 : 0.0;
+
                 int my  = ShortestConnectionCost(t, b, rootPlayer);
                 int op  = ShortestConnectionCost(t, b, opp);
 
@@ -351,14 +408,27 @@ namespace AI.MCTS {
                 int myDelta  = baseMy - my;    // positive is good
                 int oppDelta = op - baseOpp;   // positive is good (they got worse)
 
-                // light capture bias, but NOT dominant
+                int baseMyPins = CountLivePins(sim, rootPlayer);
+                int baseOppPins = CountLivePins(sim, opp);
+
+                int newMyPins = CountLivePins(t, rootPlayer);
+                int newOppPins = CountLivePins(t, opp);
+
+                int myPinDelta = newMyPins - baseMyPins;     // negative is bad
+                int oppPinDelta = baseOppPins - newOppPins;  // positive is good
+
                 double kindBonus =
-                    (m.Kind == MoveKind.DiagJumpOverOctagon || m.Kind == MoveKind.DiagJumpOverHomeBase) ? 0.60 :
-                    (m.Kind == MoveKind.CaptureJump) ? 0.05 :
+                    (m.Kind == MoveKind.DiagJumpOverOctagon || m.Kind == MoveKind.DiagJumpOverHomeBase) ? 0.45 :
+                    (m.Kind == MoveKind.CaptureJump) ? 0.10 :
                     0.0;
 
-                // score: prioritize improving your connection, secondarily hurting theirs
-                double score = (2.0 * myDelta) + (1.0 * oppDelta) + kindBonus;
+                double score =
+                    (2.5 * myDelta) +
+                    (1.2 * oppDelta) +
+                    (0.8 * oppPinDelta) +
+                    (1.2 * myPinDelta) +
+                    kindBonus +
+                    dangerPenalty;
 
                 if (score > bestScore)
                 {
@@ -407,17 +477,28 @@ namespace AI.MCTS {
     public static class MCTS
     {
         public static int GetTimeDifficulty(Difficulty d)
-    {
-        return d switch
         {
-            Difficulty.Easy => 250,
-            Difficulty.Medium => 1200,
-            Difficulty.Hard => 3800,
-            _ => 3800
-        };
-    }
+            return d switch
+            {
+                Difficulty.Easy => 250,
+                Difficulty.Medium => 1200,
+                Difficulty.Hard => 3800,
+                _ => 3800
+            };
+        }
 
-        static Node TreePolicy(Node node)
+        public static int GetRolloutDepth(Difficulty d)
+        {
+            return d switch
+            {
+                Difficulty.Easy => 40,
+                Difficulty.Medium => 70,
+                Difficulty.Hard => 120,
+                _ => 80
+            };
+        }
+
+        static Node TreePolicy(Node node, Difficulty difficulty)
         {
             while (!node.isTerminal())
             {
@@ -428,7 +509,13 @@ namespace AI.MCTS {
                 }
                 
                 //Console.WriteLine("entered bestChild");
-                node = node.bestChild();
+                if (difficulty == Difficulty.Hard)
+                {
+                    node = node.bestChild(1.2);
+                }
+                else {
+                    node = node.bestChild();
+                }
             }
             return node;
         }
@@ -442,11 +529,11 @@ namespace AI.MCTS {
             while (sw.ElapsedMilliseconds < GetTimeDifficulty(difficulty))
             {
                 token?.ThrowIfCancellationRequested();
-                Node node = TreePolicy(root);
+                Node node = TreePolicy(root, difficulty);
 
                 int rootPlayer = rootState.ActivePlayer;
 
-                double r = node.rollout(rootPlayer, 80, difficulty);
+                double r = node.rollout(rootPlayer, GetRolloutDepth(difficulty), difficulty);
                 node.backpropagate(r);
             }
             
@@ -459,6 +546,13 @@ namespace AI.MCTS {
                 Random.Shared.Shuffle(bl.ToArray());
                 bestList = bl.ToList();
                 best = bestList.FirstOrDefault();
+            }
+            else if (difficulty == Difficulty.Hard)
+            {
+                best = root.children
+                    .OrderByDescending(c => c.wins / Math.Max(1.0, c.visits))
+                    .ThenByDescending(c => c.visits)
+                    .FirstOrDefault();
             }
             else
             {
