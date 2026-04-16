@@ -123,7 +123,4 @@ Global
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
-	GlobalSection(NestedProjects) = preSolution
-		{CE6FB940-11F5-4E9F-817E-C8A2B9565211} = {E2DD1530-EB83-270A-77D7-BEB9E13895AB}
-	EndGlobalSection
 EndGlobal
